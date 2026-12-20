@@ -1,4 +1,5 @@
-import { onceInView, prefersReducedMotion, scrambleTo } from "@shared/lib";
+import { TOUR } from "@entities/system-node";
+import { forceReflow, observeHold, onceInView, prefersReducedMotion, scrambleTo } from "@shared/lib";
 
 interface NodeInfo {
   kicker: string;
@@ -8,14 +9,14 @@ interface NodeInfo {
   title: string;
 }
 
-const TOUR = ["chat", "calls", "search", "pay", "gw", "kafka", "app"];
 const TOUR_MS = 5200;
 
-export function mountExplorer(root: HTMLElement): void {
+export function initExplorer(root: HTMLElement): void {
   const svg = root.querySelector<SVGSVGElement>("svg");
   const map = root.querySelector<HTMLElement>(".map");
   const data = root.querySelector<HTMLScriptElement>("script[data-nodes]");
   const panel = root.querySelector<HTMLElement>("[data-panel]");
+  const live = root.querySelector<HTMLElement>("[data-body-wrap]");
   if (!svg || !map || !data || !panel) return;
 
   const info = JSON.parse(data.textContent ?? "{}") as Record<string, NodeInfo>;
@@ -42,8 +43,9 @@ export function mountExplorer(root: HTMLElement): void {
   const walk = (start: string, dir: "up" | "down") => {
     const seen = new Set<string>();
     const queue = [start];
-    while (queue.length) {
-      const id = queue.shift() as string;
+    for (let head = 0; head < queue.length; head++) {
+      const id = queue[head];
+      if (id === undefined) break;
       for (const l of links) {
         const next = dir === "down" ? (l.a === id ? l.b : null) : l.b === id ? l.a : null;
         if (next && !seen.has(next)) {
@@ -70,7 +72,6 @@ export function mountExplorer(root: HTMLElement): void {
     }
   };
 
-  const hopClass = panel.querySelector(".hop")?.className ?? "hop";
   const hops = (target: HTMLElement | null, ids: string[]) => {
     if (!target) return;
     target.hidden = ids.length === 0;
@@ -78,7 +79,7 @@ export function mountExplorer(root: HTMLElement): void {
       ...ids.map((nid) => {
         const button = document.createElement("button");
         button.type = "button";
-        button.className = hopClass;
+        button.className = "hop";
         button.dataset["go"] = nid;
         button.textContent = info[nid]?.title ?? nid;
         return button;
@@ -101,7 +102,7 @@ export function mountExplorer(root: HTMLElement): void {
     paint(id);
     const i = order.indexOf(id);
     if (fields.count) {
-      scrambleTo(fields.count, `${String(i + 1).padStart(2, "0")} / ${String(order.length).padStart(2, "0")}`);
+      scrambleTo(fields.count, `${i + 1} / ${order.length}`);
     }
     if (fields.kicker) scrambleTo(fields.kicker, entry.kicker);
     if (fields.heading) fields.heading.textContent = entry.heading;
@@ -120,15 +121,17 @@ export function mountExplorer(root: HTMLElement): void {
       links.filter((l) => l.a === id).map((l) => l.b),
     );
     panel.classList.remove("swap");
-    void panel.offsetWidth;
+    forceReflow(panel);
     panel.classList.add("swap");
   };
 
   let touring = !reduced;
+  let held = false;
   let timer = 0;
   const stopTour = () => {
     touring = false;
     window.clearInterval(timer);
+    live?.setAttribute("aria-live", "polite");
   };
   const step = (by: number) => {
     const i = order.indexOf(current);
@@ -186,16 +189,20 @@ export function mountExplorer(root: HTMLElement): void {
     }
   });
   root.addEventListener("focusin", stopTour);
+  observeHold(root, (value) => {
+    held = value;
+  });
 
   paint(current);
 
+  if (!touring) live?.setAttribute("aria-live", "polite");
   if (touring) {
     onceInView(
       [map],
       () => {
-        let at = TOUR.indexOf(current);
+        let at = TOUR.findIndex((id) => id === current);
         timer = window.setInterval(() => {
-          if (!touring || document.hidden || hovered) return;
+          if (!touring || document.hidden || held) return;
           at = (at + 1) % TOUR.length;
           const next = TOUR[at];
           if (next) select(next);

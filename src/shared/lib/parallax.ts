@@ -1,62 +1,66 @@
-import { prefersReducedMotion } from "./motion";
+import { clamp, observeVisibility, prefersReducedMotion } from "./motion";
+import { onScrollFrame } from "./scroll";
 
 const LIMIT = 48;
+const FADE_SPAN = 0.6;
+const MARGIN = "20% 0px";
 
 interface Layer {
   el: HTMLElement;
+  anchor: HTMLElement;
   speed: number;
-  top: boolean;
+  fromTop: boolean;
   fade: boolean;
   active: boolean;
+  y: number;
+  opacity: number;
 }
 
 export function initParallax(root: ParentNode = document): void {
   if (prefersReducedMotion()) return;
   const layers: Layer[] = [...root.querySelectorAll<HTMLElement>("[data-parallax]")].map((el) => ({
     el,
+    anchor: el.parentElement ?? el,
     speed: Number(el.dataset["parallax"]) || 0,
-    top: el.dataset["parallaxFrom"] === "top",
+    fromTop: el.dataset["parallaxFrom"] === "top",
     fade: el.hasAttribute("data-parallax-fade"),
     active: false,
+    y: 0,
+    opacity: 1,
   }));
   if (!layers.length) return;
 
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        const layer = layers.find((l) => l.el === entry.target);
-        if (layer) layer.active = entry.isIntersecting;
-      }
-      schedule();
-    },
-    { rootMargin: "20% 0px" },
-  );
-  for (const layer of layers) io.observe(layer.el);
-
-  let ticking = false;
-  const update = () => {
-    ticking = false;
+  const read = () => {
     const vh = innerHeight;
     for (const layer of layers) {
       if (!layer.active) continue;
-      if (layer.top) {
-        const y = scrollY * layer.speed;
-        layer.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
-        if (layer.fade) layer.el.style.opacity = Math.max(0, 1 - scrollY / (vh * 0.6)).toFixed(3);
+      if (layer.fromTop) {
+        layer.y = scrollY * layer.speed;
+        layer.opacity = Math.max(0, 1 - scrollY / (vh * FADE_SPAN));
         continue;
       }
-      const box = layer.el.parentElement?.getBoundingClientRect() ?? layer.el.getBoundingClientRect();
-      const offset = (box.top + box.height / 2 - vh / 2) * layer.speed;
-      const y = Math.max(-LIMIT, Math.min(LIMIT, offset));
-      layer.el.style.transform = `translate3d(0, ${y.toFixed(1)}px, 0)`;
+      const box = layer.anchor.getBoundingClientRect();
+      layer.y = clamp((box.top + box.height / 2 - vh / 2) * layer.speed, -LIMIT, LIMIT);
     }
   };
-  const schedule = () => {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(update);
+
+  const write = () => {
+    for (const layer of layers) {
+      if (!layer.active) continue;
+      layer.el.style.transform = `translate3d(0, ${layer.y.toFixed(1)}px, 0)`;
+      if (layer.fade) layer.el.style.opacity = layer.opacity.toFixed(3);
+    }
   };
-  addEventListener("scroll", schedule, { passive: true });
-  addEventListener("resize", schedule, { passive: true });
-  schedule();
+
+  const refresh = onScrollFrame({ read, write });
+  for (const layer of layers) {
+    observeVisibility(
+      layer.el,
+      (visible) => {
+        layer.active = visible;
+        refresh();
+      },
+      MARGIN,
+    );
+  }
 }

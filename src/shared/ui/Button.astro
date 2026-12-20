@@ -19,23 +19,23 @@ const { href, variant = "primary", class: className, ...rest } = Astro.props;
   .btn {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     height: 48px;
-    padding: 0 22px;
+    padding: 0 24px;
     border-radius: 999px;
     font: 500 15px/1 var(--sans);
     transition:
-      background-color 0.2s var(--ease),
-      color 0.2s var(--ease),
-      border-color 0.2s var(--ease),
-      scale 0.2s var(--ease);
+      background-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease),
+      scale var(--t-fast) var(--ease);
     white-space: nowrap;
   }
 
   .btn-label {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
 
   .btn-primary {

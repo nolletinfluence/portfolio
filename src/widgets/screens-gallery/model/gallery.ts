@@ -1,76 +1,65 @@
-import { prefersReducedMotion } from "@shared/lib";
+import {
+  clamp,
+  createLoop,
+  createTicker,
+  observeHold,
+  observeVisibility,
+  onResize,
+  prefersReducedMotion,
+} from "@shared/lib";
 
-const AUTO = 28;
+const DRIFT = 28;
 const FRICTION = 0.94;
-const DRAG_THRESHOLD = 4;
 const MAX_FLING = 2400;
+const MIN_VELOCITY = 1;
+const FLING_IDLE_MS = 80;
 
 export function initGallery(root: HTMLElement): void {
   const track = root.querySelector<HTMLElement>("[data-gallery-track]");
   const set = root.querySelector<HTMLElement>("[data-gallery-set]");
   if (!track || !set) return;
-  const auto = prefersReducedMotion() ? 0 : AUTO;
+  const drift = prefersReducedMotion() ? 0 : DRIFT;
+  const loop = createLoop(track, set, () => root.clientWidth);
 
-  let width = 0;
   let x = 0;
   let velocity = 0;
   let dragging = false;
+  let visible = false;
+  let held = false;
   let lastX = 0;
   let lastT = 0;
-  let startX = 0;
-  let moved = false;
-  let visible = false;
-  let raf = 0;
 
-  const measure = () => {
-    width = set.getBoundingClientRect().width;
-    const need = Math.ceil(root.clientWidth / Math.max(width, 1)) + 1;
-    for (let i = track.children.length; i < need + 1; i++) track.append(set.cloneNode(true));
-  };
-
-  const wrap = (value: number) => (width ? ((value % width) - width) % width : value);
-
-  let last = performance.now();
-  const tick = (now: number) => {
-    const dt = Math.min((now - last) / 1000, 0.05);
-    last = now;
+  const ticker = createTicker((dt) => {
     if (!dragging) {
-      if (Math.abs(velocity) > 1) {
+      if (Math.abs(velocity) > MIN_VELOCITY) {
         x += velocity * dt;
         velocity *= FRICTION;
       } else {
         velocity = 0;
-        x -= auto * dt;
+        if (!held) x -= drift * dt;
       }
     }
-    x = wrap(x);
+    x = loop.wrap(x);
     track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
-    raf = visible && (auto || dragging || velocity) ? requestAnimationFrame(tick) : 0;
-  };
-  const start = () => {
-    if (raf) return;
-    last = performance.now();
-    raf = requestAnimationFrame(tick);
-  };
+    return visible && (dragging || velocity !== 0 || (drift > 0 && !held));
+  });
 
   root.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
     dragging = true;
-    moved = false;
     velocity = 0;
-    startX = lastX = event.clientX;
+    lastX = event.clientX;
     lastT = performance.now();
     root.setPointerCapture(event.pointerId);
     root.classList.add("is-drag");
-    start();
+    ticker.start();
   });
   root.addEventListener("pointermove", (event) => {
     if (!dragging) return;
     const now = performance.now();
     const dx = event.clientX - lastX;
-    if (Math.abs(event.clientX - startX) > DRAG_THRESHOLD) moved = true;
     x += dx;
-    velocity = Math.max(-MAX_FLING, Math.min(MAX_FLING, (dx / Math.max(now - lastT, 1)) * 1000));
+    velocity = clamp((dx / Math.max(now - lastT, 1)) * 1000, -MAX_FLING, MAX_FLING);
     lastX = event.clientX;
     lastT = now;
   });
@@ -78,26 +67,23 @@ export function initGallery(root: HTMLElement): void {
     if (!dragging) return;
     dragging = false;
     root.classList.remove("is-drag");
-    if (performance.now() - lastT > 80) velocity = 0;
-    start();
+    if (performance.now() - lastT > FLING_IDLE_MS) velocity = 0;
+    ticker.start();
   };
   root.addEventListener("pointerup", release);
   root.addEventListener("pointercancel", release);
-  root.addEventListener(
-    "click",
-    (event) => {
-      if (moved) event.preventDefault();
-    },
-    true,
-  );
 
-  new IntersectionObserver(([entry]) => {
-    visible = Boolean(entry?.isIntersecting);
-    if (visible) start();
-  }).observe(root);
+  observeVisibility(root, (value) => {
+    visible = value;
+    if (visible) ticker.start();
+  });
+  observeHold(root, (value) => {
+    held = value;
+    ticker.start();
+  });
 
-  measure();
-  addEventListener("resize", measure, { passive: true });
-  document.fonts?.ready.then(measure);
-  for (const img of set.querySelectorAll("img")) img.addEventListener("load", measure, { once: true });
+  loop.measure();
+  onResize(loop.measure);
+  document.fonts?.ready.then(loop.measure);
+  for (const img of set.querySelectorAll("img")) img.addEventListener("load", loop.measure, { once: true });
 }

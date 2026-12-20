@@ -1,21 +1,23 @@
 ---
-import { layoutWord } from "../lib/pixel-font";
+import { layoutWord } from "@shared/lib";
 
 interface Props {
   word?: string;
   cell?: number;
+  progress?: boolean;
   class?: string;
 }
 
-const { word = "NOLLET", cell = 2, class: className } = Astro.props;
+const { word = "NOLLET", cell = 2, progress = false, class: className } = Astro.props;
 const { cells, cols, rows } = layoutWord(word);
 const width = cols * cell + 1;
 const height = rows * cell + 1;
 const rect = (dx: number) =>
   cells
-    .map(
-      (p) => `<rect x="${p.col * cell + dx}" y="${p.row * cell + dx}" width="${cell + 0.2}" height="${cell + 0.2}"/>`,
-    )
+    .map((p) => {
+      const style = progress ? ` style="--c:${(p.col / cols).toFixed(3)}"` : "";
+      return `<rect x="${p.col * cell + dx}" y="${p.row * cell + dx}" width="${cell + 0.2}" height="${cell + 0.2}"${style}/>`;
+    })
     .join("");
 ---
 
@@ -25,6 +27,6 @@ const rect = (dx: number) =>
   shape-rendering="crispEdges"
   aria-hidden="true"
 >
-  <g fill="var(--accent)" set:html={rect(1)} />
-  <g fill="var(--text)" set:html={rect(0)} />
+  <g class="pixel-shade" fill="var(--accent)" set:html={rect(1)} />
+  <g class="pixel-face" fill="var(--text)" set:html={rect(0)} />
 </svg>

@@ -1,4 +1,4 @@
-import { prefersReducedMotion } from "./motion";
+import { forceReflow, observeHold, observeVisibility, prefersReducedMotion } from "./motion";
 
 const INTERVAL = 2800;
 const SETTLE = 1400;
@@ -13,6 +13,7 @@ function mount(box: HTMLElement): void {
   if (items.length < 2) return;
   let index = 0;
   let visible = false;
+  let held = false;
   let timer = 0;
 
   const step = () => {
@@ -25,19 +26,23 @@ function mount(box: HTMLElement): void {
     window.setTimeout(() => {
       prev.classList.add("is-reset");
       prev.classList.remove("is-out");
-      void prev.offsetWidth;
+      forceReflow(prev);
       prev.classList.remove("is-reset");
     }, SETTLE);
   };
 
   const sync = () => {
     window.clearInterval(timer);
-    if (visible && !document.hidden) timer = window.setInterval(step, INTERVAL);
+    if (visible && !held && !document.hidden) timer = window.setInterval(step, INTERVAL);
   };
 
-  new IntersectionObserver(([entry]) => {
-    visible = entry?.isIntersecting ?? false;
+  observeVisibility(box, (value) => {
+    visible = value;
     sync();
-  }).observe(box);
+  });
+  observeHold(box.closest<HTMLElement>("h1, h2") ?? box, (value) => {
+    held = value;
+    sync();
+  });
   document.addEventListener("visibilitychange", sync);
 }

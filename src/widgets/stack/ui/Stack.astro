@@ -16,8 +16,17 @@ const COPY = {
     ru: "Что использую, для чего и в каких продуктах.",
     en: "What I use, what for and in which products.",
   },
-  count: { ru: "инструментов", en: "tools" },
+  count: {
+    ru: { one: "инструмент", few: "инструмента", many: "инструментов", other: "инструмента" },
+    en: { one: "tool", other: "tools" },
+  },
 } as const;
+
+const plural = new Intl.PluralRules(locale);
+const countLabel = (n: number) => {
+  const forms = pick<Partial<Record<Intl.LDMLPluralRule, string>>>(COPY.count, locale);
+  return `${n} ${forms[plural.select(n)] ?? forms.other}`;
+};
 
 const usedIn = (item: StackItem) => {
   const keys = new Set([item.name, ...(item.match ?? [])]);
@@ -40,15 +49,10 @@ const rows = STACK.map((row) => {
       {rows.map((row, r) => (
         <div class="group" data-reveal="up" style={`--r:${r}`}>
           <header class="group-head">
-            <span class="unit mono">
-              <span class="led" aria-hidden="true" />
-              <span data-scramble>{row.unit}</span>
-            </span>
+            <span class="group-led" aria-hidden="true" />
             <h3>{pick(row.title, locale)}</h3>
             <span class="count mono">
-              <span data-scramble>
-                {String(row.items.length).padStart(2, "0")} {pick(COPY.count, locale)}
-              </span>
+              <span data-scramble>{countLabel(row.items.length)}</span>
             </span>
           </header>
           <ul class:list={["cells", { odd: row.odd }]} style={`--cols:${row.cols};--span:${row.span}`}>
@@ -84,31 +88,23 @@ const rows = STACK.map((row) => {
 
   .group-head {
     display: grid;
-    grid-template-columns: 88px minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 24px;
+    gap: 12px;
     padding: 24px 28px;
     border-bottom: 1px solid var(--line);
   }
 
-  .unit {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 13px;
-    color: var(--muted);
-  }
-
-  .led {
+  .group-led {
     width: 8px;
     height: 8px;
     background: var(--line2);
-    transition: background-color 0.3s var(--ease);
+    transition: background-color var(--t-base) var(--ease);
     transition-delay: 500ms;
   }
 
-  :global(.is-in) .led,
-  :global(html:not(.js)) .led {
+  .group:global(.is-in) .group-led,
+  :global(html:not(.js)) .group-led {
     background: var(--accent);
   }
 
@@ -119,7 +115,7 @@ const rows = STACK.map((row) => {
   }
 
   .count {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
@@ -161,7 +157,7 @@ const rows = STACK.map((row) => {
   }
 
   .name {
-    font-size: 20px;
+    font-size: var(--fs-lg);
     font-weight: 500;
     letter-spacing: -0.01em;
   }
@@ -179,14 +175,14 @@ const rows = STACK.map((row) => {
 
   .note {
     color: var(--text2);
-    font-size: 15px;
+    font-size: var(--fs-sm);
     line-height: 1.45;
   }
 
   .used {
     margin-top: auto;
     padding-top: 8px;
-    font-size: 12px;
+    font-size: var(--fs-xs);
     color: var(--accent);
   }
 
@@ -194,8 +190,8 @@ const rows = STACK.map((row) => {
     opacity: 0;
     translate: 0 10px;
     transition:
-      opacity 0.6s var(--ease),
-      translate 0.7s var(--ease),
+      opacity var(--t-slow) var(--ease),
+      translate var(--t-slow) var(--ease),
       background-color var(--t-fast) var(--ease);
     transition-delay: calc(200ms + var(--i) * 50ms), calc(200ms + var(--i) * 50ms), 0s;
   }

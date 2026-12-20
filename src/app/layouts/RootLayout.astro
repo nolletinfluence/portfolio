@@ -2,6 +2,7 @@
 import "../styles/tokens.css";
 import "../styles/base.css";
 import "../styles/motion.css";
+import { BOOT_TIMEOUT_MS, INTRO_KEY } from "@shared/lib";
 import { Seo } from "@shared/seo";
 import { Preloader } from "@shared/ui";
 import type { Locale } from "@shared/i18n";
@@ -23,15 +24,18 @@ const { locale, title, description, ogAlt, skipLabel, noindex = false } = Astro.
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline>
-      document.documentElement.classList.add("js");
+    <script is:inline define:vars={{ introKey: INTRO_KEY, bootTimeout: BOOT_TIMEOUT_MS }}>
+      const root = document.documentElement;
+      root.classList.add("js");
       try {
-        if (!sessionStorage.getItem("nollet-intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches)
-          document.documentElement.classList.add("is-preloading");
-      } catch (e) {}
+        if (!sessionStorage.getItem(introKey) && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+          root.classList.add("is-preloading");
+      } catch {
+        root.classList.remove("is-preloading");
+      }
       setTimeout(() => {
-        if (!document.documentElement.dataset.motion) document.documentElement.classList.remove("js");
-      }, 4000);
+        if (!root.dataset.ready) root.classList.remove("js", "is-preloading");
+      }, bootTimeout);
     </script>
     <Seo locale={locale} title={title} description={description} ogAlt={ogAlt} noindex={noindex} />
     <meta name="theme-color" content="#000000" />

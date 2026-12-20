@@ -1,5 +1,9 @@
 import { onceInView, prefersReducedMotion } from "./motion";
 
+const BASE_MS = 420;
+const PER_CHAR_MS = 22;
+const MAX_MS = 1100;
+
 const SETS: ReadonlyArray<readonly [RegExp, string]> = [
   [/[A-Z]/, "ABCDEFGHIJKLMNOPQRSTUVWXYZ"],
   [/[a-z]/, "abcdefghijklmnopqrstuvwxyz"],
@@ -60,7 +64,7 @@ export function scrambleTo(el: HTMLElement | SVGElement, text?: string): void {
     return;
   }
   const chars = [...final];
-  const duration = Math.min(1100, 420 + chars.length * 22);
+  const duration = Math.min(MAX_MS, BASE_MS + chars.length * PER_CHAR_MS);
   const resolveAt = chars.map((_, i) => ((i / Math.max(chars.length, 1)) * 0.55 + Math.random() * 0.45) * duration);
   const shown = chars.map((c) => (c.trim() ? glyphFor(c) : c));
   let lastSwap = 0;

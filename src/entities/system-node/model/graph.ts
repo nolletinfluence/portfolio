@@ -23,6 +23,7 @@ export interface Column {
 export const VIEWBOX = { width: 1030, height: 442 } as const;
 export const NODE_HEIGHT = 56;
 export const DEFAULT_NODE: NodeId = "chat";
+export const TOUR: readonly NodeId[] = ["chat", "calls", "search", "pay", "gw", "kafka", "app"];
 
 export const COLUMNS: readonly Column[] = [
   { x: 16, w: 160, label: { ru: "клиенты", en: "clients" } },

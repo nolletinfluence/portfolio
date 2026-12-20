@@ -44,31 +44,10 @@ const cta = { ru: "Написать", en: "Get in touch" } as const;
 </header>
 
 <script>
+  import { initHeader } from "../model/header";
+
   const header = document.querySelector<HTMLElement>("[data-header]");
-  if (header) {
-    let lastY = scrollY;
-    let ticking = false;
-    const update = () => {
-      ticking = false;
-      const y = scrollY;
-      const max = document.documentElement.scrollHeight - innerHeight;
-      header.style.setProperty("--progress", String(max > 0 ? y / max : 0));
-      header.classList.toggle("is-solid", y > 8);
-      header.classList.toggle("is-hidden", y > lastY && y > innerHeight * 0.6);
-      lastY = y;
-    };
-    addEventListener(
-      "scroll",
-      () => {
-        if (ticking) return;
-        ticking = true;
-        requestAnimationFrame(update);
-      },
-      { passive: true },
-    );
-    header.addEventListener("focusin", () => header.classList.remove("is-hidden"));
-    update();
-  }
+  if (header) initHeader(header);
 </script>
 
 <style>
@@ -80,12 +59,12 @@ const cta = { ru: "Написать", en: "Get in touch" } as const;
     height: var(--header);
     view-transition-name: site-header;
     transition:
-      translate 0.5s var(--ease),
-      background-color 0.3s var(--ease);
+      translate var(--t-base) var(--ease),
+      background-color var(--t-base) var(--ease);
   }
 
   .header.is-solid {
-    background: rgba(0, 0, 0, 0.86);
+    background: var(--veil);
   }
 
   .header.is-hidden {
@@ -108,7 +87,7 @@ const cta = { ru: "Написать", en: "Get in touch" } as const;
     display: flex;
     gap: 28px;
     margin-inline: auto;
-    font-size: 15px;
+    font-size: var(--fs-sm);
     color: var(--text2);
   }
 
@@ -130,8 +109,8 @@ const cta = { ru: "Написать", en: "Get in touch" } as const;
 
   .end :global(.cta) {
     height: 40px;
-    padding-inline: 18px;
-    font-size: 14px;
+    padding-inline: 16px;
+    font-size: var(--fs-sm);
   }
 
   .progress {
@@ -140,7 +119,7 @@ const cta = { ru: "Написать", en: "Get in touch" } as const;
     height: 1px;
     background: var(--line);
     opacity: 0;
-    transition: opacity 0.3s var(--ease);
+    transition: opacity var(--t-base) var(--ease);
   }
 
   .is-solid .progress {

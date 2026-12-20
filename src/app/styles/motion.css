@@ -36,11 +36,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .js [data-reveal] .split-i,
-  .js [data-reveal],
-  .js [data-reveal] > * {
+  .js [data-reveal] {
     translate: none !important;
     opacity: 1 !important;
-    clip-path: none !important;
     transition: none !important;
   }
 }
@@ -62,7 +60,7 @@
   height: 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.3s var(--ease);
+  transition: opacity var(--t-base) var(--ease);
 }
 
 .cursor.is-on {
@@ -81,10 +79,10 @@
   border-radius: 50%;
   scale: calc(var(--s) * var(--press));
   transition:
-    scale 0.45s var(--ease),
-    background-color 0.3s var(--ease),
-    border-color 0.3s var(--ease),
-    opacity 0.3s var(--ease);
+    scale var(--t-base) var(--ease),
+    background-color var(--t-base) var(--ease),
+    border-color var(--t-base) var(--ease),
+    opacity var(--t-base) var(--ease);
 }
 
 .cursor-label {
@@ -95,8 +93,8 @@
   opacity: 0;
   scale: 0.6;
   transition:
-    opacity 0.25s var(--ease),
-    scale 0.45s var(--ease);
+    opacity var(--t-base) var(--ease),
+    scale var(--t-base) var(--ease);
 }
 
 .cursor[data-mode="link"] {
@@ -132,15 +130,15 @@
   }
 
   ::view-transition-group(root) {
-    animation-duration: 0.9s;
+    animation-duration: var(--t-page);
   }
 
   ::view-transition-old(root) {
-    animation: page-out 0.9s var(--ease) both;
+    animation: page-out var(--t-page) var(--ease) both;
   }
 
   ::view-transition-new(root) {
-    animation: page-in 0.9s var(--ease) both;
+    animation: page-in var(--t-page) var(--ease) both;
   }
 
   ::view-transition-group(site-header) {
@@ -149,7 +147,7 @@
 
   ::view-transition-old(site-header),
   ::view-transition-new(site-header) {
-    animation-duration: 0.4s;
+    animation-duration: var(--t-base);
   }
 }
 

@@ -1,17 +1,22 @@
-import { prefersReducedMotion } from "./motion";
+import { createLoop, createTicker, type Loop } from "./loop";
+import { observeHold, observeVisibility, onResize, prefersReducedMotion } from "./motion";
+import { onScrollFrame } from "./scroll";
 
-const BOOST = 0.9;
+export const MARQUEE_SPEED = 60;
+
+const BOOST_PER_PX = 54;
 const MAX_BOOST = 1400;
 const DECAY = 0.9;
+const BOOST_SHARE = 0.25;
 
 interface Lane {
+  loop: Loop;
   track: HTMLElement;
-  set: HTMLElement;
   speed: number;
   dir: number;
   x: number;
-  width: number;
   visible: boolean;
+  held: boolean;
 }
 
 export function initMarquee(root: ParentNode = document): void {
@@ -21,69 +26,57 @@ export function initMarquee(root: ParentNode = document): void {
     const track = el.querySelector<HTMLElement>(".marquee-track");
     const set = el.querySelector<HTMLElement>(".marquee-set");
     if (!track || !set) continue;
-    lanes.push({
+    const lane: Lane = {
+      loop: createLoop(track, set, () => innerWidth),
       track,
-      set,
-      speed: Number(el.dataset["speed"]) || 60,
+      speed: Number(el.dataset["speed"]) || MARQUEE_SPEED,
       dir: Number(el.dataset["dir"]) || 1,
       x: 0,
-      width: 0,
       visible: false,
+      held: false,
+    };
+    lanes.push(lane);
+    observeVisibility(el, (visible) => {
+      lane.visible = visible;
+      if (visible) ticker.start();
+    });
+    observeHold(el, (held) => {
+      lane.held = held;
     });
   }
   if (!lanes.length) return;
 
-  const measure = () => {
-    for (const lane of lanes) {
-      lane.width = lane.set.getBoundingClientRect().width;
-      const sets = lane.track.children.length;
-      const need = Math.ceil(innerWidth / Math.max(lane.width, 1)) + 1;
-      for (let i = sets; i < need; i++) {
-        const copy = lane.set.cloneNode(true) as HTMLElement;
-        copy.setAttribute("aria-hidden", "true");
-        lane.track.append(copy);
-      }
-    }
-  };
-
-  const io = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      const lane = lanes.find((l) => l.track.parentElement === entry.target);
-      if (lane) lane.visible = entry.isIntersecting;
-    }
-  });
-  for (const lane of lanes) if (lane.track.parentElement) io.observe(lane.track.parentElement);
-
   let scrollDir = 1;
   let boost = 0;
   let lastY = scrollY;
-  addEventListener(
-    "scroll",
-    () => {
+
+  const ticker = createTicker((dt) => {
+    boost *= DECAY;
+    let running = false;
+    for (const lane of lanes) {
+      if (!lane.visible || !lane.loop.width) continue;
+      running = true;
+      if (lane.held) continue;
+      lane.x = lane.loop.wrap(lane.x - (lane.speed + boost * BOOST_SHARE) * lane.dir * scrollDir * dt);
+      lane.track.style.transform = `translate3d(${lane.x.toFixed(2)}px, 0, 0)`;
+    }
+    return running;
+  });
+
+  onScrollFrame({
+    write: () => {
       const dy = scrollY - lastY;
       lastY = scrollY;
       if (dy !== 0) scrollDir = Math.sign(dy);
-      boost = Math.min(MAX_BOOST, boost + Math.abs(dy) * BOOST * 60);
+      boost = Math.min(MAX_BOOST, boost + Math.abs(dy) * BOOST_PER_PX);
     },
-    { passive: true },
-  );
+  });
 
-  let last = performance.now();
-  const tick = (now: number) => {
-    const dt = Math.min((now - last) / 1000, 0.05);
-    last = now;
-    boost *= DECAY;
-    for (const lane of lanes) {
-      if (!lane.visible || !lane.width) continue;
-      lane.x -= (lane.speed + boost * 0.25) * lane.dir * scrollDir * dt;
-      lane.x = ((lane.x % lane.width) - lane.width) % lane.width;
-      lane.track.style.transform = `translate3d(${lane.x.toFixed(2)}px, 0, 0)`;
-    }
-    requestAnimationFrame(tick);
+  const measure = () => {
+    for (const lane of lanes) lane.loop.measure();
+    ticker.start();
   };
-
   measure();
-  addEventListener("resize", measure, { passive: true });
+  onResize(measure);
   document.fonts?.ready.then(measure);
-  requestAnimationFrame(tick);
 }

@@ -54,7 +54,6 @@ const log = kafka
     }
   : null;
 const index = NODES.findIndex((n) => n.id === DEFAULT_NODE);
-const pad = (n: number) => String(n).padStart(2, "0");
 ---
 
 <section class="sec" id="systems">
@@ -143,7 +142,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
       <aside class="panel" data-panel>
         <div class="panel-top">
           <span class="count mono" data-count>
-            {pad(index + 1)} / {pad(NODES.length)}
+            {index + 1} / {NODES.length}
           </span>
           <div class="steps">
             <button type="button" class="step" data-step="-1" aria-label={pick(COPY.prev, locale)}>
@@ -154,7 +153,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
             </button>
           </div>
         </div>
-        <div class="panel-body" data-body-wrap aria-live="polite">
+        <div class="panel-body" data-body-wrap aria-live="off">
           <span class="kicker mono" data-kicker>
             {kicker}
           </span>
@@ -196,10 +195,10 @@ const pad = (n: number) => String(n).padStart(2, "0");
 </section>
 
 <script>
-  import { mountExplorer } from "../model/explorer";
+  import { initExplorer } from "../model/explorer";
 
   const root = document.querySelector<HTMLElement>("[data-explorer]");
-  if (root) mountExplorer(root);
+  if (root) initExplorer(root);
 </script>
 
 <style>
@@ -215,7 +214,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .map {
     padding: 24px;
     overflow-x: auto;
-    background-image: radial-gradient(rgba(237, 235, 230, 0.06) 1px, transparent 1.4px);
+    background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
     background-size: 24px 24px;
   }
 
@@ -237,14 +236,14 @@ const pad = (n: number) => String(n).padStart(2, "0");
     stroke-dasharray: 1;
     stroke-dashoffset: 0;
     transition:
-      stroke 0.4s var(--ease),
-      opacity 0.4s var(--ease),
+      stroke var(--t-base) var(--ease),
+      opacity var(--t-base) var(--ease),
       stroke-dashoffset 1.4s var(--ease);
     transition-delay: 0s, 0s, var(--delay);
   }
 
   .edge.lit {
-    stroke: rgba(255, 210, 63, 0.45);
+    stroke: color-mix(in srgb, var(--accent) 45%, transparent);
   }
 
   .edge.on {
@@ -259,7 +258,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
     stroke-dasharray: 0.07 0.93;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.4s var(--ease);
+    transition: opacity var(--t-base) var(--ease);
     animation: flow 1.8s linear infinite;
     animation-delay: var(--phase);
   }
@@ -281,8 +280,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
     fill: var(--text2);
     opacity: 0.55;
     transition:
-      opacity 0.4s var(--ease),
-      fill 0.4s var(--ease);
+      opacity var(--t-base) var(--ease),
+      fill var(--t-base) var(--ease);
   }
 
   .pkt.lit {
@@ -297,7 +296,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .node {
     cursor: pointer;
     outline: none;
-    transition: opacity 0.5s var(--ease);
+    transition: opacity var(--t-base) var(--ease);
   }
 
   .focus .node:not(.lit) {
@@ -316,19 +315,19 @@ const pad = (n: number) => String(n).padStart(2, "0");
     fill: var(--s2);
     stroke: var(--line2);
     transition:
-      fill 0.3s var(--ease),
-      stroke 0.3s var(--ease);
+      fill var(--t-base) var(--ease),
+      stroke var(--t-base) var(--ease);
   }
 
   .node.lit .box {
-    stroke: rgba(255, 210, 63, 0.5);
+    stroke: color-mix(in srgb, var(--accent) 50%, transparent);
   }
 
   .node text {
     font: 500 15px var(--sans);
     fill: var(--text);
     pointer-events: none;
-    transition: fill 0.3s var(--ease);
+    transition: fill var(--t-base) var(--ease);
   }
 
   .node .sub {
@@ -338,7 +337,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
   .led {
     fill: var(--line2);
-    transition: fill 0.3s var(--ease);
+    transition: fill var(--t-base) var(--ease);
   }
 
   .node.lit .led {
@@ -389,7 +388,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   }
 
   .node.on .log-row {
-    fill: rgba(10, 10, 10, 0.28);
+    fill: color-mix(in srgb, var(--ink) 28%, transparent);
   }
 
   .node.on .log-row.hot {
@@ -439,7 +438,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
   }
 
   .count {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     color: var(--muted);
     font-variant-numeric: tabular-nums;
   }
@@ -488,11 +487,11 @@ const pad = (n: number) => String(n).padStart(2, "0");
   .panel-body {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
   }
 
   .panel.swap .panel-body > * {
-    animation: swap 0.6s var(--ease) both;
+    animation: swap var(--t-slow) var(--ease) both;
   }
 
   .panel.swap .panel-body > :nth-child(2) {
@@ -515,12 +514,12 @@ const pad = (n: number) => String(n).padStart(2, "0");
   }
 
   .kicker {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     color: var(--accent);
   }
 
   .panel h3 {
-    font-size: 28px;
+    font-size: var(--fs-xl);
     line-height: 1.1;
     font-weight: 500;
     letter-spacing: -0.02em;
@@ -528,19 +527,19 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
   .panel p {
     color: var(--text2);
-    font-size: 16px;
+    font-size: var(--fs-sm);
   }
 
   .ptags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
     padding: 0;
     list-style: none;
   }
 
   .ptags :global(li) {
-    padding: 5px 10px;
+    padding: 4px 8px;
     border: 1px solid var(--line);
     border-radius: 999px;
     font: 12px var(--mono);
@@ -565,14 +564,14 @@ const pad = (n: number) => String(n).padStart(2, "0");
   }
 
   .links dt {
-    font-size: 12px;
+    font-size: var(--fs-xs);
     color: var(--muted);
   }
 
   .links dd {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
     margin: 0;
   }
 
@@ -596,7 +595,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 
   .hint {
     margin-top: auto;
-    font-size: 12px;
+    font-size: var(--fs-xs);
     color: var(--muted);
   }
 

@@ -5,17 +5,17 @@ import {
   initParallax,
   initOdometer,
   initReveal,
-  runPreloader,
+  initPreloader,
   initScramble,
   initWordRoll,
 } from "@shared/lib";
 
-document.documentElement.dataset["motion"] = "on";
+document.documentElement.dataset["ready"] = "true";
 initMagnetic();
 initMarquee();
 initCursor();
 initParallax();
-runPreloader().then(() => {
+initPreloader().then(() => {
   initReveal();
   initScramble();
   initOdometer();

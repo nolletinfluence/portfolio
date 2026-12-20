@@ -1,7 +1,12 @@
-import { layoutWord, prefersReducedMotion } from "@shared/lib";
+import { layoutWord, prefersReducedMotion, whenIntroDone } from "@shared/lib";
 
-const ACCENT = "#ffd23f";
-const TEXT = "#edebe6";
+export const MARK_PAD = 0.6;
+
+const INTRO_DELAY_MS = 120;
+const COL_STAGGER_MS = 26;
+const ROW_STAGGER_MS = 10;
+const INTRO_TAIL_MS = 700;
+
 const SPRING = 0.09;
 const DAMPING = 0.8;
 const FADE_MS = 220;
@@ -19,12 +24,15 @@ interface Particle {
   alpha: number;
 }
 
-export function mountWordmark(box: HTMLElement, word = "NOLLET"): void {
+export function initWordmark(box: HTMLElement, word = "NOLLET"): void {
   const canvas = box.querySelector("canvas");
   const ctx = canvas?.getContext("2d");
   if (!canvas || !ctx) return;
 
   const reduced = prefersReducedMotion();
+  const tokens = getComputedStyle(document.documentElement);
+  const accent = tokens.getPropertyValue("--accent").trim();
+  const text = tokens.getPropertyValue("--text").trim();
   const layout = layoutWord(word);
   const particles: Particle[] = layout.cells.map((c) => ({
     col: c.col,
@@ -44,17 +52,19 @@ export function mountWordmark(box: HTMLElement, word = "NOLLET"): void {
   let raf = 0;
   let started = 0;
   let introDone = reduced;
-  const introEnd = Math.max(...particles.map((p) => 120 + p.col * 26 + p.row * 10)) + 700;
+  const delayFor = (p: { col: number; row: number }) =>
+    INTRO_DELAY_MS + p.col * COL_STAGGER_MS + p.row * ROW_STAGGER_MS;
+  const introEnd = Math.max(...particles.map(delayFor)) + INTRO_TAIL_MS;
 
   const draw = () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const size = Math.ceil(cell) + 0.5;
     if (shadow > 0) {
       const offset = cell * 0.3 * shadow;
-      ctx.fillStyle = ACCENT;
+      ctx.fillStyle = accent;
       for (const p of particles) ctx.fillRect(p.hx + offset, p.hy + offset, size, size);
     }
-    ctx.fillStyle = TEXT;
+    ctx.fillStyle = text;
     for (const p of particles) {
       if (p.alpha <= 0) continue;
       ctx.globalAlpha = p.alpha;
@@ -66,8 +76,8 @@ export function mountWordmark(box: HTMLElement, word = "NOLLET"): void {
   const resize = () => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const width = box.clientWidth;
-    cell = width / (layout.cols + 0.6);
-    const height = cell * (layout.rows + 0.6);
+    cell = width / (layout.cols + MARK_PAD);
+    const height = cell * (layout.rows + MARK_PAD);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -139,10 +149,10 @@ export function mountWordmark(box: HTMLElement, word = "NOLLET"): void {
   for (const p of particles) {
     p.x = p.hx;
     p.y = p.hy - cell * (3 + Math.random() * 4);
-    p.delay = 120 + p.col * 26 + p.row * 10;
+    p.delay = delayFor(p);
     p.alpha = 0;
   }
-  kick();
+  whenIntroDone().then(kick);
 
   const move = (event: PointerEvent) => {
     const rect = canvas.getBoundingClientRect();

@@ -1,7 +1,8 @@
-import { clamp, prefersReducedMotion } from "@shared/lib";
+import { clamp, onResize, onScrollFrame, prefersReducedMotion } from "@shared/lib";
 
 const MIN_WIDTH = 960;
 const MIN_HEIGHT = 680;
+const FILL_LINE = 0.6;
 
 export function initTimeline(pin: HTMLElement): void {
   const stage = pin.querySelector<HTMLElement>("[data-stage]");
@@ -10,6 +11,8 @@ export function initTimeline(pin: HTMLElement): void {
   const reduced = prefersReducedMotion();
   let horizontal = false;
   let distance = 0;
+  let fill = 0;
+  let shift = 0;
 
   const layout = () => {
     pin.classList.remove("is-h");
@@ -28,42 +31,28 @@ export function initTimeline(pin: HTMLElement): void {
         pin.classList.remove("is-h");
       }
     }
-    update();
+    refresh();
   };
 
-  let ticking = false;
-  const update = () => {
-    ticking = false;
+  const read = () => {
     if (horizontal) {
-      const top = pin.getBoundingClientRect().top;
-      const progress = clamp(-top / Math.max(distance, 1), 0, 1);
-      track.style.transform = `translate3d(${(-progress * distance).toFixed(1)}px, 0, 0)`;
-      track.style.setProperty("--fill", progress.toFixed(4));
+      fill = clamp(-pin.getBoundingClientRect().top / Math.max(distance, 1), 0, 1);
+      shift = -fill * distance;
       return;
     }
     if (reduced) return;
     const box = track.getBoundingClientRect();
-    track.style.setProperty("--fill", clamp((innerHeight * 0.6 - box.top) / box.height, 0, 1).toFixed(4));
+    fill = clamp((innerHeight * FILL_LINE - box.top) / box.height, 0, 1);
   };
 
-  addEventListener(
-    "scroll",
-    () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(update);
-    },
-    { passive: true },
-  );
-  let resizeTimer = 0;
-  addEventListener(
-    "resize",
-    () => {
-      window.clearTimeout(resizeTimer);
-      resizeTimer = window.setTimeout(layout, 120);
-    },
-    { passive: true },
-  );
+  const write = () => {
+    if (horizontal) track.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+    else if (reduced) return;
+    track.style.setProperty("--fill", fill.toFixed(4));
+  };
+
+  const refresh = onScrollFrame({ read, write });
+  onResize(layout);
   document.fonts?.ready.then(layout);
   layout();
 }

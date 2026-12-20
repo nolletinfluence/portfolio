@@ -34,6 +34,7 @@ const FACTS = [
   { value: 34, suffix: "", label: { ru: "микросервиса на Go", en: "Go microservices" } },
   { value: 2790, suffix: "+", label: { ru: "коммитов за 2026 год", en: "commits in 2026" } },
 ] as const;
+import { MARK_PAD } from "../model/wordmark";
 ---
 
 <section class="hero" id="top">
@@ -46,7 +47,7 @@ const FACTS = [
       data-parallax-fade
       role="img"
       aria-label="NOLLET"
-      style={`aspect-ratio:${MARK.cols + 0.6} / ${MARK.rows + 0.6}`}
+      style={`aspect-ratio:${MARK.cols + MARK_PAD} / ${MARK.rows + MARK_PAD}`}
     >
       <PixelMark class="fallback" />
       <canvas></canvas>
@@ -81,10 +82,10 @@ const FACTS = [
 </section>
 
 <script>
-  import { mountWordmark } from "../model/wordmark";
+  import { initWordmark } from "../model/wordmark";
 
   const box = document.querySelector<HTMLElement>("[data-wordmark]");
-  if (box) mountWordmark(box);
+  if (box) initWordmark(box);
 </script>
 
 <style>
@@ -166,7 +167,7 @@ const FACTS = [
     display: flex;
     flex-direction: column-reverse;
     justify-content: flex-end;
-    gap: 6px;
+    gap: 8px;
     padding: 20px 20px 0 0;
   }
 
@@ -183,7 +184,7 @@ const FACTS = [
   }
 
   dt {
-    font-size: 14px;
+    font-size: var(--fs-sm);
     color: var(--muted);
   }
 

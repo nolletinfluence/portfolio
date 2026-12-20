@@ -6,7 +6,7 @@ const GLYPHS: Record<string, readonly string[]> = {
   T: ["XXXXXX", "XXXXXX", "..XX..", "..XX..", "..XX..", "..XX..", "..XX..", "..XX.."],
 };
 
-export const GLYPH_ROWS = 8;
+const GLYPH_ROWS = 8;
 
 export interface PixelCell {
   readonly col: number;

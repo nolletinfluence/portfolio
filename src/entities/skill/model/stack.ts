@@ -8,14 +8,12 @@ export interface StackItem {
 }
 
 export interface StackRow {
-  readonly unit: string;
   readonly title: Localized;
   readonly items: readonly StackItem[];
 }
 
 export const STACK: readonly StackRow[] = [
   {
-    unit: "U1",
     title: { ru: "Бэкенд", en: "Backend" },
     items: [
       {
@@ -56,7 +54,6 @@ export const STACK: readonly StackRow[] = [
     ],
   },
   {
-    unit: "U2",
     title: { ru: "Данные", en: "Data" },
     items: [
       {
@@ -98,7 +95,6 @@ export const STACK: readonly StackRow[] = [
     ],
   },
   {
-    unit: "U3",
     title: { ru: "Клиенты", en: "Clients" },
     items: [
       {
@@ -133,7 +129,6 @@ export const STACK: readonly StackRow[] = [
     ],
   },
   {
-    unit: "U4",
     title: { ru: "Инфраструктура", en: "Infrastructure" },
     items: [
       {

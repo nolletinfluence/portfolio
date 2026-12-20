@@ -183,7 +183,7 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
 
   .info {
     display: grid;
-    gap: 22px;
+    gap: 24px;
     align-content: start;
   }
 
@@ -200,12 +200,12 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
   }
 
   .roles {
-    font-size: 13px;
+    font-size: var(--fs-xs);
     color: var(--accent);
   }
 
   .what {
-    font-size: 20px;
+    font-size: var(--fs-lg);
     line-height: 1.45;
     color: var(--text);
     max-width: 30em;
@@ -217,7 +217,7 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
     gap: 8px 20px;
     padding: 0;
     list-style: none;
-    font-size: 15px;
+    font-size: var(--fs-sm);
   }
 
   .stores a {
@@ -252,7 +252,7 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
 
   .mini-body {
     display: grid;
-    gap: 14px;
+    gap: 12px;
   }
 
   .more-toggle {
@@ -284,7 +284,7 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
     position: relative;
     width: 12px;
     height: 12px;
-    transition: rotate 0.5s var(--ease);
+    transition: rotate var(--t-base) var(--ease);
   }
 
   .plus::before,
@@ -306,13 +306,13 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
 
   .more-in {
     display: grid;
-    gap: 14px;
+    gap: 12px;
   }
 
   :global(.js) .more {
     display: grid;
     grid-template-rows: 0fr;
-    transition: grid-template-rows 0.6s var(--ease);
+    transition: grid-template-rows var(--t-slow) var(--ease);
   }
 
   :global(.js) .more-in {
@@ -324,8 +324,8 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
     opacity: 0;
     translate: 0 8px;
     transition:
-      opacity 0.4s var(--ease),
-      translate 0.5s var(--ease);
+      opacity var(--t-base) var(--ease),
+      translate var(--t-base) var(--ease);
   }
 
   :global(.js) .is-open .more {
@@ -357,24 +357,24 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 14px;
+    gap: 4px 12px;
   }
 
   h4 {
     margin: 0;
-    font-size: 28px;
+    font-size: var(--fs-xl);
     font-weight: 500;
     letter-spacing: -0.02em;
   }
 
   .mini .what {
     min-height: 2lh;
-    font-size: 17px;
+    font-size: var(--fs-md);
     color: var(--text2);
   }
 
   .mini .did {
-    font-size: 15px;
+    font-size: var(--fs-sm);
   }
 
   @media (max-width: 1024px) {

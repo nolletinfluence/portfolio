@@ -1,5 +1,6 @@
 import { prefersReducedMotion } from "@shared/lib";
 
+const LIFETIME_MS = 900;
 const DOTS = 10;
 const RAYS = 6;
 
@@ -34,5 +35,5 @@ export function burst(host: HTMLElement): void {
   add(DOTS, false, 0);
   add(RAYS, true, 30);
   host.append(layer);
-  window.setTimeout(() => layer.remove(), 900);
+  window.setTimeout(() => layer.remove(), LIFETIME_MS);
 }

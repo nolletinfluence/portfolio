@@ -54,13 +54,13 @@ const mid = (PROJECTS.length - 1) / 2;
     border: 1px solid var(--line2);
     border-radius: clamp(14px, 1.4vw, 20px);
     background: var(--ink);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55);
+    box-shadow: var(--shadow);
     transform-origin: 50% 140%;
     translate: calc(-50% + var(--k) * 34px * var(--spread)) var(--lift);
     rotate: calc(var(--k) * 7deg * var(--spread));
     transition:
-      translate 0.7s var(--ease),
-      rotate 0.7s var(--ease);
+      translate var(--t-slow) var(--ease),
+      rotate var(--t-slow) var(--ease);
     transition-delay: calc(var(--i) * 40ms);
   }
 

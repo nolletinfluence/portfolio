@@ -9,42 +9,26 @@ interface Props {
 const { locale } = Astro.props;
 const copy = { ru: "Скопировать", en: "Copy" } as const;
 const done = { ru: "Скопировано", en: "Copied" } as const;
+const failed = { ru: "Не удалось", en: "Copy failed" } as const;
 ---
 
-<button class="copy" type="button" data-copy={SITE.email} data-done={pick(done, locale)} data-magnetic>
+<button
+  class="copy"
+  type="button"
+  data-copy={SITE.email}
+  data-done={pick(done, locale)}
+  data-failed={pick(failed, locale)}
+  data-magnetic
+>
   <span class="copy-label" data-magnetic-label aria-live="polite">
     {pick(copy, locale)}
   </span>
 </button>
 
 <script>
-  import { burst } from "../model/burst";
+  import { initCopyEmail } from "../model/copy";
 
-  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
-    const label = button.querySelector<HTMLElement>(".copy-label");
-    if (!label) continue;
-    const idle = label.textContent?.trim() ?? "";
-    let reset = 0;
-    button.addEventListener("click", async () => {
-      const value = button.dataset["copy"];
-      if (!value) return;
-      try {
-        await navigator.clipboard.writeText(value);
-      } catch {
-        return;
-      }
-      label.textContent = button.dataset["done"] ?? idle;
-      button.classList.remove("is-pop");
-      void button.offsetWidth;
-      button.classList.add("is-done", "is-pop");
-      burst(button);
-      window.clearTimeout(reset);
-      reset = window.setTimeout(() => {
-        label.textContent = idle;
-        button.classList.remove("is-done", "is-pop");
-      }, 1800);
-    });
-  }
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) initCopyEmail(button);
 </script>
 
 <style>
@@ -59,9 +43,9 @@ const done = { ru: "Скопировано", en: "Copied" } as const;
     font: 500 13px/1 var(--mono);
     cursor: pointer;
     transition:
-      color 0.2s var(--ease),
-      border-color 0.2s var(--ease),
-      background-color 0.2s var(--ease);
+      color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease),
+      background-color var(--t-fast) var(--ease);
   }
 
   .copy-label {
@@ -80,7 +64,7 @@ const done = { ru: "Скопировано", en: "Copied" } as const;
   }
 
   .copy.is-pop {
-    animation: pop 0.5s var(--ease);
+    animation: pop var(--t-base) var(--ease);
   }
 
   .copy :global(.burst) {
@@ -100,7 +84,7 @@ const done = { ru: "Скопировано", en: "Copied" } as const;
     height: 6px;
     border-radius: 50%;
     background: var(--accent);
-    animation: fly 0.8s var(--ease) forwards;
+    animation: fly var(--t-page) var(--ease) forwards;
   }
 
   .copy :global(.burst i.ray) {

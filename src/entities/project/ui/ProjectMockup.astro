@@ -57,7 +57,7 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
     aspect-ratio: 16 / 10;
     overflow: hidden;
     background:
-      radial-gradient(rgba(237, 235, 230, 0.045) 1px, transparent 1.4px) 0 0 / 24px 24px,
+      radial-gradient(var(--dot) 1px, transparent 1.4px) 0 0 / 24px 24px,
       linear-gradient(180deg, var(--s2), var(--s1) 72%);
   }
 
@@ -67,6 +67,13 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
     inset: auto 0 0;
     height: 1px;
     background: var(--line);
+  }
+
+  .browser,
+  .phone {
+    --settle: 1.6s;
+    scale: var(--mock-zoom, 1);
+    transition: scale var(--settle) var(--ease) var(--mock-delay, 0s);
   }
 
   .browser {
@@ -79,13 +86,13 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
     overflow: hidden;
     background: var(--s2);
     box-shadow:
-      0 1px 0 rgba(237, 235, 230, 0.06) inset,
-      0 28px 56px rgba(0, 0, 0, 0.55);
+      0 1px 0 var(--dot) inset,
+      var(--shadow);
   }
 
   .chrome {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     align-items: center;
     height: 26px;
     padding-inline: 12px;
@@ -126,9 +133,11 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
     border-radius: var(--r);
     background: var(--ink);
     box-shadow:
-      0 0 0 1px rgba(0, 0, 0, 0.6),
-      0 32px 64px rgba(0, 0, 0, 0.6);
-    transition: translate 0.6s var(--ease);
+      0 0 0 1px var(--bg),
+      var(--shadow);
+    transition:
+      translate var(--t-slow) var(--ease),
+      scale var(--settle) var(--ease) calc(var(--mock-delay, 0s) + 0.16s);
   }
 
   .phone .screen {
@@ -198,6 +207,7 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .browser,
     .phone {
       transition: none;
     }

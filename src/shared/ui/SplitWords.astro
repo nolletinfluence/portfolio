@@ -63,7 +63,7 @@ const phrases = roll.map((phrase) => [...phrase].map((c) => (c === " " ? "\u00a0
   .word-roll-c {
     display: inline-block;
     translate: 0 110%;
-    transition: translate 0.8s var(--ease);
+    transition: translate var(--t-page) var(--ease);
     transition-delay: calc(var(--c) * 22ms);
   }
 

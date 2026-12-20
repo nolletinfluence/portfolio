@@ -29,7 +29,7 @@ const chars = [...text].map((c) => (c === " " ? "\u00a0" : c));
   .roll-c {
     position: relative;
     display: inline-block;
-    transition: translate 0.5s var(--ease);
+    transition: translate var(--t-base) var(--ease);
     transition-delay: calc(var(--i) * 14ms);
   }
 
