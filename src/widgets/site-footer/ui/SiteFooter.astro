@@ -2,7 +2,7 @@
 import { SITE } from "@shared/config/site";
 import { pick, type Locale } from "@shared/i18n";
 import { PERSON } from "@shared/seo";
-import { PixelMark } from "@shared/ui";
+import { PixelMark, RollText } from "@shared/ui";
 
 interface Props {
   locale: Locale;
@@ -19,7 +19,7 @@ const source = { ru: "Исходники сайта", en: "Site source" } as con
       © {SITE.year} {pick(PERSON.name, locale)}
     </span>
     <a href={`${SITE.github.url}/portfolio`} target="_blank" rel="noopener">
-      {pick(source, locale)}
+      <RollText text={pick(source, locale)} />
     </a>
   </div>
 </footer>

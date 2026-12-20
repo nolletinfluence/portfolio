@@ -42,6 +42,8 @@ Content is typed data in the entities (`Localized<T>` holds the `ru` and `en` co
 ## Motion
 
 - **Hero.** The NOLLET wordmark is assembled from pixels on a canvas and scatters away from the cursor.
+- **Odometer.** Hero figures roll digit by digit into place, like a mechanical counter.
+- **Roll links.** Navigation, contact, store and footer links roll their letters up on hover.
 - **Headings.** They rise word by word, and roles decode from mono glyphs.
 - **Project mockups.** Real desktop and phone screens of each product wipe in on scroll, and the phone lifts on hover.
 - **Systems map.** Edges draw column by column, then packets run along them.

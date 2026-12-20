@@ -1,7 +1,7 @@
 ---
 import { layoutWord } from "@shared/lib";
 import { formatNumber, pick, type Locale } from "@shared/i18n";
-import { Button, PixelMark, SplitWords } from "@shared/ui";
+import { Button, Odometer, PixelMark, SplitWords } from "@shared/ui";
 
 interface Props {
   locale: Locale;
@@ -63,9 +63,8 @@ const FACTS = [
       {FACTS.map((fact, i) => (
         <div class="fact" data-reveal="up" style={`--i:${i};--delay:1200ms`}>
           <dt>{pick(fact.label, locale)}</dt>
-          <dd class="mono" data-count={fact.value} data-suffix={fact.suffix}>
-            {formatNumber(fact.value, locale)}
-            {fact.suffix}
+          <dd class="mono">
+            <Odometer value={`${formatNumber(fact.value, locale)}${fact.suffix}`} delay={1400 + i * 80} />
           </dd>
         </div>
       ))}
@@ -75,12 +74,9 @@ const FACTS = [
 
 <script>
   import { mountWordmark } from "../model/wordmark";
-  import { runCounters } from "../model/counters";
 
   const box = document.querySelector<HTMLElement>("[data-wordmark]");
   if (box) mountWordmark(box);
-  const facts = document.querySelector<HTMLElement>(".hero .facts");
-  if (facts) runCounters(facts, 1200);
 </script>
 
 <style>

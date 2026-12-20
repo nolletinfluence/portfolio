@@ -1,0 +1,58 @@
+---
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+const chars = [...text].map((c) => (c === " " ? "\u00a0" : c));
+---
+
+<span class="roll">
+  <span class="visually-hidden">{text}</span>
+  <span class="roll-row" aria-hidden="true">
+    {chars.map((char, i) => (
+      <span class="roll-c" data-c={char} style={`--i:${i}`}>
+        {char}
+      </span>
+    ))}
+  </span>
+</span>
+
+<style>
+  .roll-row {
+    display: inline-flex;
+    overflow: clip;
+    line-height: 1.2;
+    vertical-align: bottom;
+  }
+
+  .roll-c {
+    position: relative;
+    display: inline-block;
+    transition: translate 0.5s var(--ease);
+    transition-delay: calc(var(--i) * 14ms);
+  }
+
+  .roll-c::after {
+    content: attr(data-c);
+    position: absolute;
+    top: 100%;
+    left: 0;
+  }
+
+  :global(a:hover) .roll-c,
+  :global(a:focus-visible) .roll-c {
+    translate: 0 -100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .roll-c {
+      transition: none;
+    }
+
+    :global(a:hover) .roll-c,
+    :global(a:focus-visible) .roll-c {
+      translate: none;
+    }
+  }
+</style>

@@ -23,7 +23,3 @@ export function onceInView(targets: Iterable<Element>, onEnter: (el: Element) =>
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
-
-export function easeOutCubic(t: number): number {
-  return 1 - (1 - t) ** 3;
-}

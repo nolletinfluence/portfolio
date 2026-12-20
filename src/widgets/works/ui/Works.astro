@@ -1,7 +1,7 @@
 ---
 import { PROJECTS } from "@entities/project";
 import { pick, type Locale } from "@shared/i18n";
-import { SectionHead, Tags } from "@shared/ui";
+import { RollText, SectionHead, Tags } from "@shared/ui";
 import WorkShot from "./WorkShot.astro";
 
 interface Props {
@@ -55,7 +55,7 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
                 {project.links.map((link) => (
                   <li>
                     <a href={link.url} target="_blank" rel="noopener">
-                      {link.label}
+                      <RollText text={link.label} />
                     </a>
                   </li>
                 ))}
@@ -93,7 +93,7 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
                 {project.links.map((link) => (
                   <li>
                     <a href={link.url} target="_blank" rel="noopener">
-                      {link.label}
+                      <RollText text={link.label} />
                     </a>
                   </li>
                 ))}

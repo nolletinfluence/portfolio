@@ -5,3 +5,5 @@ export { default as SplitWords } from "./SplitWords.astro";
 export { default as PixelMark } from "./PixelMark.astro";
 export { default as SectionHead } from "./SectionHead.astro";
 export { default as ArrowUpRight } from "./ArrowUpRight.astro";
+export { default as Odometer } from "./Odometer.astro";
+export { default as RollText } from "./RollText.astro";
