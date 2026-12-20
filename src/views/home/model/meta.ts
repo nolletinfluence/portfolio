@@ -6,8 +6,8 @@ const META = {
     en: "Azim Borkoev — Go backend engineer for fintech and realtime",
   },
   description: {
-    ru: "Азим Боркоев (nollet), бэкенд-разработчик на Go из Бишкека. Мессенджеры, звонки на WebRTC, поиск и мультичейн-платежи: P2PChat, Send, Mervey. Открыт к работе и проектам.",
-    en: "Azim Borkoev (nollet), a Go backend engineer from Bishkek. Messengers, WebRTC calls, search and multi-chain payments: P2PChat, Send, Mervey. Open to roles and projects.",
+    ru: "Азим Боркоев (nollet), Software Engineer из Бишкека. Строю продукты целиком: бэкенд на Go, веб и мобильные приложения. P2PChat, Send, Mervey. Открыт к работе и проектам.",
+    en: "Azim Borkoev (nollet), a software engineer from Bishkek. I build products end to end: Go backends, web and mobile apps. P2PChat, Send, Mervey. Open to roles and projects.",
   },
   ogAlt: {
     ru: "NOLLET. Азим Боркоев, бэкенд на Go для систем, где нельзя терять сообщения и деньги",
