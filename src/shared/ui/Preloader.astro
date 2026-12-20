@@ -1,0 +1,113 @@
+---
+import { layoutWord } from "../lib/pixel-font";
+
+const CELL = 2;
+const { cells, cols, rows } = layoutWord("NOLLET");
+const width = cols * CELL + 1;
+const height = rows * CELL + 1;
+const rects = (dx: number) =>
+  cells
+    .map(
+      (p) =>
+        `<rect x="${p.col * CELL + dx}" y="${p.row * CELL + dx}" width="${CELL + 0.2}" height="${CELL + 0.2}" style="--c:${(p.col / cols).toFixed(3)}"/>`,
+    )
+    .join("");
+---
+
+<div class="preloader" data-preloader aria-hidden="true">
+  <div class="preloader-in">
+    <svg class="preloader-mark" viewBox={`0 0 ${width} ${height}`} shape-rendering="crispEdges">
+      <g class="shade" fill="var(--accent)" set:html={rects(1)} />
+      <g class="face" fill="var(--text)" set:html={rects(0)} />
+    </svg>
+    <div class="preloader-meta mono">
+      <span class="preloader-count">
+        <span data-preloader-count>0</span>
+      </span>
+      <span class="preloader-line"></span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .preloader {
+    --p: 0;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: none;
+    place-items: center;
+    padding: 24px;
+    background: var(--bg);
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 0.9s var(--ease);
+  }
+
+  :global(.js.is-preloading) .preloader {
+    display: grid;
+    animation: preloader-failsafe 0.01s 6s forwards;
+  }
+
+  .preloader-in {
+    display: grid;
+    gap: 24px;
+    width: min(72vw, 760px);
+    transition:
+      translate 0.9s var(--ease),
+      opacity 0.5s var(--ease);
+  }
+
+  .preloader-mark {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .preloader-mark :global(rect) {
+    opacity: clamp(0.07, calc((var(--p) * 1.08 - var(--c)) * 24), 1);
+  }
+
+  .shade :global(rect) {
+    opacity: clamp(0, calc((var(--p) * 1.08 - var(--c)) * 24 - 1), 1);
+  }
+
+  .preloader-meta {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .preloader-count {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 3ch;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--text2);
+  }
+
+  .preloader-line {
+    grid-column: 1;
+    grid-row: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent) 0 calc(var(--p) * 100%), var(--line) 0);
+  }
+
+  .preloader.is-done {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  .preloader.is-done .preloader-in {
+    translate: 0 -8vh;
+    opacity: 0;
+  }
+
+  @keyframes preloader-failsafe {
+    to {
+      visibility: hidden;
+    }
+  }
+</style>

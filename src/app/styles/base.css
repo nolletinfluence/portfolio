@@ -124,3 +124,7 @@ dd {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.js.is-preloading body {
+  overflow: hidden;
+}

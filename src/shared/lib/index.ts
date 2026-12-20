@@ -8,3 +8,4 @@ export { initWordRoll } from "./word-roll";
 export { initMarquee } from "./marquee";
 export { initCursor } from "./cursor";
 export { initParallax } from "./parallax";
+export { runPreloader } from "./preloader";
