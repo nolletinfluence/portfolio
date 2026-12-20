@@ -27,7 +27,7 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
       <ProductFan />
     </SectionHead>
 
-    <div class="majors">
+    <div class="majors" data-stack>
       {majors.map((project, index) => (
         <article class:list={["work", { flip: index % 2 === 1 }]}>
           <div class="info">
@@ -129,8 +129,11 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
 
 <script>
   import { initExpand } from "../model/expand";
+  import { initStack } from "../model/stack";
 
   initExpand();
+  const stack = document.querySelector<HTMLElement>("[data-stack]");
+  if (stack) initStack(stack);
 </script>
 
 <style>
@@ -152,6 +155,30 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
 
   .work.flip .info {
     order: 2;
+  }
+
+  .majors.is-stack {
+    gap: 40vh;
+  }
+
+  .is-stack .work {
+    --p: 0;
+    position: sticky;
+    top: var(--top, calc(var(--header) + 24px));
+    padding: clamp(32px, 3.4vw, 48px);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: var(--s1);
+    transform-origin: 50% 0;
+    scale: calc(1 - var(--p) * 0.06);
+  }
+
+  .is-stack .work > * {
+    opacity: calc(1 - var(--p) * 0.65);
+  }
+
+  .is-stack .media {
+    position: static;
   }
 
   .info {
