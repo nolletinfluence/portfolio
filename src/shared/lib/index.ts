@@ -6,3 +6,4 @@ export { initMagnetic } from "./magnetic";
 export { initOdometer } from "./odometer";
 export { initWordRoll } from "./word-roll";
 export { initMarquee } from "./marquee";
+export { initCursor } from "./cursor";

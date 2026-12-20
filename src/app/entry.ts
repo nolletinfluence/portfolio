@@ -1,4 +1,12 @@
-import { initMagnetic, initMarquee, initOdometer, initReveal, initScramble, initWordRoll } from "@shared/lib";
+import {
+  initCursor,
+  initMagnetic,
+  initMarquee,
+  initOdometer,
+  initReveal,
+  initScramble,
+  initWordRoll,
+} from "@shared/lib";
 
 document.documentElement.dataset["motion"] = "on";
 initReveal();
@@ -7,3 +15,4 @@ initMagnetic();
 initOdometer();
 initWordRoll();
 initMarquee();
+initCursor();

@@ -1,6 +1,6 @@
 ---
 import { ProjectMockup, type Project } from "@entities/project";
-import type { Locale } from "@shared/i18n";
+import { pick, type Locale } from "@shared/i18n";
 import { ArrowUpRight, Led } from "@shared/ui";
 
 interface Props {
@@ -10,10 +10,11 @@ interface Props {
 }
 
 const { project, locale, size } = Astro.props;
+const VISIT = { ru: "Открыть", en: "Visit" } as const;
 ---
 
 <div data-reveal="wipe">
-  <a class="shot" href={project.url} target="_blank" rel="noopener">
+  <a class="shot" href={project.url} target="_blank" rel="noopener" data-cursor={pick(VISIT, locale)}>
     <span class="shot-bar mono">
       <Led />
       <span>{project.domain}</span>

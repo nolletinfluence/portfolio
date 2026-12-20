@@ -58,3 +58,80 @@
 .scr-c {
   opacity: 0.5;
 }
+
+.cursor {
+  --s: 1;
+  --press: 1;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+}
+
+.cursor.is-on {
+  opacity: 1;
+}
+
+.cursor.is-down {
+  --press: 0.82;
+}
+
+.cursor-ring {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line2);
+  border-radius: 50%;
+  scale: calc(var(--s) * var(--press));
+  transition:
+    scale 0.45s var(--ease),
+    background-color 0.3s var(--ease),
+    border-color 0.3s var(--ease),
+    opacity 0.3s var(--ease);
+}
+
+.cursor-label {
+  position: absolute;
+  font: 500 12px/1 var(--mono);
+  color: var(--ink);
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.6;
+  transition:
+    opacity 0.25s var(--ease),
+    scale 0.45s var(--ease);
+}
+
+.cursor[data-mode="link"] {
+  --s: 1.55;
+}
+
+.cursor[data-mode="link"] .cursor-ring {
+  border-color: var(--accent);
+}
+
+.cursor[data-mode="label"] {
+  --s: 2.6;
+}
+
+.cursor[data-mode="label"] .cursor-ring {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.cursor[data-mode="label"] .cursor-label {
+  opacity: 1;
+  scale: 1;
+}
+
+.cursor[data-mode="hide"] .cursor-ring {
+  opacity: 0;
+  --s: 0.4;
+}
