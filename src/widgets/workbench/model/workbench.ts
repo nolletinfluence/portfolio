@@ -28,6 +28,7 @@ const KEY_NAMES: Record<string, string> = {
   ArrowDown: "down",
 };
 const GUEST_IDLE_MS = 2400;
+const PHONE_MQ = "(max-width: 820px) and (orientation: portrait)";
 const SHIFTED: Record<string, string> = {
   "!": "1",
   "@": "2",
@@ -93,7 +94,19 @@ export function initWorkbench(root: HTMLElement): void {
     root.style.setProperty("--lid", `${lerp(CLOSED.lid, OPEN.lid, clamp(t * 1.15, 0, 1)).toFixed(2)}deg`);
     root.style.setProperty("--lift", `${(lerp(CLOSED.lift, OPEN.lift, t) * fit + ZOOM.rise * k * z).toFixed(1)}px`);
     root.style.setProperty("--yaw", `${yaw.toFixed(2)}deg`);
+    root.style.setProperty("--o", t.toFixed(4));
   };
+
+  const phoneMq = matchMedia(PHONE_MQ);
+  const editor = root.querySelector<HTMLElement>("[data-editor]");
+  const laptopScreen = editor?.parentElement;
+  const phoneScreen = root.querySelector<HTMLElement>("[data-phone-screen]");
+  const place = () => {
+    const target = phoneMq.matches ? phoneScreen : laptopScreen;
+    if (editor && target && editor.parentElement !== target) target.prepend(editor);
+  };
+  place();
+  phoneMq.addEventListener("change", place);
 
   if (prefersReducedMotion()) {
     const update = () => {
@@ -195,7 +208,12 @@ export function initWorkbench(root: HTMLElement): void {
   };
 
   const steps = [...root.querySelectorAll<HTMLElement>("[data-step]")];
-  const lives = [...root.querySelectorAll<HTMLElement>("[data-live]")];
+  const laptopLives = [...root.querySelectorAll<HTMLElement>("[data-live]")];
+  const phoneLives = [...root.querySelectorAll<HTMLElement>("[data-plive]")];
+  const liveAt = (index: number) => (phoneMq.matches ? phoneLives : laptopLives)[index];
+  const revealCaret = () => {
+    code.scrollTop = code.scrollHeight;
+  };
   const setStep = (index: number, fraction: number) => {
     steps.forEach((step, i) => {
       step.classList.toggle("is-cur", i === index);
@@ -219,6 +237,9 @@ export function initWorkbench(root: HTMLElement): void {
     box.style.left = `${caret.offsetLeft - 24}px`;
     box.style.top = `${ln.offsetTop + ln.offsetHeight + 4}px`;
     code.append(box);
+    const max = code.clientWidth - box.offsetWidth - 8;
+    if (box.offsetLeft > max) box.style.left = `${Math.max(8, max)}px`;
+    revealCaret();
     await tick(520);
     box.remove();
   };
@@ -254,6 +275,7 @@ export function initWorkbench(root: HTMLElement): void {
       ln.append(el("span", "no", String(r + 1)), src);
       code.append(ln);
       src.append(caret);
+      revealCaret();
       for (const [t, [kind, text]] of line.entries()) {
         const span = el("span", kind);
         src.insertBefore(span, caret);
@@ -265,6 +287,7 @@ export function initWorkbench(root: HTMLElement): void {
         }
         const put = (ch: string) => {
           span.textContent += ch;
+          revealCaret();
           press(ch);
           col += 1;
           report();
@@ -349,9 +372,10 @@ export function initWorkbench(root: HTMLElement): void {
         await tick(400);
         await runTerm(scene, index);
         await tick(500);
-        lives[index]?.classList.add("is-in");
+        const shown = liveAt(index);
+        shown?.classList.add("is-in");
         await tick(3200);
-        lives[index]?.classList.remove("is-in");
+        shown?.classList.remove("is-in");
         await tick(800);
       }
       term.replaceChildren();

@@ -1,6 +1,8 @@
-import { onceInView } from "./motion";
+import { onceReached } from "./motion";
 
 export function initOdometer(root: ParentNode = document): void {
   const items = root.querySelectorAll<HTMLElement>("[data-odometer]");
-  onceInView(items, (el) => el.classList.add("is-on"), 0.4);
+  onceReached(items, (el, passed) => el.classList.add(...(passed ? ["is-on", "is-now"] : ["is-on"])), {
+    threshold: 0.4,
+  });
 }

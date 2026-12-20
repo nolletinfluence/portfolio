@@ -20,6 +20,38 @@ export function onceInView(targets: Iterable<Element>, onEnter: (el: Element) =>
   for (const el of targets) observer.observe(el);
 }
 
+export function onceReached(
+  targets: Iterable<Element>,
+  onEnter: (el: Element, passed: boolean) => void,
+  options: IntersectionObserverInit,
+): void {
+  const pending = new Set(targets);
+  if (!pending.size) return;
+  let queued = false;
+  const finish = (el: Element, passed: boolean) => {
+    pending.delete(el);
+    observer.unobserve(el);
+    onEnter(el, passed);
+    if (!pending.size) removeEventListener("scroll", onScroll);
+  };
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) finish(entry.target, false);
+      else if (entry.boundingClientRect.bottom <= 0) finish(entry.target, true);
+    }
+  }, options);
+  const onScroll = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      for (const el of pending) if (el.getBoundingClientRect().bottom <= 0) finish(el, true);
+    });
+  };
+  for (const el of pending) observer.observe(el);
+  addEventListener("scroll", onScroll, { passive: true });
+}
+
 export function observeHold(el: HTMLElement, onChange: (held: boolean) => void): void {
   let hovered = false;
   let focused = false;

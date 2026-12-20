@@ -48,9 +48,7 @@ import { MARK_PAD } from "../model/wordmark";
     <div class="grid">
       <SplitWords as="h1" text={pick(COPY.title, locale)} delay={500} />
       <div class="side">
-        <p class="lead" data-reveal="up" style="--delay:900ms">
-          {pick(COPY.lead, locale)}
-        </p>
+        <p class="lead">{pick(COPY.lead, locale)}</p>
         <div class="actions" data-reveal="up" style="--delay:1050ms">
           <Button href="#works">{pick(COPY.work, locale)}</Button>
           <Button href="#contact" variant="ghost">

@@ -1,4 +1,4 @@
-export { clamp, forceReflow, observeHold, onceInView, prefersReducedMotion } from "./motion";
+export { clamp, forceReflow, observeHold, onceInView, onceReached, prefersReducedMotion } from "./motion";
 export { onScrollFrame } from "./scroll";
 export { layoutWord } from "./pixel-font";
 export { initReveal } from "./reveal";
