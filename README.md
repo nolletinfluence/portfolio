@@ -1,4 +1,4 @@
-<a href="https://nollet.dev"><img src="static/og-en.png" alt="NOLLET. Azim Borkoev, Go backends for systems that can't lose a message or a cent" width="100%"></a>
+<a href="https://nollet.dev"><img src="public/og-en.png" alt="NOLLET. Azim Borkoev, Go backends for systems that can't lose a message or a cent" width="100%"></a>
 
 <p align="center">
   <a href="https://nollet.dev"><b>nollet.dev</b></a> ·
@@ -61,12 +61,12 @@ npm run dev
 | Script            | What it does                        |
 | ----------------- | ----------------------------------- |
 | `npm run dev`     | Dev server at http://localhost:4321 |
-| `npm run build`   | Static build into `public/`         |
+| `npm run build`   | Static build into `dist/`           |
 | `npm run preview` | Serves the build                    |
 | `npm run check`   | Type and template diagnostics       |
 | `npm run format`  | Prettier over the repo              |
 
-The build goes to `public/`, and static assets live in `static/`. Vercel's default settings run `npm run build` and serve `public/`, so the project needs no hosting config.
+The project uses Astro's default layout: static assets live in `public/` and the build goes to `dist/`. Vercel detects Astro and deploys it with no extra hosting config.
 
 ## SEO
 
