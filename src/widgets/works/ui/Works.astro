@@ -2,6 +2,7 @@
 import { PROJECTS } from "@entities/project";
 import { pick, type Locale } from "@shared/i18n";
 import { RollText, SectionHead, Tags } from "@shared/ui";
+import ProductFan from "./ProductFan.astro";
 import WorkShot from "./WorkShot.astro";
 
 interface Props {
@@ -22,7 +23,9 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
 
 <section class="sec" id="works">
   <div class="wrap">
-    <SectionHead title={pick(COPY.title, locale)} />
+    <SectionHead title={pick(COPY.title, locale)}>
+      <ProductFan />
+    </SectionHead>
 
     <div class="majors">
       {majors.map((project, index) => (

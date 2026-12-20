@@ -7,9 +7,10 @@ interface Props {
 }
 
 const { title, lead } = Astro.props;
+const solo = !lead && !Astro.slots.has("default");
 ---
 
-<div class:list={["sec-head", { solo: !lead }]}>
+<div class:list={["sec-head", { solo }]}>
   <SplitWords as="h2" text={title} />
   {lead && (
     <p class="sec-lead" data-reveal="up">
