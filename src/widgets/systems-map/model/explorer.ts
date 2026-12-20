@@ -1,5 +1,5 @@
 import { TOUR } from "@entities/system-node";
-import { forceReflow, observeHold, onceInView, prefersReducedMotion, scrambleTo } from "@shared/lib";
+import { forceReflow, observeHold, onceInView, prefersReducedMotion } from "@shared/lib";
 
 interface NodeInfo {
   kicker: string;
@@ -102,9 +102,9 @@ export function initExplorer(root: HTMLElement): void {
     paint(id);
     const i = order.indexOf(id);
     if (fields.count) {
-      scrambleTo(fields.count, `${i + 1} / ${order.length}`);
+      fields.count.textContent = `${i + 1} / ${order.length}`;
     }
-    if (fields.kicker) scrambleTo(fields.kicker, entry.kicker);
+    if (fields.kicker) fields.kicker.textContent = entry.kicker;
     if (fields.heading) fields.heading.textContent = entry.heading;
     if (fields.body) fields.body.textContent = entry.body;
     if (fields.tags) {

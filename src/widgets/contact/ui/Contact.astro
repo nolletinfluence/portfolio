@@ -2,7 +2,7 @@
 import { CopyEmail } from "@features/copy-email";
 import { SITE } from "@shared/config/site";
 import { pick, type Locale } from "@shared/i18n";
-import { ArrowUpRight, RollText, SplitWords } from "@shared/ui";
+import { ArrowUpRight, RollText } from "@shared/ui";
 
 interface Props {
   locale: Locale;
@@ -23,13 +23,15 @@ const COPY = {
 
 <section class="contact" id="contact">
   <div class="wrap">
-    <SplitWords as="h2" class="title" text={pick(COPY.title, locale)} />
+    <h2 class="title" data-reveal="up">
+      {pick(COPY.title, locale)}
+    </h2>
     <p class="lead" data-reveal="up">
       {pick(COPY.lead, locale)}
     </p>
     <div class="mail-row" data-reveal="up" style="--delay:120ms">
       <a class="mail" href={`mailto:${SITE.email}`}>
-        <span data-scramble="hover">{SITE.email}</span>
+        {SITE.email}
       </a>
       <CopyEmail locale={locale} />
     </div>
@@ -71,7 +73,7 @@ const COPY = {
     gap: 32px;
   }
 
-  .contact :global(.title) {
+  .title {
     font-size: clamp(48px, 8.4vw, 136px);
     line-height: 0.94;
     letter-spacing: -0.045em;

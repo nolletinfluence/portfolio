@@ -1,6 +1,4 @@
 ---
-import SplitWords from "./SplitWords.astro";
-
 interface Props {
   title: string;
   lead?: string;
@@ -11,7 +9,7 @@ const solo = !lead && !Astro.slots.has("default");
 ---
 
 <div class:list={["sec-head", { solo }]}>
-  <SplitWords as="h2" text={title} />
+  <h2 data-reveal="up">{title}</h2>
   {lead && (
     <p class="sec-lead" data-reveal="up">
       {lead}
@@ -33,7 +31,7 @@ const solo = !lead && !Astro.slots.has("default");
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .sec-head :global(h2) {
+  .sec-head h2 {
     margin: 0;
     font-size: var(--fs-h2);
     line-height: 0.98;

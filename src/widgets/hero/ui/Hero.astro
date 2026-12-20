@@ -1,6 +1,6 @@
 ---
 import { layoutWord } from "@shared/lib";
-import { formatNumber, pick, type Locale, type Localized } from "@shared/i18n";
+import { formatNumber, pick, type Locale } from "@shared/i18n";
 import { Button, Odometer, PixelMark, SplitWords } from "@shared/ui";
 
 interface Props {
@@ -12,8 +12,8 @@ const MARK = layoutWord("NOLLET");
 
 const COPY = {
   title: {
-    ru: "Веду продукты от идеи до",
-    en: "I take products from idea to the last",
+    ru: "Веду продукты от идеи до последнего деплоя",
+    en: "I take products from idea to the last deploy",
   },
   lead: {
     ru: "Азим Боркоев, Software Engineer из Бишкека. Работаю с бэкендом на Go, вебом и мобильными приложениями.",
@@ -22,11 +22,6 @@ const COPY = {
   work: { ru: "Смотреть продукты", en: "See products" },
   contact: { ru: "Связаться", en: "Contact" },
 } as const;
-
-const ROLL: Localized<readonly string[]> = {
-  ru: ["последнего деплоя", "последнего коммита", "последней запятой"],
-  en: ["deploy", "commit", "comma"],
-};
 
 const FACTS = [
   { value: 6, suffix: "", label: { ru: "продуктов в продакшене", en: "products in production" } },
@@ -42,9 +37,6 @@ import { MARK_PAD } from "../model/wordmark";
     <div
       class="wordmark"
       data-wordmark
-      data-parallax="-0.18"
-      data-parallax-from="top"
-      data-parallax-fade
       role="img"
       aria-label="NOLLET"
       style={`aspect-ratio:${MARK.cols + MARK_PAD} / ${MARK.rows + MARK_PAD}`}
@@ -54,7 +46,7 @@ import { MARK_PAD } from "../model/wordmark";
     </div>
 
     <div class="grid">
-      <SplitWords as="h1" text={pick(COPY.title, locale)} roll={pick(ROLL, locale)} delay={500} />
+      <SplitWords as="h1" text={pick(COPY.title, locale)} delay={500} />
       <div class="side">
         <p class="lead" data-reveal="up" style="--delay:900ms">
           {pick(COPY.lead, locale)}

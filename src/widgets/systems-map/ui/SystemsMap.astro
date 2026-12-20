@@ -70,7 +70,7 @@ const index = NODES.findIndex((n) => n.id === DEFAULT_NODE);
             )}
           </defs>
           {COLUMNS.map((c) => (
-            <text class="col-label" x={c.x} y="22" data-scramble>
+            <text class="col-label" x={c.x} y="22">
               {pick(c.label, locale)}
             </text>
           ))}

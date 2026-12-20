@@ -4,17 +4,14 @@ interface Props {
   as?: "h1" | "h2" | "h3" | "p" | "span";
   class?: string;
   delay?: number;
-  roll?: readonly string[];
 }
 
-const { text, as = "span", class: className, delay = 0, roll = [] } = Astro.props;
+const { text, as = "span", class: className, delay = 0 } = Astro.props;
 const Tag = as;
 const words = text.split(" ");
-const label = roll.length ? `${text} ${roll[0]}` : text;
-const phrases = roll.map((phrase) => [...phrase].map((c) => (c === " " ? "\u00a0" : c)));
 ---
 
-<Tag class:list={["split", className]} data-reveal="split" aria-label={label} style={`--delay:${delay}ms`}>
+<Tag class:list={["split", className]} data-reveal="split" aria-label={text} style={`--delay:${delay}ms`}>
   {words.map((word, i) => (
     <>
       <span class="split-w" aria-hidden="true">
@@ -22,66 +19,7 @@ const phrases = roll.map((phrase) => [...phrase].map((c) => (c === " " ? "\u00a0
           {word}
         </span>
       </span>
-      {(i < words.length - 1 || phrases.length > 0) && " "}
+      {i < words.length - 1 && " "}
     </>
   ))}
-  {phrases.length > 0 && (
-    <span class="split-w" aria-hidden="true">
-      <span class="split-i" style={`--i:${words.length}`}>
-        <span class="word-roll" data-word-roll>
-          {phrases.map((chars, p) => (
-            <span class:list={["word-roll-item", { "is-active": p === 0 }]}>
-              {chars.map((char, i) => (
-                <span class="word-roll-c" style={`--c:${i}`}>
-                  {char}
-                </span>
-              ))}
-            </span>
-          ))}
-        </span>
-      </span>
-    </span>
-  )}
 </Tag>
-
-<style>
-  .word-roll {
-    display: inline-grid;
-    white-space: pre;
-  }
-
-  .word-roll-item {
-    grid-area: 1 / 1;
-    visibility: hidden;
-  }
-
-  .word-roll-item.is-active,
-  .word-roll-item.is-out {
-    visibility: visible;
-  }
-
-  .word-roll-c {
-    display: inline-block;
-    translate: 0 110%;
-    transition: translate var(--t-page) var(--ease);
-    transition-delay: calc(var(--c) * 22ms);
-  }
-
-  .is-active .word-roll-c {
-    translate: 0 0;
-  }
-
-  .is-out .word-roll-c {
-    translate: 0 -110%;
-  }
-
-  .is-reset .word-roll-c {
-    transition: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .word-roll-c {
-      transition: none;
-    }
-  }
-</style>

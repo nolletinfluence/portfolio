@@ -22,11 +22,11 @@
 
 .js [data-reveal="up"] {
   opacity: 0;
-  translate: 0 28px;
+  translate: 0 16px;
   transition:
-    opacity var(--t-reveal) var(--ease),
-    translate var(--t-reveal) var(--ease);
-  transition-delay: calc(var(--i, 0) * 80ms + var(--delay, 0ms));
+    opacity var(--t-slow) var(--ease),
+    translate var(--t-slow) var(--ease);
+  transition-delay: calc(var(--i, 0) * 60ms + var(--delay, 0ms));
 }
 
 .js [data-reveal="up"].is-in {
@@ -41,92 +41,6 @@
     opacity: 1 !important;
     transition: none !important;
   }
-}
-
-.scr-c {
-  opacity: 0.5;
-}
-
-.cursor {
-  --s: 1;
-  --press: 1;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 1000;
-  display: grid;
-  place-items: center;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--t-base) var(--ease);
-}
-
-.cursor.is-on {
-  opacity: 1;
-}
-
-.cursor.is-down {
-  --press: 0.82;
-}
-
-.cursor-ring {
-  position: absolute;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--line2);
-  border-radius: 50%;
-  scale: calc(var(--s) * var(--press));
-  transition:
-    scale var(--t-base) var(--ease),
-    background-color var(--t-base) var(--ease),
-    border-color var(--t-base) var(--ease),
-    opacity var(--t-base) var(--ease);
-}
-
-.cursor-label {
-  position: absolute;
-  font: 500 var(--fs-xs) / 1 var(--mono);
-  color: var(--ink);
-  white-space: nowrap;
-  opacity: 0;
-  scale: 0.6;
-  transition:
-    opacity var(--t-base) var(--ease),
-    scale var(--t-base) var(--ease);
-}
-
-.cursor[data-mode="link"] {
-  --s: 1.55;
-}
-
-.cursor[data-mode="link"] .cursor-ring {
-  border-color: var(--accent);
-}
-
-.cursor[data-mode="label"] {
-  --s: 2.6;
-}
-
-.cursor[data-mode="stick"] .cursor-ring {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-}
-
-.cursor[data-mode="label"] .cursor-ring {
-  border-color: var(--accent);
-  background: var(--accent);
-}
-
-.cursor[data-mode="label"] .cursor-label {
-  opacity: 1;
-  scale: 1;
-}
-
-.cursor[data-mode="hide"] .cursor-ring {
-  opacity: 0;
-  --s: 0.4;
 }
 
 @media (prefers-reduced-motion: no-preference) {

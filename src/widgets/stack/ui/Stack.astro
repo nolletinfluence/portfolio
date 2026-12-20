@@ -51,9 +51,7 @@ const rows = STACK.map((row) => {
           <header class="group-head">
             <span class="group-led" aria-hidden="true" />
             <h3>{pick(row.title, locale)}</h3>
-            <span class="count mono">
-              <span data-scramble>{countLabel(row.items.length)}</span>
-            </span>
+            <span class="count mono">{countLabel(row.items.length)}</span>
           </header>
           <ul class:list={["cells", { odd: row.odd }]} style={`--cols:${row.cols};--span:${row.span}`}>
             {row.items.map((item, i) => (

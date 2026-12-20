@@ -1,7 +1,7 @@
 ---
 import { JOBS } from "@entities/job";
 import { pick, type Locale } from "@shared/i18n";
-import { Led, SplitWords } from "@shared/ui";
+import { Led } from "@shared/ui";
 
 interface Props {
   locale: Locale;
@@ -15,46 +15,42 @@ const COPY = {
 ---
 
 <section class="sec" id="experience">
-  <div class="pin" data-pin>
-    <div class="stage" data-stage>
-      <div class="wrap layout">
-        <div class="head">
-          <SplitWords as="h2" text={pick(COPY.title, locale)} />
-        </div>
-        <ol class="timeline" data-timeline>
-          <span class="rail" aria-hidden="true">
-            <span class="rail-fill"></span>
-          </span>
-          {JOBS.map((job) => (
-            <li class:list={["job", { current: job.current }]} data-reveal="up">
-              <span class="dot" aria-hidden="true" />
-              <p class="when mono">
-                {job.current && <Led live />}
-                <span data-scramble>{pick(job.when, locale)}</span>
-              </p>
-              <h3 class="company">{job.company}</h3>
-              <p class="title">{job.title}</p>
-              <p class="role">{pick(job.role, locale)}</p>
-              {job.did && (
-                <ul class="did">
-                  {pick(job.did, locale).map((line) => (
-                    <li>{line}</li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ol>
-      </div>
+  <div class="wrap layout">
+    <div class="head">
+      <h2 data-reveal="up">{pick(COPY.title, locale)}</h2>
     </div>
+    <ol class="timeline" data-timeline>
+      <span class="rail" aria-hidden="true">
+        <span class="rail-fill"></span>
+      </span>
+      {JOBS.map((job) => (
+        <li class:list={["job", { current: job.current }]} data-reveal="up">
+          <span class="dot" aria-hidden="true" />
+          <p class="when mono">
+            {job.current && <Led live />}
+            <span>{pick(job.when, locale)}</span>
+          </p>
+          <h3 class="company">{job.company}</h3>
+          <p class="title">{job.title}</p>
+          <p class="role">{pick(job.role, locale)}</p>
+          {job.did && (
+            <ul class="did">
+              {pick(job.did, locale).map((line) => (
+                <li>{line}</li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ol>
   </div>
 </section>
 
 <script>
   import { initTimeline } from "../model/timeline";
 
-  const pin = document.querySelector<HTMLElement>("[data-pin]");
-  if (pin) initTimeline(pin);
+  const track = document.querySelector<HTMLElement>("[data-timeline]");
+  if (track) initTimeline(track);
 </script>
 
 <style>
@@ -72,7 +68,7 @@ const COPY = {
     gap: 24px;
   }
 
-  .head :global(h2) {
+  .head h2 {
     font-size: var(--fs-h2);
     line-height: 0.95;
     letter-spacing: -0.04em;
@@ -156,60 +152,6 @@ const COPY = {
   .did {
     margin-top: 8px;
     font-size: var(--fs-sm);
-  }
-
-  .is-h .stage {
-    position: sticky;
-    top: 0;
-    display: flex;
-    align-items: center;
-    min-height: 100vh;
-    padding-block: calc(var(--header) + 24px) 48px;
-    overflow: clip;
-  }
-
-  .is-h .layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 56px;
-    width: 100%;
-  }
-
-  .is-h .head {
-    position: static;
-  }
-
-  .is-h .timeline {
-    display: flex;
-    align-items: flex-start;
-    gap: 0;
-    padding: 40px 0 0;
-    will-change: transform;
-  }
-
-  .is-h .rail {
-    top: 3px;
-    bottom: auto;
-    left: 0;
-    right: auto;
-    width: calc(var(--track, 100%) - clamp(40px, 5vw, 80px));
-    height: 1px;
-  }
-
-  .is-h .rail-fill {
-    scale: var(--fill) 1;
-    transform-origin: left;
-  }
-
-  .is-h .job {
-    flex: 0 0 clamp(400px, 38vw, 580px);
-    align-content: start;
-    padding-right: clamp(40px, 5vw, 80px);
-  }
-
-  .is-h .dot {
-    left: 0;
-    top: -40px;
   }
 
   @media (max-width: 960px) {

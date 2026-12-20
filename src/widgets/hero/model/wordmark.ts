@@ -1,4 +1,4 @@
-import { layoutWord, prefersReducedMotion, whenIntroDone } from "@shared/lib";
+import { layoutWord, prefersReducedMotion } from "@shared/lib";
 
 export const MARK_PAD = 0.6;
 
@@ -152,7 +152,7 @@ export function initWordmark(box: HTMLElement, word = "NOLLET"): void {
     p.delay = delayFor(p);
     p.alpha = 0;
   }
-  whenIntroDone().then(kick);
+  kick();
 
   const move = (event: PointerEvent) => {
     const rect = canvas.getBoundingClientRect();

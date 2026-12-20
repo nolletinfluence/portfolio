@@ -24,25 +24,14 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
   <div class="wrap">
     <SectionHead title={pick(COPY.title, locale)} />
 
-    <div class="majors" data-stack>
+    <div class="majors">
       {majors.map((project, index) => (
         <article class:list={["work", { flip: index % 2 === 1 }]}>
           <div class="info">
-            <h3 class="name split" data-reveal="split" aria-label={project.name}>
-              {[...project.name].map((char, i) => (
-                <span class="split-w" aria-hidden="true">
-                  <span class="split-i" style={`--i:${i}`}>
-                    {char}
-                  </span>
-                </span>
-              ))}
+            <h3 class="name" data-reveal="up">
+              {project.name}
             </h3>
-            <p class="roles mono">
-              <span class="visually-hidden">{project.roles}</span>
-              <span aria-hidden="true" data-scramble="hover">
-                {project.roles}
-              </span>
-            </p>
+            <p class="roles mono">{project.roles}</p>
             <p class="what" data-reveal="up">
               {pick(project.what, locale)}
             </p>
@@ -126,17 +115,14 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
 
 <script>
   import { initExpand } from "../model/expand";
-  import { initStack } from "../model/stack";
 
   initExpand();
-  const stack = document.querySelector<HTMLElement>("[data-stack]");
-  if (stack) initStack(stack);
 </script>
 
 <style>
   .majors {
     display: grid;
-    gap: clamp(96px, 12vw, 176px);
+    gap: clamp(80px, 9vw, 128px);
   }
 
   .work {
@@ -152,30 +138,6 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
 
   .work.flip .info {
     order: 2;
-  }
-
-  .majors.is-stack {
-    gap: 40vh;
-  }
-
-  .is-stack .work {
-    --p: 0;
-    position: sticky;
-    top: var(--top, calc(var(--header) + 24px));
-    padding: clamp(32px, 3.4vw, 48px);
-    border: 1px solid var(--line);
-    border-radius: 28px;
-    background: var(--s1);
-    transform-origin: 50% 0;
-    scale: calc(1 - var(--p) * 0.06);
-  }
-
-  .is-stack .work > * {
-    opacity: calc(1 - var(--p) * 0.65);
-  }
-
-  .is-stack .media {
-    position: static;
   }
 
   .info {

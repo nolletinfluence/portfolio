@@ -7,5 +7,3 @@ export { default as SectionHead } from "./SectionHead.astro";
 export { default as ArrowUpRight } from "./ArrowUpRight.astro";
 export { default as Odometer } from "./Odometer.astro";
 export { default as RollText } from "./RollText.astro";
-export { default as Marquee } from "./Marquee.astro";
-export { default as Preloader } from "./Preloader.astro";

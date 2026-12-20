@@ -1,6 +1,6 @@
 ---
 import { ProjectMockup, type Project } from "@entities/project";
-import { pick, type Locale } from "@shared/i18n";
+import type { Locale } from "@shared/i18n";
 import { ArrowUpRight, Led } from "@shared/ui";
 
 interface Props {
@@ -10,101 +10,18 @@ interface Props {
 }
 
 const { project, locale, size } = Astro.props;
-const VISIT = { ru: "Открыть", en: "Visit" } as const;
 ---
 
-<div class="reveal" data-reveal="image">
-  <a class="shot" href={project.url} target="_blank" rel="noopener" data-cursor={pick(VISIT, locale)}>
-    <span class="shot-bar mono">
-      <Led />
-      <span>{project.domain}</span>
-      <ArrowUpRight />
-    </span>
-    <ProjectMockup project={project} locale={locale} size={size} />
-  </a>
-</div>
+<a class="shot" href={project.url} target="_blank" rel="noopener" data-reveal="up">
+  <span class="shot-bar mono">
+    <Led />
+    <span>{project.domain}</span>
+    <ArrowUpRight />
+  </span>
+  <ProjectMockup project={project} locale={locale} size={size} />
+</a>
 
 <style>
-  .reveal {
-    --uncover-at: calc(var(--delay, 0ms) + 0.5s);
-    --mock-delay: var(--uncover-at);
-    position: relative;
-  }
-
-  .reveal::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    border-radius: 20px;
-    background: var(--accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    pointer-events: none;
-  }
-
-  :global(.js) .reveal:not(.is-in) .shot {
-    clip-path: inset(0 100% 0 0 round 20px);
-  }
-
-  :global(.js) .reveal.is-in::after {
-    animation: curtain 1.2s var(--ease) both;
-    animation-delay: var(--delay, 0ms);
-  }
-
-  :global(.js) .reveal.is-in .shot {
-    animation: uncover 1ms linear both;
-    animation-delay: var(--uncover-at);
-  }
-
-  :global(.js) .reveal:not(.is-in) {
-    --mock-zoom: 1.12;
-  }
-
-  @keyframes curtain {
-    0% {
-      transform: scaleX(0);
-      transform-origin: left;
-    }
-    42% {
-      transform: scaleX(1);
-      transform-origin: left;
-    }
-    50% {
-      transform: scaleX(1);
-      transform-origin: right;
-    }
-    100% {
-      transform: scaleX(0);
-      transform-origin: right;
-    }
-  }
-
-  @keyframes uncover {
-    from {
-      clip-path: inset(0 100% 0 0 round 20px);
-    }
-    to {
-      clip-path: inset(0 0 0 0 round 20px);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .reveal::after {
-      display: none;
-    }
-
-    :global(.js) .reveal .shot,
-    :global(.js) .reveal.is-in .shot {
-      clip-path: none;
-      animation: none;
-    }
-
-    :global(.js) .reveal:not(.is-in) {
-      --mock-zoom: 1;
-    }
-  }
-
   .shot {
     display: block;
     border: 1px solid var(--line);

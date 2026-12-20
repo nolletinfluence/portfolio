@@ -39,9 +39,6 @@ const cta = { ru: "Написать", en: "Get in touch" } as const;
     </div>
   </div>
   <span class="progress" aria-hidden="true">
-    {LINKS.map((link) => (
-      <span class="tick" data-tick={link.href.slice(1)} />
-    ))}
     <span class="progress-head"></span>
   </span>
 </header>
@@ -149,20 +146,6 @@ const cta = { ru: "Написать", en: "Get in touch" } as const;
     background: var(--accent);
     scale: var(--progress) 1;
     transform-origin: left;
-  }
-
-  .tick {
-    position: absolute;
-    bottom: 0;
-    left: calc(var(--at, 0) * 100%);
-    width: 1px;
-    height: 5px;
-    background: var(--line2);
-    transition: background-color var(--t-fast) var(--ease);
-  }
-
-  .tick.is-passed {
-    background: var(--accent);
   }
 
   .progress-head {
