@@ -34,16 +34,6 @@
   translate: 0 0;
 }
 
-.js [data-reveal="wipe"] > * {
-  clip-path: inset(0 0 100% 0 round 20px);
-  transition: clip-path 1.2s var(--ease);
-  transition-delay: var(--delay, 0ms);
-}
-
-.js [data-reveal="wipe"].is-in > * {
-  clip-path: inset(0 0 0 0 round 20px);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .js [data-reveal] .split-i,
   .js [data-reveal],
