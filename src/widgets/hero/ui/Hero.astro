@@ -12,8 +12,12 @@ const MARK = layoutWord("NOLLET");
 
 const COPY = {
   title: {
-    ru: "Веду продукты от идеи до последнего деплоя",
-    en: "I take products from idea to the last deploy",
+    ru: "Веду продукты от идеи до",
+    en: "I take products from idea to the last",
+  },
+  roll: {
+    ru: ["последнего деплоя", "последнего коммита", "последней запятой"],
+    en: ["deploy", "commit", "comma"],
   },
   lead: {
     ru: "Азим Боркоев, Software Engineer из Бишкека. Работаю с бэкендом на Go, вебом и мобильными приложениями.",
@@ -45,7 +49,7 @@ const FACTS = [
     </div>
 
     <div class="grid">
-      <SplitWords as="h1" text={pick(COPY.title, locale)} delay={500} />
+      <SplitWords as="h1" text={pick(COPY.title, locale)} roll={pick(COPY.roll, locale)} delay={500} />
       <div class="side">
         <p class="lead" data-reveal="up" style="--delay:900ms">
           {pick(COPY.lead, locale)}
