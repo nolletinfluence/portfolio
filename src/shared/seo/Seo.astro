@@ -1,0 +1,62 @@
+---
+import { SITE } from "../config/site";
+import { LOCALES, OG_LOCALE, localePath, pick, type Locale } from "../i18n";
+import { PERSON } from "./person";
+import { profileJsonLd } from "./json-ld";
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  ogAlt: string;
+  noindex?: boolean;
+}
+
+const { locale, title, description, ogAlt, noindex = false } = Astro.props;
+const url = new URL(localePath(locale), SITE.origin).href;
+const image = `${SITE.origin}/og-${locale}.png`;
+const alternates = LOCALES.filter((l) => l !== locale);
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+{noindex ? (
+  <meta name="robots" content="noindex" />
+) : (
+  <>
+    <link rel="canonical" href={url} />
+    {LOCALES.map((l) => (
+      <link rel="alternate" hreflang={l} href={new URL(localePath(l), SITE.origin).href} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={`${SITE.origin}/`} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+  </>
+)}
+<meta name="author" content={pick(PERSON.name, locale)} />
+<meta property="og:type" content={noindex ? "website" : "profile"} />
+<meta property="og:site_name" content={SITE.handle} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+{!noindex && <meta property="og:url" content={url} />}
+<meta property="og:locale" content={pick(OG_LOCALE, locale)} />
+{alternates.map((l) => (
+  <meta property="og:locale:alternate" content={pick(OG_LOCALE, l)} />
+))}
+<meta property="og:image" content={image} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={ogAlt} />
+{!noindex && (
+  <>
+    <meta property="profile:first_name" content={pick(PERSON.givenName, locale)} />
+    <meta property="profile:last_name" content={pick(PERSON.familyName, locale)} />
+    <meta property="profile:username" content={SITE.handle} />
+  </>
+)}
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+<meta name="twitter:image:alt" content={ogAlt} />
+{!noindex && <script type="application/ld+json" set:html={profileJsonLd({ locale, url, title, description, image })} />}

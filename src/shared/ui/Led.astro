@@ -1,0 +1,39 @@
+---
+interface Props {
+  live?: boolean;
+}
+
+const { live = false } = Astro.props;
+---
+
+<span class:list={["led", { live }]} aria-hidden="true"></span>
+
+<style>
+  .led {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    flex: none;
+  }
+
+  .live {
+    animation: led 2.4s steps(1) infinite;
+  }
+
+  @keyframes led {
+    0%,
+    86% {
+      opacity: 1;
+    }
+    90% {
+      opacity: 0.25;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .live {
+      animation: none;
+    }
+  }
+</style>

@@ -1,0 +1,204 @@
+---
+import { JOBS } from "@entities/job";
+import { pick, type Locale } from "@shared/i18n";
+import { Led, SplitWords } from "@shared/ui";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const COPY = {
+  title: { ru: "Опыт", en: "Experience" },
+  lead: {
+    ru: "Начинал с фронтенда, поэтому понимаю продукт целиком: от схемы данных до экрана в руках пользователя.",
+    en: "I started on the front end, so I see the whole product: from the data model to the screen in someone's hand.",
+  },
+} as const;
+---
+
+<section class="sec" id="experience">
+  <div class="wrap layout">
+    <div class="head">
+      <SplitWords as="h2" text={pick(COPY.title, locale)} />
+      <p class="lead" data-reveal="up">
+        {pick(COPY.lead, locale)}
+      </p>
+    </div>
+    <ol class="timeline" data-timeline>
+      <span class="rail" aria-hidden="true">
+        <span class="rail-fill"></span>
+      </span>
+      {JOBS.map((job) => (
+        <li class:list={["job", { current: job.current }]} data-reveal="up">
+          <span class="dot" aria-hidden="true" />
+          <p class="when mono">
+            {job.current && <Led live />}
+            {pick(job.when, locale)}
+          </p>
+          <h3 class="company">{job.company}</h3>
+          <p class="title">{job.title}</p>
+          <p class="role">{pick(job.role, locale)}</p>
+          {job.did && (
+            <ul class="did">
+              {pick(job.did, locale).map((line) => (
+                <li>{line}</li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { clamp, prefersReducedMotion } from "@shared/lib";
+
+  const timeline = document.querySelector<HTMLElement>("[data-timeline]");
+  if (timeline && !prefersReducedMotion()) {
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const box = timeline.getBoundingClientRect();
+      const progress = clamp((innerHeight * 0.6 - box.top) / box.height, 0, 1);
+      timeline.style.setProperty("--fill", progress.toFixed(4));
+    };
+    addEventListener(
+      "scroll",
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 48px clamp(32px, 6vw, 96px);
+  }
+
+  .head {
+    position: sticky;
+    top: calc(var(--header) + 32px);
+    align-self: start;
+    display: grid;
+    gap: 24px;
+  }
+
+  .head :global(h2) {
+    font-size: var(--fs-h2);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    font-weight: 500;
+  }
+
+  .lead {
+    color: var(--text2);
+    max-width: 28em;
+  }
+
+  .timeline {
+    --fill: 1;
+    position: relative;
+    display: grid;
+    gap: 72px;
+    margin: 0;
+    padding: 0 0 0 40px;
+    list-style: none;
+  }
+
+  .rail {
+    position: absolute;
+    left: 3px;
+    top: 8px;
+    bottom: 8px;
+    width: 1px;
+    background: var(--line);
+  }
+
+  .rail-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    scale: 1 var(--fill);
+    transform-origin: top;
+  }
+
+  .job {
+    position: relative;
+    display: grid;
+    gap: 10px;
+  }
+
+  .dot {
+    position: absolute;
+    left: -40px;
+    top: 7px;
+    width: 7px;
+    height: 7px;
+    background: var(--bg);
+    border: 1px solid var(--line2);
+  }
+
+  .current .dot {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .when {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .company {
+    font-size: clamp(32px, 3.6vw, 52px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+  }
+
+  .title {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--accent);
+  }
+
+  .role {
+    color: var(--text2);
+    max-width: 40em;
+  }
+
+  .did {
+    margin-top: 6px;
+    font-size: 16px;
+  }
+
+  @media (max-width: 960px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .head {
+      position: static;
+    }
+
+    .timeline {
+      padding-left: 28px;
+    }
+
+    .dot {
+      left: -28px;
+    }
+  }
+</style>

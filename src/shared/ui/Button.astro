@@ -1,0 +1,54 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"a"> {
+  href: string;
+  variant?: "primary" | "ghost";
+}
+
+const { href, variant = "primary", class: className, ...rest } = Astro.props;
+---
+
+<a class:list={["btn", `btn-${variant}`, className]} href={href} data-magnetic {...rest}>
+  <slot />
+</a>
+
+<style>
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    font: 500 15px/1 var(--sans);
+    transition:
+      background-color 0.2s var(--ease),
+      color 0.2s var(--ease),
+      border-color 0.2s var(--ease),
+      translate 0.35s var(--ease);
+    white-space: nowrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--ink);
+  }
+
+  .btn-primary:hover {
+    background: var(--text);
+  }
+
+  .btn-ghost {
+    border: 1px solid var(--line2);
+    color: var(--text);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--text);
+  }
+
+  .btn:active {
+    scale: 0.97;
+  }
+</style>

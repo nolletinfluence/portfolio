@@ -1,0 +1,298 @@
+---
+import { COLUMNS, DEFAULT_NODE, EDGES, NODES, VIEWBOX, edgePath, nodeBox, nodeById } from "@entities/system-node";
+import { pick, type Locale } from "@shared/i18n";
+import { SectionHead } from "@shared/ui";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const COPY = {
+  title: { ru: "Что под капотом", en: "Under the hood" },
+  lead: {
+    ru: "Упрощённая схема того, что я строил в P2PChat и Send. Нажмите на узел, чтобы увидеть детали.",
+    en: "A simplified map of what I built in P2PChat and Send. Select a node to see the details.",
+  },
+  hint: { ru: "Стрелки клавиатуры переключают узлы", en: "Arrow keys move between nodes" },
+  map: { ru: "Схема архитектуры", en: "Architecture map" },
+} as const;
+
+const info = Object.fromEntries(
+  NODES.map((n) => {
+    const [kicker, heading, body] = pick(n.info, locale);
+    return [n.id, { kicker, heading, body, tags: n.tags }];
+  }),
+);
+const selected = nodeById(DEFAULT_NODE);
+const [kicker, heading, body] = pick(selected.info, locale);
+const edges = EDGES.map(([a, b], i) => ({
+  a,
+  b,
+  d: edgePath(a, b),
+  dur: (2.2 + ((i * 37) % 17) / 10).toFixed(1),
+  begin: (((i * 53) % 23) / 10).toFixed(1),
+  delay: 200 + Math.min(nodeById(a).col, 3) * 180 + (i % 5) * 40,
+}));
+const nodes = NODES.map((n) => ({ ...n, box: nodeBox(n) }));
+---
+
+<section class="sec" id="systems">
+  <div class="wrap">
+    <SectionHead title={pick(COPY.title, locale)} lead={pick(COPY.lead, locale)} />
+    <div class="explorer" data-explorer>
+      <div class="map" data-reveal="draw">
+        <svg viewBox={`0 0 ${VIEWBOX.width} ${VIEWBOX.height}`} role="group" aria-label={pick(COPY.map, locale)}>
+          {COLUMNS.map((c) => (
+            <text class="col-label" x={c.x} y="22">
+              {pick(c.label, locale)}
+            </text>
+          ))}
+          {edges.map((e, i) => (
+            <path
+              class:list={["edge", { on: e.a === DEFAULT_NODE || e.b === DEFAULT_NODE }]}
+              id={`edge-${i}`}
+              data-a={e.a}
+              data-b={e.b}
+              d={e.d}
+              pathLength="1"
+              style={`--delay:${e.delay}ms`}
+            />
+          ))}
+          {edges.map((e, i) => (
+            <circle class="pkt" r="3.5">
+              <animateMotion dur={`${e.dur}s`} begin={`${e.begin}s`} repeatCount="indefinite">
+                <mpath href={`#edge-${i}`} />
+              </animateMotion>
+            </circle>
+          ))}
+          {nodes.map((n) => (
+            <g
+              class:list={["node", { on: n.id === DEFAULT_NODE }]}
+              data-id={n.id}
+              tabindex={n.id === DEFAULT_NODE ? "0" : "-1"}
+              role="button"
+              aria-pressed={n.id === DEFAULT_NODE ? "true" : "false"}
+              aria-label={n.title}
+              style={`--delay:${120 + n.col * 160}ms`}
+            >
+              <rect x={n.box.x} y={n.box.y} width={n.box.w} height={n.box.h} rx="10" />
+              <text x={n.box.x + 16} y={n.box.y + (n.h ? 30 : 25)}>
+                {n.title}
+              </text>
+              <text class="sub" x={n.box.x + 16} y={n.box.y + (n.h ? 48 : 43)}>
+                {n.sub}
+              </text>
+            </g>
+          ))}
+        </svg>
+      </div>
+      <aside class="panel" data-panel aria-live="polite">
+        <span class="kicker mono" data-kicker>
+          {kicker}
+        </span>
+        <h3 data-heading>{heading}</h3>
+        <p data-body>{body}</p>
+        <ul class="ptags" data-tags>
+          {selected.tags.map((t) => (
+            <li>{t}</li>
+          ))}
+        </ul>
+        <span class="hint mono">{pick(COPY.hint, locale)}</span>
+      </aside>
+      <script type="application/json" data-nodes set:html={JSON.stringify(info)} />
+    </div>
+  </div>
+</section>
+
+<script>
+  import { mountExplorer } from "../model/explorer";
+
+  const root = document.querySelector<HTMLElement>("[data-explorer]");
+  if (root) mountExplorer(root);
+</script>
+
+<style>
+  .explorer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--s1);
+  }
+
+  .map {
+    padding: 24px;
+    overflow-x: auto;
+    background-image: radial-gradient(rgba(237, 235, 230, 0.06) 1px, transparent 1.4px);
+    background-size: 24px 24px;
+  }
+
+  .map svg {
+    min-width: 760px;
+    width: 100%;
+    height: auto;
+  }
+
+  .col-label {
+    font: 500 12px var(--mono);
+    fill: var(--muted);
+  }
+
+  .edge {
+    fill: none;
+    stroke: var(--line2);
+    stroke-width: 1.5;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    transition:
+      stroke 0.3s var(--ease),
+      stroke-dashoffset 1.4s var(--ease);
+    transition-delay: 0s, var(--delay);
+  }
+
+  .edge.on {
+    stroke: var(--accent);
+  }
+
+  .pkt {
+    fill: var(--accent);
+    transition: opacity 0.6s var(--ease) 1.4s;
+  }
+
+  .node {
+    cursor: pointer;
+    outline: none;
+    transition: opacity 0.8s var(--ease);
+    transition-delay: var(--delay);
+  }
+
+  .node rect {
+    fill: var(--s2);
+    stroke: var(--line2);
+    transition:
+      fill 0.25s var(--ease),
+      stroke 0.25s var(--ease);
+  }
+
+  .node text {
+    font: 500 15px var(--sans);
+    fill: var(--text);
+    pointer-events: none;
+  }
+
+  .node .sub {
+    font: 12px var(--mono);
+    fill: var(--muted);
+  }
+
+  .node:hover rect {
+    stroke: var(--text2);
+  }
+
+  .node.on rect {
+    fill: var(--accent);
+    stroke: var(--accent);
+  }
+
+  .node.on text,
+  .node.on .sub {
+    fill: var(--ink);
+  }
+
+  .node:focus-visible rect {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  :global(.js) .map:not(.is-in) .edge {
+    stroke-dashoffset: 1;
+  }
+
+  :global(.js) .map:not(.is-in) .node,
+  :global(.js) .map:not(.is-in) .pkt {
+    opacity: 0;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 32px 28px;
+    border-left: 1px solid var(--line);
+  }
+
+  .panel.swap > :not(.hint) {
+    animation: swap 0.6s var(--ease) both;
+  }
+
+  @keyframes swap {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+
+  .kicker {
+    font-size: 12px;
+    color: var(--accent);
+  }
+
+  .panel h3 {
+    font-size: 28px;
+    line-height: 1.1;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .panel p {
+    color: var(--text2);
+    font-size: 16px;
+  }
+
+  .ptags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ptags li {
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font: 12px var(--mono);
+    color: var(--text2);
+  }
+
+  .hint {
+    margin-top: auto;
+    padding-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 1024px) {
+    .explorer {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .panel {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .hint {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel.swap > :not(.hint) {
+      animation: none;
+    }
+  }
+</style>

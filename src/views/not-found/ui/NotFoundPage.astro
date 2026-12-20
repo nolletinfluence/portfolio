@@ -1,0 +1,58 @@
+---
+import { Button, PixelMark } from "@shared/ui";
+---
+
+<main class="lost">
+  <div class="wrap inner">
+    <a href="/" aria-label="NOLLET">
+      <PixelMark cell={2} class="mark" />
+    </a>
+    <h1 class="code mono">404</h1>
+    <p>Такой страницы нет. Всё, что я делаю, на главной.</p>
+    <p lang="en">This page doesn't exist. Everything I build is on the home page.</p>
+    <div class="actions">
+      <Button href="/">На главную</Button>
+      <Button href="/en/" variant="ghost" lang="en">
+        Home in English
+      </Button>
+    </div>
+  </div>
+</main>
+
+<style>
+  .lost {
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+  }
+
+  .inner {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+    max-width: 720px;
+  }
+
+  .inner :global(.mark) {
+    width: 96px;
+    height: auto;
+  }
+
+  .code {
+    font-size: clamp(96px, 20vw, 200px);
+    line-height: 1;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  p {
+    color: var(--text2);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+</style>

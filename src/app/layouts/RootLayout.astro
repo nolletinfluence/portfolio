@@ -1,0 +1,56 @@
+---
+import "../styles/tokens.css";
+import "../styles/base.css";
+import "../styles/motion.css";
+import { Seo } from "@shared/seo";
+import type { Locale } from "@shared/i18n";
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  ogAlt: string;
+  skipLabel?: string;
+  noindex?: boolean;
+}
+
+const { locale, title, description, ogAlt, skipLabel, noindex = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      document.documentElement.classList.add("js");
+      setTimeout(() => {
+        if (!document.documentElement.dataset.motion) document.documentElement.classList.remove("js");
+      }, 4000);
+    </script>
+    <Seo locale={locale} title={title} description={description} ogAlt={ogAlt} noindex={noindex} />
+    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    {skipLabel && (
+      <a class="skip" href="#works">
+        {skipLabel}
+      </a>
+    )}
+    <slot />
+    <script>
+      import "@app/entry";
+    </script>
+  </body>
+</html>

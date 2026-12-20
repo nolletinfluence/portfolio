@@ -1,0 +1,201 @@
+---
+import { LocaleSwitch } from "@features/switch-locale";
+import { pick, type Locale } from "@shared/i18n";
+import { Button, PixelMark } from "@shared/ui";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const LINKS = [
+  { href: "#works", label: { ru: "Работы", en: "Work" } },
+  { href: "#systems", label: { ru: "Системы", en: "Systems" } },
+  { href: "#experience", label: { ru: "Опыт", en: "Experience" } },
+  { href: "#stack", label: { ru: "Стек", en: "Stack" } },
+] as const;
+const sections = { ru: "Разделы", en: "Sections" } as const;
+const cta = { ru: "Написать", en: "Get in touch" } as const;
+---
+
+<header class="header" data-header>
+  <div class="wrap bar">
+    <a class="brand" href="#top" aria-label="NOLLET">
+      <PixelMark cell={2} />
+    </a>
+    <nav class="links" aria-label={pick(sections, locale)}>
+      {LINKS.map((link) => (
+        <a href={link.href}>{pick(link.label, locale)}</a>
+      ))}
+    </nav>
+    <div class="end">
+      <LocaleSwitch locale={locale} />
+      <Button href="#contact" class="cta">
+        {pick(cta, locale)}
+      </Button>
+    </div>
+  </div>
+  <span class="progress" aria-hidden="true">
+    <span class="progress-head"></span>
+  </span>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>("[data-header]");
+  if (header) {
+    let lastY = scrollY;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = scrollY;
+      const max = document.documentElement.scrollHeight - innerHeight;
+      header.style.setProperty("--progress", String(max > 0 ? y / max : 0));
+      header.classList.toggle("is-solid", y > 8);
+      header.classList.toggle("is-hidden", y > lastY && y > innerHeight * 0.6);
+      lastY = y;
+    };
+    addEventListener(
+      "scroll",
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    header.addEventListener("focusin", () => header.classList.remove("is-hidden"));
+    update();
+  }
+</script>
+
+<style>
+  .header {
+    --progress: 0;
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: var(--header);
+    transition:
+      translate 0.5s var(--ease),
+      background-color 0.3s var(--ease);
+  }
+
+  .header.is-solid {
+    background: rgba(0, 0, 0, 0.86);
+  }
+
+  .header.is-hidden {
+    translate: 0 -100%;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    height: 100%;
+  }
+
+  .brand :global(.pixel-mark) {
+    width: 104px;
+    height: auto;
+  }
+
+  .links {
+    display: flex;
+    gap: 28px;
+    margin-inline: auto;
+    font-size: 15px;
+    color: var(--text2);
+  }
+
+  .links a {
+    position: relative;
+    padding-block: 6px;
+    transition: color var(--t-fast) var(--ease);
+  }
+
+  .links a::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--accent);
+    scale: 0 1;
+    transform-origin: right;
+    transition: scale 0.5s var(--ease);
+  }
+
+  .links a:hover {
+    color: var(--text);
+  }
+
+  .links a:hover::after {
+    scale: 1 1;
+    transform-origin: left;
+  }
+
+  .end {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .end :global(.cta) {
+    height: 40px;
+    padding-inline: 18px;
+    font-size: 14px;
+  }
+
+  .progress {
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--line);
+    opacity: 0;
+    transition: opacity 0.3s var(--ease);
+  }
+
+  .is-solid .progress {
+    opacity: 1;
+  }
+
+  .progress::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    scale: var(--progress) 1;
+    transform-origin: left;
+  }
+
+  .progress-head {
+    position: absolute;
+    top: -3px;
+    left: calc(var(--progress) * 100%);
+    width: 7px;
+    height: 7px;
+    margin-left: -7px;
+    background: var(--accent);
+  }
+
+  @media (max-width: 860px) {
+    .links {
+      display: none;
+    }
+
+    .end {
+      margin-left: auto;
+    }
+
+    .brand :global(.pixel-mark) {
+      width: 84px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .end :global(.cta) {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,30 @@
+---
+import { layoutWord } from "../lib/pixel-font";
+
+interface Props {
+  word?: string;
+  cell?: number;
+  class?: string;
+}
+
+const { word = "NOLLET", cell = 2, class: className } = Astro.props;
+const { cells, cols, rows } = layoutWord(word);
+const width = cols * cell + 1;
+const height = rows * cell + 1;
+const rect = (dx: number) =>
+  cells
+    .map(
+      (p) => `<rect x="${p.col * cell + dx}" y="${p.row * cell + dx}" width="${cell + 0.2}" height="${cell + 0.2}"/>`,
+    )
+    .join("");
+---
+
+<svg
+  class:list={["pixel-mark", className]}
+  viewBox={`0 0 ${width} ${height}`}
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+>
+  <g fill="var(--accent)" set:html={rect(1)} />
+  <g fill="var(--text)" set:html={rect(0)} />
+</svg>

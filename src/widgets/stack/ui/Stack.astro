@@ -1,0 +1,92 @@
+---
+import { STACK } from "@entities/skill";
+import { pick, type Locale } from "@shared/i18n";
+import { SectionHead, Tags } from "@shared/ui";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const COPY = {
+  title: { ru: "Стек", en: "Stack" },
+  lead: {
+    ru: "Первым в каждом ряду стоит то, на чём я пишу чаще всего.",
+    en: "The first item in each row is what I write most.",
+  },
+} as const;
+---
+
+<section class="sec" id="stack">
+  <div class="wrap">
+    <SectionHead title={pick(COPY.title, locale)} lead={pick(COPY.lead, locale)} />
+    <div class="rack" data-reveal="up">
+      {STACK.map((row, i) => (
+        <div class="row" style={`--i:${i}`}>
+          <span class="unit mono">
+            <span class="led" aria-hidden="true" />
+            {row.unit}
+          </span>
+          <h3>{pick(row.title, locale)}</h3>
+          <Tags items={row.items} />
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .rack {
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--s1);
+    overflow: hidden;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 88px minmax(140px, 220px) minmax(0, 1fr);
+    gap: 16px 24px;
+    align-items: center;
+    padding: 28px 28px;
+  }
+
+  .row + .row {
+    border-top: 1px solid var(--line);
+  }
+
+  .unit {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .led {
+    width: 8px;
+    height: 8px;
+    background: var(--line2);
+    transition: background-color 0.3s var(--ease);
+    transition-delay: calc(500ms + var(--i) * 220ms);
+  }
+
+  :global(.is-in) .led,
+  :global(html:not(.js)) .led {
+    background: var(--accent);
+  }
+
+  h3 {
+    font-size: clamp(22px, 2vw, 28px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  @media (max-width: 760px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 24px 20px;
+    }
+  }
+</style>

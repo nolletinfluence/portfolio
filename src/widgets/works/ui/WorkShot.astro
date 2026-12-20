@@ -1,0 +1,63 @@
+---
+import { ProjectScene, type Project } from "@entities/project";
+import type { Locale } from "@shared/i18n";
+import { ArrowUpRight, Led } from "@shared/ui";
+
+interface Props {
+  project: Project;
+  locale: Locale;
+}
+
+const { project, locale } = Astro.props;
+---
+
+<div data-reveal="wipe">
+  <a class="shot" href={project.url} target="_blank" rel="noopener">
+    <span class="shot-bar mono">
+      <Led />
+      <span>{project.domain}</span>
+      <ArrowUpRight />
+    </span>
+    <ProjectScene id={project.id} locale={locale} />
+  </a>
+</div>
+
+<style>
+  .shot {
+    display: block;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--s1);
+    transition: border-color 0.4s var(--ease);
+  }
+
+  .shot:hover {
+    border-color: var(--line2);
+  }
+
+  .shot-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding-inline: 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--muted);
+    transition: color var(--t-fast) var(--ease);
+  }
+
+  .shot-bar :global(.arrow) {
+    margin-left: auto;
+    transition: translate 0.4s var(--ease);
+  }
+
+  .shot:hover .shot-bar {
+    color: var(--text);
+  }
+
+  .shot:hover .shot-bar :global(.arrow) {
+    translate: 2px -2px;
+  }
+</style>

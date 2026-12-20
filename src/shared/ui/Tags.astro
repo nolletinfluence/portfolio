@@ -1,0 +1,41 @@
+---
+interface Props {
+  items: readonly string[];
+  meta?: string | undefined;
+}
+
+const { items, meta } = Astro.props;
+---
+
+<ul class="tags">
+  {items.map((item) => (
+    <li>{item}</li>
+  ))}
+  {meta && <li class="meta">{meta}</li>}
+</ul>
+
+<style>
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font: 400 13px/1.2 var(--mono);
+    color: var(--text2);
+  }
+
+  .meta {
+    border-color: transparent;
+    padding-inline: 4px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

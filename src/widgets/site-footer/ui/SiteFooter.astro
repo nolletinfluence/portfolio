@@ -1,0 +1,55 @@
+---
+import { SITE } from "@shared/config/site";
+import { pick, type Locale } from "@shared/i18n";
+import { PERSON } from "@shared/seo";
+import { PixelMark } from "@shared/ui";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const source = { ru: "Исходники сайта", en: "Site source" } as const;
+---
+
+<footer class="footer">
+  <div class="wrap row">
+    <PixelMark cell={2} class="mark" />
+    <span>
+      © {SITE.year} {pick(PERSON.name, locale)}
+    </span>
+    <a href={`${SITE.github.url}/portfolio`} target="_blank" rel="noopener">
+      {pick(source, locale)}
+    </a>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line);
+    padding-block: 28px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+  }
+
+  .row :global(.mark) {
+    width: 72px;
+    height: auto;
+  }
+
+  a {
+    margin-left: auto;
+    transition: color var(--t-fast) var(--ease);
+  }
+
+  a:hover {
+    color: var(--text);
+  }
+</style>

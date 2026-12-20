@@ -1,0 +1,17 @@
+---
+import { SITE } from "../config/site";
+
+const time = new Intl.DateTimeFormat("ru-RU", { timeZone: SITE.timeZone, hour: "2-digit", minute: "2-digit" }).format(
+  new Date(),
+);
+---
+
+<time class="clock" data-clock>
+  {time}
+</time>
+
+<style>
+  .clock {
+    font-variant-numeric: tabular-nums;
+  }
+</style>

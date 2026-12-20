@@ -1,0 +1,232 @@
+---
+import { layoutWord } from "@shared/lib";
+import { formatNumber, pick, type Locale } from "@shared/i18n";
+import { Button, Led, LocalTime, PixelMark, SplitWords } from "@shared/ui";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const MARK = layoutWord("NOLLET");
+
+const COPY = {
+  now: { ru: "Сейчас в Mervey Ltd", en: "Now at Mervey Ltd" },
+  city: { ru: "Бишкек", en: "Bishkek" },
+  relocate: { ru: "открыт к релокации", en: "open to relocation" },
+  title: {
+    ru: "Бэкенд на Go для систем, где нельзя терять сообщения и деньги",
+    en: "Go backends for systems that can't lose a message or a cent",
+  },
+  lead: {
+    ru: "Азим Боркоев, Software Engineer. Строю мессенджеры, звонки, поиск и мультичейн-платежи от контракта до продакшена, а когда нужно, сам делаю веб и мобильный клиент.",
+    en: "Azim Borkoev, Software Engineer. I build messengers, calls, search and multi-chain payments from contract to production, and when it helps, I ship the web and mobile client myself.",
+  },
+  work: { ru: "Смотреть работы", en: "See the work" },
+  contact: { ru: "Связаться", en: "Contact" },
+} as const;
+
+const FACTS = [
+  { value: 2790, suffix: "+", label: { ru: "коммитов за 2026 год", en: "commits in 2026" } },
+  { value: 34, suffix: "", label: { ru: "Go-сервиса с моим кодом", en: "Go services with my code" } },
+  { value: 46, suffix: "", label: { ru: "репозиториев", en: "repositories" } },
+  { value: 3, suffix: "+", label: { ru: "года в продакшене", en: "years in production" } },
+] as const;
+---
+
+<section class="hero" id="top">
+  <div class="wrap hero-in">
+    <div class="meta mono" data-reveal="up">
+      <span class="now">
+        <Led live />
+        {pick(COPY.now, locale)}
+      </span>
+      <span>
+        {pick(COPY.city, locale)} <LocalTime />, {pick(COPY.relocate, locale)}
+      </span>
+    </div>
+
+    <div
+      class="wordmark"
+      data-wordmark
+      role="img"
+      aria-label="NOLLET"
+      style={`aspect-ratio:${MARK.cols + 0.6} / ${MARK.rows + 0.6}`}
+    >
+      <PixelMark class="fallback" />
+      <canvas></canvas>
+    </div>
+
+    <div class="grid">
+      <SplitWords as="h1" text={pick(COPY.title, locale)} delay={500} />
+      <div class="side">
+        <p class="lead" data-reveal="up" style="--delay:900ms">
+          {pick(COPY.lead, locale)}
+        </p>
+        <div class="actions" data-reveal="up" style="--delay:1050ms">
+          <Button href="#works">{pick(COPY.work, locale)}</Button>
+          <Button href="#contact" variant="ghost">
+            {pick(COPY.contact, locale)}
+          </Button>
+        </div>
+      </div>
+    </div>
+
+    <dl class="facts">
+      {FACTS.map((fact, i) => (
+        <div class="fact" data-reveal="up" style={`--i:${i};--delay:1200ms`}>
+          <dt>{pick(fact.label, locale)}</dt>
+          <dd class="mono" data-count={fact.value} data-suffix={fact.suffix}>
+            {formatNumber(fact.value, locale)}
+            {fact.suffix}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>
+
+<script>
+  import { mountWordmark } from "../model/wordmark";
+  import { runCounters } from "../model/counters";
+
+  const box = document.querySelector<HTMLElement>("[data-wordmark]");
+  if (box) mountWordmark(box);
+  const facts = document.querySelector<HTMLElement>(".hero .facts");
+  if (facts) runCounters(facts, 1200);
+</script>
+
+<style>
+  .hero {
+    min-height: 100svh;
+    display: flex;
+    padding-top: calc(var(--header) + 24px);
+    padding-bottom: 40px;
+  }
+
+  .hero-in {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(28px, 4vw, 48px);
+  }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .now {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .wordmark {
+    position: relative;
+    margin-top: auto;
+    touch-action: pan-y;
+  }
+
+  .fallback {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  :global(.js) .fallback {
+    display: none;
+  }
+
+  .wordmark canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 32px 72px;
+    align-items: end;
+  }
+
+  .grid :global(h1) {
+    font-size: var(--fs-h1);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  .side {
+    display: grid;
+    gap: 28px;
+  }
+
+  .lead {
+    max-width: 34em;
+    color: var(--text2);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    margin-bottom: auto;
+  }
+
+  .fact {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 6px;
+    padding: 20px 20px 0 0;
+  }
+
+  .fact + .fact {
+    padding-left: 20px;
+    border-left: 1px solid var(--line);
+  }
+
+  dd {
+    font-size: clamp(28px, 3.2vw, 44px);
+    line-height: 1;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  dt {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 960px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .fact:nth-child(3) {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .fact:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+      margin-top: 20px;
+    }
+  }
+</style>

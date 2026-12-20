@@ -1,0 +1,52 @@
+---
+import SplitWords from "./SplitWords.astro";
+
+interface Props {
+  title: string;
+  lead?: string;
+}
+
+const { title, lead } = Astro.props;
+---
+
+<div class="sec-head">
+  <SplitWords as="h2" text={title} />
+  {lead && (
+    <p class="sec-lead" data-reveal="up">
+      {lead}
+    </p>
+  )}
+  <slot />
+</div>
+
+<style>
+  .sec-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 24px 64px;
+    align-items: end;
+    margin-bottom: clamp(48px, 7vw, 96px);
+  }
+
+  .sec-head :global(h2) {
+    margin: 0;
+    font-size: var(--fs-h2);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  .sec-lead {
+    margin: 0;
+    max-width: 38em;
+    color: var(--text2);
+    font-size: 17px;
+  }
+
+  @media (max-width: 860px) {
+    .sec-head {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

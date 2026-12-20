@@ -1,0 +1,250 @@
+---
+import { PROJECTS } from "@entities/project";
+import { pick, type Locale } from "@shared/i18n";
+import { SectionHead, Tags } from "@shared/ui";
+import WorkShot from "./WorkShot.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const COPY = {
+  title: { ru: "Продукты, которые работают прямо сейчас", en: "Products running right now" },
+  lead: {
+    ru: "Всё ниже открыто в сети. Цифры коммитов посчитаны по git за 2026 год, роль указана по тому, что писал сам.",
+    en: "Everything below is live. Commit counts come from git for 2026; roles list what I wrote myself.",
+  },
+  more: { ru: "Ещё проекты", en: "More projects" },
+} as const;
+
+const majors = PROJECTS.filter((p) => p.tier === "major");
+const minors = PROJECTS.filter((p) => p.tier === "minor");
+---
+
+<section class="sec" id="works">
+  <div class="wrap">
+    <SectionHead title={pick(COPY.title, locale)} lead={pick(COPY.lead, locale)} />
+
+    <div class="majors">
+      {majors.map((project, index) => (
+        <article class:list={["work", { flip: index % 2 === 1 }]} data-scene-host>
+          <div class="info">
+            <h3 class="name split" data-reveal="split" aria-label={project.name}>
+              {[...project.name].map((char, i) => (
+                <span class="split-w" aria-hidden="true">
+                  <span class="split-i" style={`--i:${i}`}>
+                    {char}
+                  </span>
+                </span>
+              ))}
+            </h3>
+            <p class="roles mono">
+              <span class="visually-hidden">{project.roles}</span>
+              <span aria-hidden="true" data-scramble>
+                {project.roles}
+              </span>
+            </p>
+            <p class="what" data-reveal="up">
+              {pick(project.what, locale)}
+            </p>
+            <ul class="did" data-reveal="up" style="--delay:120ms">
+              {pick(project.did, locale).map((line) => (
+                <li>{line}</li>
+              ))}
+            </ul>
+            {project.links && (
+              <ul class="stores">
+                {project.links.map((link) => (
+                  <li>
+                    <a href={link.url} target="_blank" rel="noopener">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Tags items={project.tags} meta={project.meta ? pick(project.meta, locale) : undefined} />
+          </div>
+          <div class="media">
+            <WorkShot project={project} locale={locale} />
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <h3 class="more-title" data-reveal="up">
+      {pick(COPY.more, locale)}
+    </h3>
+    <div class="minors">
+      {minors.map((project, i) => (
+        <article class="mini" data-scene-host data-reveal="up" style={`--i:${i}`}>
+          <WorkShot project={project} locale={locale} />
+          <div class="mini-body">
+            <div class="mini-top">
+              <h4>{project.name}</h4>
+              <span class="roles mono">{project.roles}</span>
+            </div>
+            <p class="what">{pick(project.what, locale)}</p>
+            <ul class="did">
+              {pick(project.did, locale).map((line) => (
+                <li>{line}</li>
+              ))}
+            </ul>
+            {project.tags.length > 0 && (
+              <Tags items={project.tags} meta={project.meta ? pick(project.meta, locale) : undefined} />
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initScenePlayback } from "@features/play-scene/client";
+
+  initScenePlayback();
+</script>
+
+<style>
+  .majors {
+    display: grid;
+    gap: clamp(96px, 12vw, 176px);
+  }
+
+  .work {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 32px clamp(32px, 5vw, 80px);
+    align-items: start;
+  }
+
+  .work.flip {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .work.flip .info {
+    order: 2;
+  }
+
+  .info {
+    display: grid;
+    gap: 22px;
+    align-content: start;
+  }
+
+  .media {
+    position: sticky;
+    top: calc(var(--header) + 24px);
+  }
+
+  .name {
+    font-size: var(--fs-name);
+    line-height: 0.9;
+    letter-spacing: -0.045em;
+    font-weight: 500;
+  }
+
+  .roles {
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  .what {
+    font-size: 20px;
+    line-height: 1.45;
+    color: var(--text);
+    max-width: 30em;
+  }
+
+  .stores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    padding: 0;
+    list-style: none;
+    font-size: 15px;
+  }
+
+  .stores a {
+    border-bottom: 1px solid var(--line2);
+    padding-bottom: 2px;
+    transition: border-color var(--t-fast) var(--ease);
+  }
+
+  .stores a:hover {
+    border-color: var(--accent);
+  }
+
+  .more-title {
+    margin: clamp(120px, 14vw, 200px) 0 32px;
+    font-size: clamp(28px, 3vw, 40px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .minors {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .mini {
+    display: grid;
+    gap: 24px;
+    align-content: start;
+  }
+
+  .mini-body {
+    display: grid;
+    gap: 14px;
+  }
+
+  .mini-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+  }
+
+  h4 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .mini .what {
+    font-size: 17px;
+    color: var(--text2);
+  }
+
+  .mini .did {
+    font-size: 15px;
+  }
+
+  @media (max-width: 1024px) {
+    .work {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .work.flip {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .work.flip .info {
+      order: 0;
+    }
+
+    .media {
+      position: static;
+    }
+
+    .minors {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 64px;
+    }
+  }
+</style>

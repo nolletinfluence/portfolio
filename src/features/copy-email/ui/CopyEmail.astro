@@ -1,0 +1,65 @@
+---
+import { pick, type Locale } from "@shared/i18n";
+import { SITE } from "@shared/config/site";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = { ru: "Скопировать", en: "Copy" } as const;
+const done = { ru: "Скопировано", en: "Copied" } as const;
+---
+
+<button class="copy" type="button" data-copy={SITE.email} data-done={pick(done, locale)} aria-live="polite">
+  {pick(copy, locale)}
+</button>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+    const idle = button.textContent?.trim() ?? "";
+    button.addEventListener("click", async () => {
+      const value = button.dataset["copy"];
+      if (!value) return;
+      try {
+        await navigator.clipboard.writeText(value);
+      } catch {
+        return;
+      }
+      button.textContent = button.dataset["done"] ?? idle;
+      button.classList.add("is-done");
+      window.setTimeout(() => {
+        button.textContent = idle;
+        button.classList.remove("is-done");
+      }, 1800);
+    });
+  }
+</script>
+
+<style>
+  .copy {
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--line2);
+    border-radius: 999px;
+    background: none;
+    color: var(--text2);
+    font: 500 13px/1 var(--mono);
+    cursor: pointer;
+    transition:
+      color 0.2s var(--ease),
+      border-color 0.2s var(--ease),
+      background-color 0.2s var(--ease);
+  }
+
+  .copy:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
+
+  .copy.is-done {
+    color: var(--ink);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+</style>

@@ -1,0 +1,8 @@
+---
+import RootLayout from "@app/layouts/RootLayout.astro";
+import { HomePage, homeMeta } from "@views/home";
+---
+
+<RootLayout {...homeMeta("en")}>
+  <HomePage locale="en" />
+</RootLayout>

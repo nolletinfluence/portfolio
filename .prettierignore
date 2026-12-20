@@ -1,0 +1,4 @@
+public/
+.astro/
+package-lock.json
+static/
