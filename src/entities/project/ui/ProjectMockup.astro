@@ -21,7 +21,7 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
 ---
 
 <div class:list={["stage", size]}>
-  <div class="browser">
+  <div class="browser" data-parallax="-0.03">
     <span class="chrome" aria-hidden="true">
       <i></i>
       <i></i>
@@ -37,7 +37,7 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
       decoding="async"
     />
   </div>
-  <div class="phone">
+  <div class="phone" data-parallax="0.1">
     <Image
       class="screen"
       src={shots.mobile}

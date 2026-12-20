@@ -2,6 +2,7 @@ import {
   initCursor,
   initMagnetic,
   initMarquee,
+  initParallax,
   initOdometer,
   initReveal,
   initScramble,
@@ -16,3 +17,4 @@ initOdometer();
 initWordRoll();
 initMarquee();
 initCursor();
+initParallax();

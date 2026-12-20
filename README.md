@@ -45,6 +45,7 @@ Content is typed data in the entities (`Localized<T>` holds the `ru` and `en` co
 - **Word roll.** The end of the hero headline rolls letter by letter between "last deploy", "last commit" and "last comma" while the hero is on screen.
 - **Magnetic buttons.** Buttons lean toward the cursor as it approaches, with the label moving further than the body; only the nearest one reacts.
 - **Copy burst.** Copying the email pops the button and throws a short burst of dots and rays from its outline.
+- **Parallax.** The hero wordmark drifts up and fades as the page scrolls; in each project mockup the phone and the browser move at different speeds around the card centre, and the product fan drifts too. Off with reduced motion.
 - **Cursor follower.** With a mouse, a ring trails the pointer; it grows with an accent outline over links and buttons, turns into an accent disc with a label over project shots ("Открыть" / "Visit") and fan cards (the product name), and steps aside over magnetic buttons. The native cursor stays. Off for touch and reduced motion.
 - **Text scramble.** Mono labels decode from random glyphs of their own script (Latin, Cyrillic, digits) when they come into view: project roles, job dates, stack units and counts, map columns. The email and project roles decode again on hover, and the map panel decodes its label and counter on every switch. Screen readers get the plain text.
 - **Marquee.** Two lanes of the stack run in opposite directions under the hero; scrolling speeds them up and scrolling back turns them around.
