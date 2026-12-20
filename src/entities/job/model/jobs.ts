@@ -16,18 +16,18 @@ export const JOBS: readonly Job[] = [
     when: { ru: "Янв 2026 — сейчас", en: "Jan 2026 — now" },
     current: true,
     role: {
-      ru: "Бэкенд экосистем P2PChat, Send и Mervey: сообщения, звонки, медиа, поиск, уведомления, P2P-торговля, расчёты, модерация и внутренние платформы.",
-      en: "Backend for the P2PChat, Send and Mervey ecosystems: messaging, calls, media, search, notifications, P2P trading, settlement, moderation and internal platforms.",
+      ru: "Бэкенд для P2PChat, Send и Mervey: сообщения, звонки, медиа, поиск, уведомления, P2P-торговля и внутренние сервисы.",
+      en: "Backend for P2PChat, Send and Mervey: messaging, calls, media, search, notifications, P2P trading and internal services.",
     },
     did: {
       ru: [
-        "С нуля поднял chat-service на event-driven архитектуре: outbox, lease/batch, row-level locking, ретраи, идемпотентность",
-        "Contract-first proto/OpenAPI, W3C trace через HTTP, gRPC, WebSocket и Kafka, OpenTelemetry и Prometheus",
-        "Закрыл 2 critical и 2 high уязвимости в браузерном расширении",
+        "Chat-service с нуля на событиях: outbox, обработка пачками, блокировки строк, ретраи, идемпотентность",
+        "Контракты сначала в proto и OpenAPI, сквозной трейсинг через HTTP, gRPC, WebSocket и Kafka, метрики в Prometheus",
+        "Закрыл 2 критические и 2 серьёзные уязвимости в браузерном расширении",
       ],
       en: [
-        "Built chat-service from scratch as event-driven: outbox, lease/batch, row-level locking, retries, idempotency",
-        "Contract-first proto/OpenAPI, W3C tracing across HTTP, gRPC, WebSocket and Kafka, OpenTelemetry and Prometheus",
+        "Chat-service from scratch on events: outbox, batch processing, row locks, retries, idempotency",
+        "Contracts first in proto and OpenAPI, end-to-end tracing across HTTP, gRPC, WebSocket and Kafka, metrics in Prometheus",
         "Fixed 2 critical and 2 high security issues in the browser extension",
       ],
     },
@@ -38,8 +38,8 @@ export const JOBS: readonly Job[] = [
     when: { ru: "Июн 2025 — янв 2026", en: "Jun 2025 — Jan 2026" },
     current: false,
     role: {
-      ru: "Две веб-платформы на Next.js и два мобильных продукта на React Native и Expo в продакшене. Core Web Vitals, SEO, аналитика, CI/CD и публикация в сторах.",
-      en: "Shipped two Next.js web platforms and two React Native / Expo mobile products. Core Web Vitals, SEO, analytics, CI/CD and store releases.",
+      ru: "Две веб-платформы на Next.js и два мобильных приложения на React Native и Expo. Скорость загрузки, SEO, аналитика, CI/CD и публикация в сторах.",
+      en: "Two web platforms on Next.js and two mobile apps on React Native and Expo. Page speed, SEO, analytics, CI/CD and store releases.",
     },
   },
   {
@@ -48,8 +48,8 @@ export const JOBS: readonly Job[] = [
     when: { ru: "Фев 2025 — июн 2025", en: "Feb 2025 — Jun 2025" },
     current: false,
     role: {
-      ru: "Многоязычный корпоративный сайт для бренда Gappo из ОАЭ на React и Tailwind. MVP меньше чем за месяц.",
-      en: "Multilingual corporate site for Gappo, a UAE brand, on React and Tailwind. MVP in under a month.",
+      ru: "Многоязычный корпоративный сайт для бренда Gappo из ОАЭ на React и Tailwind. Первая версия за месяц.",
+      en: "Multilingual corporate site for Gappo, a UAE brand, on React and Tailwind. First version in a month.",
     },
   },
   {

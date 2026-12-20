@@ -24,7 +24,7 @@ export const STACK: readonly StackRow[] = [
   },
   {
     unit: "U4",
-    title: { ru: "Эксплуатация", en: "Operations" },
+    title: { ru: "Инфраструктура", en: "Infrastructure" },
     items: ["Docker", "GitLab CI", "OpenTelemetry", "Prometheus", "Vault"],
   },
 ];

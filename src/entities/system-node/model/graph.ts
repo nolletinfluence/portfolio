@@ -157,12 +157,12 @@ export const NODES: readonly SystemNode[] = [
       ru: [
         "Сервис",
         "chat-service",
-        "Поднял ядро чатов с нуля на durable event-driven архитектуре: transactional outbox, lease/batch-обработка, row-level locking, ретраи с backoff, идемпотентность. Поверх: роли и модерация, каналы, приватность, медиа.",
+        "Ядро чатов с нуля на событийной архитектуре: transactional outbox, обработка пачками, блокировки строк, ретраи с backoff, идемпотентность. Поверх: роли и модерация, каналы, приватность, медиа.",
       ],
       en: [
         "Service",
         "chat-service",
-        "Built the chat core from scratch on a durable event-driven design: transactional outbox, lease/batch processing, row-level locking, retries with backoff, idempotency. On top: roles and moderation, channels, privacy, media.",
+        "The chat core from scratch on an event-driven design: transactional outbox, batch processing, row locks, retries with backoff, idempotency. On top: roles and moderation, channels, privacy, media.",
       ],
     },
     tags: ["Go", "Outbox", "Kafka", "PostgreSQL"],
@@ -177,12 +177,12 @@ export const NODES: readonly SystemNode[] = [
       ru: [
         "Сервис",
         "Звонки 1:1",
-        "Спроектировал с нуля: раздельные контуры API и сигналинга, WebRTC/TURN, машина из 7 состояний, рассылка на несколько устройств, переподключение, доставка между инстансами через Redis, E2E. Около 60 unit- и интеграционных тестов.",
+        "Звонки с нуля: отдельные API и сигналинг, WebRTC/TURN, состояния звонка, несколько устройств, переподключение, доставка между инстансами через Redis, сквозное шифрование.",
       ],
       en: [
         "Service",
         "1:1 calls",
-        "Designed from scratch: separate API and signaling paths, WebRTC/TURN, a 7-state machine, multi-device fanout, reconnect, cross-instance delivery over Redis, E2E. About 60 unit and integration tests.",
+        "Calls from scratch: separate API and signaling, WebRTC/TURN, call states, multiple devices, reconnect, cross-instance delivery over Redis, end-to-end encryption.",
       ],
     },
     tags: ["WebRTC", "TURN", "Redis", "State machine"],
@@ -197,12 +197,12 @@ export const NODES: readonly SystemNode[] = [
       ru: [
         "Сервис",
         "Гибридный поиск",
-        "Поднял embedding-service: эмбеддинги и переранжирование BGE-M3, pgvector плюс триграммы, асинхронная индексация, repair/backfill, ретраи и DLQ, метрики качества.",
+        "Embedding-service: эмбеддинги и переранжирование BGE-M3, pgvector плюс триграммы, фоновая индексация, ретраи и DLQ, метрики качества.",
       ],
       en: [
         "Service",
         "Hybrid search",
-        "Built the embedding service: BGE-M3 embeddings and reranking, pgvector plus trigram search, async indexing, repair/backfill, retries and DLQ, quality metrics.",
+        "Embedding service: BGE-M3 embeddings and reranking, pgvector plus trigram search, background indexing, retries and DLQ, quality metrics.",
       ],
     },
     tags: ["BGE-M3", "pgvector", "pg_trgm", "DLQ"],
