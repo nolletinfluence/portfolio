@@ -9,6 +9,9 @@ const LAPTOP_H = 1180;
 const CLOSED = { tilt: -64, lid: -89, k: 0.9, lift: -460 };
 const OPEN = { tilt: -14, lid: 6, k: 1, lift: 0 };
 const TERM_LINES = 5;
+const TYPE_MS = 12;
+const TYPE_JITTER = 28;
+const SLIP_CHANCE = 0.2;
 const ZOOM = { k: 1.34, tilt: -5, rise: 150 };
 const SHIFTED: Record<string, string> = {
   "!": "1",
@@ -135,8 +138,8 @@ export function initWorkbench(root: HTMLElement): void {
     },
   });
 
-  new IntersectionObserver(([entry]) => {
-    inView = Boolean(entry?.isIntersecting);
+  new IntersectionObserver((entries) => {
+    inView = Boolean(entries.at(-1)?.isIntersecting);
     setRunning();
   }).observe(stage);
 
@@ -185,6 +188,25 @@ export function initWorkbench(root: HTMLElement): void {
     });
   };
 
+  const suggest = async (scene: Scene, target: string, ln: HTMLElement) => {
+    const names = new Set([target]);
+    for (const line of scene.lines)
+      line.forEach(([kind, text], i) => {
+        if (kind === "f" && line[i - 1]?.[1].endsWith(".") && names.size < 4) names.add(text);
+      });
+    const box = el("div", "suggest");
+    for (const name of names) {
+      const item = el("div", name === target ? "sug is-on" : "sug");
+      item.append(el("span", "sug-ico", "m"), el("span", "", name));
+      box.append(item);
+    }
+    box.style.left = `${caret.offsetLeft - 24}px`;
+    box.style.top = `${ln.offsetTop + ln.offsetHeight + 4}px`;
+    code.append(box);
+    await tick(520);
+    box.remove();
+  };
+
   const caret = el("span", "caret");
   let row = 0;
   let col = 0;
@@ -216,7 +238,7 @@ export function initWorkbench(root: HTMLElement): void {
       ln.append(el("span", "no", String(r + 1)), src);
       code.append(ln);
       src.append(caret);
-      for (const [kind, text] of line) {
+      for (const [t, [kind, text]] of line.entries()) {
         const span = el("span", kind);
         src.insertBefore(span, caret);
         if (!text.trim()) {
@@ -225,14 +247,53 @@ export function initWorkbench(root: HTMLElement): void {
           press(text.includes("\t") ? "\t" : " ");
           continue;
         }
-        for (const ch of text) {
+        const put = (ch: string) => {
           span.textContent += ch;
           press(ch);
-          typed += 1;
-          setStep(index, (typed / total) * 0.8);
           col += 1;
           report();
-          await tick(16 + Math.random() * 34);
+        };
+        const advance = (n: number) => {
+          typed += n;
+          setStep(index, (typed / total) * 0.8);
+        };
+        const after = line[t - 1]?.[1] ?? "";
+        if (kind === "f" && after.endsWith(".") && text.length > 3) {
+          for (const ch of text.slice(0, 2)) {
+            put(ch);
+            advance(1);
+            await tick(TYPE_MS + Math.random() * TYPE_JITTER);
+          }
+          await suggest(scene, text, ln);
+          span.textContent += text.slice(2);
+          col += text.length - 2;
+          advance(text.length - 2);
+          report();
+          press("\n");
+          await tick(120);
+          continue;
+        }
+        const slip =
+          (kind === "f" || kind === "t") && text.length > 4 && Math.random() < SLIP_CHANCE
+            ? 2 + Math.floor(Math.random() * (text.length - 3))
+            : -1;
+        for (const [i, ch] of [...text].entries()) {
+          if (i === slip) {
+            put(text[i + 1] ?? ch);
+            await tick(TYPE_MS + Math.random() * TYPE_JITTER);
+            put(ch);
+            await tick(260);
+            for (let k = 0; k < 2; k++) {
+              span.textContent = (span.textContent ?? "").slice(0, -1);
+              col -= 1;
+              press("delete");
+              report();
+              await tick(90);
+            }
+          }
+          put(ch);
+          advance(1);
+          await tick(TYPE_MS + Math.random() * TYPE_JITTER);
         }
       }
       report();
