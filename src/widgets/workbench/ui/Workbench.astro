@@ -1,4 +1,6 @@
 ---
+import { Image } from "astro:assets";
+import { SHOTS } from "@entities/project";
 import { pick, type Locale } from "@shared/i18n";
 import { PixelMark } from "@shared/ui";
 import { SCENES } from "../model/scenes";
@@ -39,6 +41,13 @@ const KEYBOARD: Key[][] = [
     ["→", "right"],
   ],
 ];
+
+const STEPS = [
+  { ru: "Бэкенд на Go", en: "Go backend" },
+  { ru: "Приложение на Flutter", en: "Flutter app" },
+  { ru: "Веб на Next.js", en: "Next.js web" },
+  { ru: "Деплой в прод", en: "Deploy to prod" },
+] as const;
 
 const COPY = {
   title: { ru: "Как я работаю: от кода до деплоя", en: "How I work: from code to deploy" },
@@ -119,6 +128,24 @@ const COPY = {
                 </span>
               </div>
             </div>
+            <div class="live" data-live>
+              <div class="live-bar">
+                <span class="lights">
+                  <i></i>
+                  <i></i>
+                  <i></i>
+                </span>
+                <span class="url">p2pchat.io</span>
+              </div>
+              <Image
+                src={SHOTS.p2p.desktop}
+                alt=""
+                widths={[800, 1200]}
+                sizes="(max-width: 720px) 90vw, 900px"
+                loading="lazy"
+                class="live-shot"
+              />
+            </div>
             <div class="glass"></div>
           </div>
         </div>
@@ -145,6 +172,16 @@ const COPY = {
         <div class="shadow"></div>
       </div>
     </div>
+    <ol class="steps">
+      {STEPS.map((step) => (
+        <li class="step" data-step>
+          <span>{pick(step, locale)}</span>
+          <span class="track">
+            <span class="fill" />
+          </span>
+        </li>
+      ))}
+    </ol>
   </div>
   <script type="application/json" data-scenes set:html={payload} />
 </section>
@@ -188,7 +225,7 @@ const COPY = {
   .laptop {
     position: absolute;
     left: 50%;
-    top: calc(50% + 262px * var(--k));
+    top: calc(50% - 40px + 262px * var(--k));
     width: 1280px;
     height: 820px;
     margin: -820px 0 0 -640px;
@@ -251,6 +288,113 @@ const COPY = {
     border-radius: 12px;
     overflow: hidden;
     background: #050506;
+  }
+
+  .live {
+    position: absolute;
+    inset: 72px 120px 96px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0a0b0d;
+    box-shadow:
+      0 0 0 1px rgba(237, 235, 230, 0.14),
+      0 32px 64px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    transform: translateY(24px) scale(0.94);
+    transition:
+      opacity var(--t-slow) var(--ease),
+      transform var(--t-reveal) var(--ease);
+    pointer-events: none;
+  }
+
+  .live.is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .live-bar {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 44px;
+    flex: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .url {
+    padding: 4px 64px;
+    border-radius: 8px;
+    background: rgba(237, 235, 230, 0.06);
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  .live :global(.live-shot) {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    object-fit: cover;
+    object-position: top;
+  }
+
+  .steps {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    width: min(880px, calc(100% - 2 * var(--pad)));
+    translate: -50% 0;
+    list-style: none;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    transition: opacity var(--t-slow) var(--ease);
+  }
+
+  :global(.js) .bench.is-live .steps {
+    opacity: 0;
+  }
+
+  :global(.js) .bench.is-live.is-on .steps {
+    opacity: 1;
+  }
+
+  .step {
+    display: grid;
+    gap: 12px;
+    align-content: end;
+    transition: color var(--t-base) var(--ease);
+  }
+
+  .step.is-cur {
+    color: var(--text);
+  }
+
+  .step.is-done {
+    color: var(--text2);
+  }
+
+  .track {
+    height: 2px;
+    overflow: hidden;
+    background: var(--line);
+  }
+
+  .fill {
+    display: block;
+    height: 100%;
+    background: var(--text2);
+    transform: scaleX(var(--p, 0));
+    transform-origin: 0 50%;
+  }
+
+  .step.is-cur .fill {
+    background: var(--accent);
   }
 
   .glass {
@@ -621,6 +765,11 @@ const COPY = {
   }
 
   @media (max-width: 720px) {
+    .steps {
+      gap: 12px;
+      font-size: var(--fs-xs);
+    }
+
     :global(.js) .bench.is-live {
       height: 190svh;
     }

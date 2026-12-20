@@ -4,6 +4,7 @@ import type { Scene } from "./scenes";
 const LAPTOP_W = 1900;
 const LAPTOP_W_NARROW = 1340;
 const LID_W = 1280;
+const STEPS_H = 88;
 const LAPTOP_H = 1180;
 const CLOSED = { tilt: -64, lid: -89, k: 0.9, lift: -460 };
 const OPEN = { tilt: -14, lid: 6, k: 1, lift: 0 };
@@ -62,7 +63,7 @@ export function initWorkbench(root: HTMLElement): void {
   let fit = 1;
   const measure = () => {
     const width = stage.clientWidth < stage.clientHeight ? LAPTOP_W_NARROW : LAPTOP_W;
-    fit = Math.min((stage.clientWidth * 0.94) / width, (stage.clientHeight * 0.9) / LAPTOP_H);
+    fit = Math.min((stage.clientWidth * 0.94) / width, ((stage.clientHeight - STEPS_H) * 0.9) / LAPTOP_H);
   };
 
   const pose = (open: number, zoom: number, yaw: number) => {
@@ -174,6 +175,16 @@ export function initWorkbench(root: HTMLElement): void {
     }
   };
 
+  const steps = [...root.querySelectorAll<HTMLElement>("[data-step]")];
+  const live = root.querySelector<HTMLElement>("[data-live]");
+  const setStep = (index: number, fraction: number) => {
+    steps.forEach((step, i) => {
+      step.classList.toggle("is-cur", i === index);
+      step.classList.toggle("is-done", i < index);
+      step.style.setProperty("--p", String(i < index ? 1 : i === index ? clamp(fraction, 0, 1) : 0));
+    });
+  };
+
   const caret = el("span", "caret");
   let row = 0;
   let col = 0;
@@ -192,6 +203,9 @@ export function initWorkbench(root: HTMLElement): void {
     if (tab) tab.textContent = scene.file;
     if (lang) lang.textContent = scene.lang;
     code.replaceChildren();
+    const total = scene.lines.flat().reduce((n, [, text]) => n + text.length, 0);
+    let typed = 0;
+    setStep(index, 0);
 
     for (const [r, line] of scene.lines.entries()) {
       row = r;
@@ -214,6 +228,8 @@ export function initWorkbench(root: HTMLElement): void {
         for (const ch of text) {
           span.textContent += ch;
           press(ch);
+          typed += 1;
+          setStep(index, (typed / total) * 0.8);
           col += 1;
           report();
           await tick(16 + Math.random() * 34);
@@ -225,8 +241,11 @@ export function initWorkbench(root: HTMLElement): void {
     }
   };
 
-  const runTerm = async (scene: Scene) => {
-    for (const [kind, text] of scene.term) {
+  const runTerm = async (scene: Scene, index: number) => {
+    const last = index === scenes.length - 1;
+    for (const [j, [kind, text]] of scene.term.entries()) {
+      if (last && kind !== "cmd") setStep(index + 1, j / (scene.term.length - 1));
+      else setStep(index, 0.8 + (0.2 * (j + 1)) / scene.term.length);
       const line = el("p", `t-${kind}`);
       pushTerm(line);
       if (kind === "cmd") {
@@ -253,9 +272,13 @@ export function initWorkbench(root: HTMLElement): void {
       for (const [index, scene] of scenes.entries()) {
         await typeScene(scene, index);
         await tick(400);
-        await runTerm(scene);
+        await runTerm(scene, index);
         await tick(1400);
       }
+      live?.classList.add("is-in");
+      await tick(3600);
+      live?.classList.remove("is-in");
+      await tick(900);
       term.replaceChildren();
     }
   };
