@@ -1,0 +1,58 @@
+---
+interface Props {
+  items: readonly string[];
+  reverse?: boolean;
+  speed?: number;
+}
+
+const { items, reverse = false, speed = 60 } = Astro.props;
+---
+
+<div class="marquee" data-marquee data-speed={speed} data-dir={reverse ? -1 : 1}>
+  <div class="marquee-track">
+    {[0, 1].map(() => (
+      <ul class="marquee-set">
+        {items.map((item) => (
+          <li>
+            <span class="marquee-sep" />
+            {item}
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</div>
+
+<style>
+  .marquee {
+    min-width: 0;
+    overflow: clip;
+  }
+
+  .marquee-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .marquee-set {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .marquee-set li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding-right: 0.4em;
+    white-space: nowrap;
+  }
+
+  .marquee-sep {
+    width: 0.16em;
+    height: 0.16em;
+    background: var(--accent);
+  }
+</style>

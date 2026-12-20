@@ -45,6 +45,7 @@ Content is typed data in the entities (`Localized<T>` holds the `ru` and `en` co
 - **Word roll.** The end of the hero headline rolls letter by letter between "last deploy", "last commit" and "last comma" while the hero is on screen.
 - **Magnetic buttons.** Buttons lean toward the cursor as it approaches, with the label moving further than the body; only the nearest one reacts.
 - **Copy burst.** Copying the email pops the button and throws a short burst of dots and rays from its outline.
+- **Marquee.** Two lanes of the stack run in opposite directions under the hero; scrolling speeds them up and scrolling back turns them around.
 - **Fan cards.** Phone screens of every product sit as a deck beside the Products heading, deal out into a fan when it comes into view, spread wider on hover and lift the card under the cursor.
 - **Expand cards.** Smaller project cards open their details, store links and stack in place; without JavaScript everything is shown.
 - **Odometer.** Hero figures roll digit by digit into place, like a mechanical counter.
