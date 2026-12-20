@@ -12,33 +12,64 @@ const { locale } = Astro.props;
 const COPY = {
   title: { ru: "Как устроены мои системы", en: "How my systems fit together" },
   map: { ru: "Схема архитектуры", en: "Architecture map" },
+  from: { ru: "Получает от", en: "Receives from" },
+  to: { ru: "Передаёт в", en: "Sends to" },
+  prev: { ru: "Предыдущий узел", en: "Previous node" },
+  next: { ru: "Следующий узел", en: "Next node" },
+  hint: { ru: "Нажмите на узел", en: "Click a node" },
 } as const;
 
 const info = Object.fromEntries(
   NODES.map((n) => {
     const [kicker, heading, body] = pick(n.info, locale);
-    return [n.id, { kicker, heading, body, tags: n.tags }];
+    return [n.id, { kicker, heading, body, tags: n.tags, title: n.title }];
   }),
 );
 const selected = nodeById(DEFAULT_NODE);
 const [kicker, heading, body] = pick(selected.info, locale);
+const incoming = EDGES.filter(([, b]) => b === DEFAULT_NODE).map(([a]) => nodeById(a));
+const outgoing = EDGES.filter(([a]) => a === DEFAULT_NODE).map(([, b]) => nodeById(b));
 const edges = EDGES.map(([a, b], i) => ({
   a,
   b,
   d: edgePath(a, b),
+  col: nodeById(a).col,
   dur: (2.2 + ((i * 37) % 17) / 10).toFixed(1),
   begin: (((i * 53) % 23) / 10).toFixed(1),
   delay: 200 + Math.min(nodeById(a).col, 3) * 180 + (i % 5) * 40,
 }));
 const nodes = NODES.map((n) => ({ ...n, box: nodeBox(n) }));
+const kafka = nodes.find((n) => n.id === "kafka");
+const log = kafka
+  ? {
+      x: kafka.box.x + 16,
+      y: kafka.box.y + 68,
+      w: kafka.box.w - 32,
+      h: kafka.box.h - 84,
+      rows: Array.from({ length: Math.ceil((kafka.box.h - 84) / 12) * 2 }, (_, i) => ({
+        y: i * 12,
+        w: 0.35 + (((i * 41) % 13) / 13) * 0.65,
+        hot: i % 7 === 2,
+      })),
+    }
+  : null;
+const index = NODES.findIndex((n) => n.id === DEFAULT_NODE);
+const pad = (n: number) => String(n).padStart(2, "0");
 ---
 
 <section class="sec" id="systems">
   <div class="wrap">
     <SectionHead title={pick(COPY.title, locale)} />
     <div class="explorer" data-explorer>
-      <div class="map" data-reveal="draw">
+      <div class="map focus" data-reveal="draw">
         <svg viewBox={`0 0 ${VIEWBOX.width} ${VIEWBOX.height}`} role="group" aria-label={pick(COPY.map, locale)}>
+          <defs>
+            {log && (
+              <clipPath id="kafka-log">
+                <rect x={log.x} y={log.y} width={log.w} height={log.h} />
+              </clipPath>
+            )}
+          </defs>
           {COLUMNS.map((c) => (
             <text class="col-label" x={c.x} y="22">
               {pick(c.label, locale)}
@@ -55,8 +86,18 @@ const nodes = NODES.map((n) => ({ ...n, box: nodeBox(n) }));
               style={`--delay:${e.delay}ms`}
             />
           ))}
+          {edges.map((e) => (
+            <path
+              class="flow"
+              data-a={e.a}
+              data-b={e.b}
+              d={e.d}
+              pathLength="1"
+              style={`--phase:${(e.col * -0.28).toFixed(2)}s`}
+            />
+          ))}
           {edges.map((e, i) => (
-            <circle class="pkt" r="3.5">
+            <circle class="pkt" r="2.5" data-a={e.a} data-b={e.b}>
               <animateMotion dur={`${e.dur}s`} begin={`${e.begin}s`} repeatCount="indefinite">
                 <mpath href={`#edge-${i}`} />
               </animateMotion>
@@ -72,28 +113,82 @@ const nodes = NODES.map((n) => ({ ...n, box: nodeBox(n) }));
               aria-label={n.title}
               style={`--delay:${120 + n.col * 160}ms`}
             >
-              <rect x={n.box.x} y={n.box.y} width={n.box.w} height={n.box.h} rx="10" />
+              <rect class="box" x={n.box.x} y={n.box.y} width={n.box.w} height={n.box.h} rx="10" />
+              <rect class="led" x={n.box.x + n.box.w - 20} y={n.box.y + 14} width="6" height="6" />
               <text x={n.box.x + 16} y={n.box.y + (n.h ? 30 : 25)}>
                 {n.title}
               </text>
               <text class="sub" x={n.box.x + 16} y={n.box.y + (n.h ? 48 : 43)}>
                 {n.sub}
               </text>
+              {n.id === "kafka" && log && (
+                <g class="log" clip-path="url(#kafka-log)">
+                  <g class="log-rows">
+                    {log.rows.map((r) => (
+                      <rect
+                        class:list={["log-row", { hot: r.hot }]}
+                        x={log.x}
+                        y={log.y + r.y}
+                        width={(log.w * r.w).toFixed(1)}
+                        height="3"
+                      />
+                    ))}
+                  </g>
+                </g>
+              )}
             </g>
           ))}
         </svg>
       </div>
-      <aside class="panel" data-panel aria-live="polite">
-        <span class="kicker mono" data-kicker>
-          {kicker}
-        </span>
-        <h3 data-heading>{heading}</h3>
-        <p data-body>{body}</p>
-        <ul class="ptags" data-tags>
-          {selected.tags.map((t) => (
-            <li>{t}</li>
-          ))}
-        </ul>
+      <aside class="panel" data-panel>
+        <div class="panel-top">
+          <span class="count mono" data-count>
+            {pad(index + 1)} / {pad(NODES.length)}
+          </span>
+          <div class="steps">
+            <button type="button" class="step" data-step="-1" aria-label={pick(COPY.prev, locale)}>
+              <span class="chev prev" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="step" data-step="1" aria-label={pick(COPY.next, locale)}>
+              <span class="chev" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+        <div class="panel-body" data-body-wrap aria-live="polite">
+          <span class="kicker mono" data-kicker>
+            {kicker}
+          </span>
+          <h3 data-heading>{heading}</h3>
+          <p data-body>{body}</p>
+          <ul class="ptags" data-tags>
+            {selected.tags.map((t) => (
+              <li>{t}</li>
+            ))}
+          </ul>
+          <dl class="links">
+            <div data-links="from" hidden={!incoming.length}>
+              <dt class="mono">{pick(COPY.from, locale)}</dt>
+              <dd data-list>
+                {incoming.map((n) => (
+                  <button type="button" class="hop" data-go={n.id}>
+                    {n.title}
+                  </button>
+                ))}
+              </dd>
+            </div>
+            <div data-links="to" hidden={!outgoing.length}>
+              <dt class="mono">{pick(COPY.to, locale)}</dt>
+              <dd data-list>
+                {outgoing.map((n) => (
+                  <button type="button" class="hop" data-go={n.id}>
+                    {n.title}
+                  </button>
+                ))}
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <span class="hint mono">{pick(COPY.hint, locale)}</span>
       </aside>
       <script type="application/json" data-nodes set:html={JSON.stringify(info)} />
     </div>
@@ -110,7 +205,7 @@ const nodes = NODES.map((n) => ({ ...n, box: nodeBox(n) }));
 <style>
   .explorer {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) 360px;
     border: 1px solid var(--line);
     border-radius: 24px;
     overflow: hidden;
@@ -142,39 +237,98 @@ const nodes = NODES.map((n) => ({ ...n, box: nodeBox(n) }));
     stroke-dasharray: 1;
     stroke-dashoffset: 0;
     transition:
-      stroke 0.3s var(--ease),
+      stroke 0.4s var(--ease),
+      opacity 0.4s var(--ease),
       stroke-dashoffset 1.4s var(--ease);
-    transition-delay: 0s, var(--delay);
+    transition-delay: 0s, 0s, var(--delay);
+  }
+
+  .edge.lit {
+    stroke: rgba(255, 210, 63, 0.45);
   }
 
   .edge.on {
     stroke: var(--accent);
   }
 
+  .flow {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 0.07 0.93;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease);
+    animation: flow 1.8s linear infinite;
+    animation-delay: var(--phase);
+  }
+
+  .flow.lit {
+    opacity: 1;
+  }
+
+  @keyframes flow {
+    from {
+      stroke-dashoffset: 1.07;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
   .pkt {
+    fill: var(--text2);
+    opacity: 0.55;
+    transition:
+      opacity 0.4s var(--ease),
+      fill 0.4s var(--ease);
+  }
+
+  .pkt.lit {
     fill: var(--accent);
-    transition: opacity 0.6s var(--ease) 1.4s;
+    opacity: 1;
+  }
+
+  .focus .pkt:not(.lit) {
+    opacity: 0.18;
   }
 
   .node {
     cursor: pointer;
     outline: none;
-    transition: opacity 0.8s var(--ease);
-    transition-delay: var(--delay);
+    transition: opacity 0.5s var(--ease);
   }
 
-  .node rect {
+  .focus .node:not(.lit) {
+    opacity: 0.42;
+  }
+
+  .focus .edge:not(.lit) {
+    opacity: 0.45;
+  }
+
+  .node:hover {
+    opacity: 1 !important;
+  }
+
+  .node .box {
     fill: var(--s2);
     stroke: var(--line2);
     transition:
-      fill 0.25s var(--ease),
-      stroke 0.25s var(--ease);
+      fill 0.3s var(--ease),
+      stroke 0.3s var(--ease);
+  }
+
+  .node.lit .box {
+    stroke: rgba(255, 210, 63, 0.5);
   }
 
   .node text {
     font: 500 15px var(--sans);
     fill: var(--text);
     pointer-events: none;
+    transition: fill 0.3s var(--ease);
   }
 
   .node .sub {
@@ -182,11 +336,31 @@ const nodes = NODES.map((n) => ({ ...n, box: nodeBox(n) }));
     fill: var(--muted);
   }
 
-  .node:hover rect {
+  .led {
+    fill: var(--line2);
+    transition: fill 0.3s var(--ease);
+  }
+
+  .node.lit .led {
+    fill: var(--accent);
+    animation: blink 2.4s steps(1) infinite;
+  }
+
+  @keyframes blink {
+    0%,
+    86% {
+      opacity: 1;
+    }
+    90% {
+      opacity: 0.2;
+    }
+  }
+
+  .node:hover .box {
     stroke: var(--text2);
   }
 
-  .node.on rect {
+  .node.on .box {
     fill: var(--accent);
     stroke: var(--accent);
   }
@@ -196,9 +370,44 @@ const nodes = NODES.map((n) => ({ ...n, box: nodeBox(n) }));
     fill: var(--ink);
   }
 
-  .node:focus-visible rect {
+  .node.on .led {
+    fill: var(--ink);
+  }
+
+  .node:focus-visible .box {
     stroke: var(--accent);
     stroke-width: 2;
+  }
+
+  .log-row {
+    fill: var(--line2);
+  }
+
+  .log-row.hot {
+    fill: var(--accent);
+    opacity: 0.8;
+  }
+
+  .node.on .log-row {
+    fill: rgba(10, 10, 10, 0.28);
+  }
+
+  .node.on .log-row.hot {
+    fill: var(--ink);
+  }
+
+  .log-rows {
+    animation: log 9s linear infinite;
+  }
+
+  @keyframes log {
+    to {
+      transform: translateY(-50%);
+    }
+  }
+
+  .log-rows {
+    transform-box: fill-box;
   }
 
   :global(.js) .map:not(.is-in) .edge {
@@ -206,20 +415,96 @@ const nodes = NODES.map((n) => ({ ...n, box: nodeBox(n) }));
   }
 
   :global(.js) .map:not(.is-in) .node,
-  :global(.js) .map:not(.is-in) .pkt {
+  :global(.js) .map:not(.is-in) .pkt,
+  :global(.js) .map:not(.is-in) .flow {
     opacity: 0;
+  }
+
+  :global(.js) .map:not(.is-in) .node {
+    transition-delay: var(--delay);
   }
 
   .panel {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    padding: 32px 28px;
+    gap: 24px;
+    padding: 28px;
     border-left: 1px solid var(--line);
   }
 
-  .panel.swap > * {
+  .panel-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .count {
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .steps {
+    display: flex;
+    gap: 8px;
+  }
+
+  .step {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--line2);
+    border-radius: 10px;
+    background: none;
+    color: var(--text2);
+    cursor: pointer;
+    transition:
+      color var(--t-fast) var(--ease),
+      border-color var(--t-fast) var(--ease);
+  }
+
+  .step:hover,
+  .step:focus-visible {
+    color: var(--text);
+    border-color: var(--text2);
+  }
+
+  .chev {
+    width: 7px;
+    height: 7px;
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+    rotate: 45deg;
+    translate: -1px 0;
+  }
+
+  .chev.prev {
+    rotate: -135deg;
+    translate: 1px 0;
+  }
+
+  .panel-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .panel.swap .panel-body > * {
     animation: swap 0.6s var(--ease) both;
+  }
+
+  .panel.swap .panel-body > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+
+  .panel.swap .panel-body > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+
+  .panel.swap .panel-body > :nth-child(n + 4) {
+    animation-delay: 120ms;
   }
 
   @keyframes swap {
@@ -254,12 +539,65 @@ const nodes = NODES.map((n) => ({ ...n, box: nodeBox(n) }));
     list-style: none;
   }
 
-  .ptags li {
+  .ptags :global(li) {
     padding: 5px 10px;
     border: 1px solid var(--line);
     border-radius: 999px;
     font: 12px var(--mono);
     color: var(--text2);
+  }
+
+  .links {
+    display: grid;
+    gap: 12px;
+    margin: 4px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .links div {
+    display: grid;
+    gap: 8px;
+  }
+
+  .links div[hidden] {
+    display: none;
+  }
+
+  .links dt {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .links dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+  }
+
+  .links :global(.hop) {
+    padding: 6px 10px;
+    border: 1px solid var(--line2);
+    border-radius: 8px;
+    background: var(--s2);
+    color: var(--text);
+    font: 500 13px var(--sans);
+    cursor: pointer;
+    transition:
+      border-color var(--t-fast) var(--ease),
+      color var(--t-fast) var(--ease);
+  }
+
+  .links :global(.hop:hover),
+  .links :global(.hop:focus-visible) {
+    border-color: var(--accent);
+  }
+
+  .hint {
+    margin-top: auto;
+    font-size: 12px;
+    color: var(--muted);
   }
 
   @media (max-width: 1024px) {
@@ -271,11 +609,22 @@ const nodes = NODES.map((n) => ({ ...n, box: nodeBox(n) }));
       border-left: 0;
       border-top: 1px solid var(--line);
     }
+
+    .hint {
+      display: none;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .panel.swap > * {
+    .panel.swap .panel-body > *,
+    .flow,
+    .log-rows,
+    .node.lit .led {
       animation: none;
+    }
+
+    .flow.lit {
+      opacity: 0;
     }
   }
 </style>

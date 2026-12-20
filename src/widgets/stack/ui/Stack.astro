@@ -1,7 +1,8 @@
 ---
-import { STACK } from "@entities/skill";
+import { PROJECTS } from "@entities/project";
+import { STACK, type StackItem } from "@entities/skill";
 import { pick, type Locale } from "@shared/i18n";
-import { SectionHead, Tags } from "@shared/ui";
+import { SectionHead } from "@shared/ui";
 
 interface Props {
   locale: Locale;
@@ -11,21 +12,55 @@ const { locale } = Astro.props;
 
 const COPY = {
   title: { ru: "Стек", en: "Stack" },
+  lead: {
+    ru: "Что использую, для чего и в каких продуктах.",
+    en: "What I use, what for and in which products.",
+  },
+  count: { ru: "инструментов", en: "tools" },
 } as const;
+
+const usedIn = (item: StackItem) => {
+  const keys = new Set([item.name, ...(item.match ?? [])]);
+  const also = new Set(item.also ?? []);
+  return PROJECTS.filter((p) => also.has(p.id) || p.tags.some((t) => keys.has(t))).map((p) => p.name);
+};
+
+const rows = STACK.map((row) => {
+  const n = row.items.length;
+  const cols = Math.min(4, Math.max(2, Math.ceil(n / 2)));
+  const span = Math.ceil(n / cols) * cols - n + 1;
+  return { ...row, cols, span, odd: n % 2 === 1, items: row.items.map((item) => ({ ...item, used: usedIn(item) })) };
+});
 ---
 
 <section class="sec" id="stack">
   <div class="wrap">
-    <SectionHead title={pick(COPY.title, locale)} />
-    <div class="rack" data-reveal="up">
-      {STACK.map((row, i) => (
-        <div class="row" style={`--i:${i}`}>
-          <span class="unit mono">
-            <span class="led" aria-hidden="true" />
-            {row.unit}
-          </span>
-          <h3>{pick(row.title, locale)}</h3>
-          <Tags items={row.items} />
+    <SectionHead title={pick(COPY.title, locale)} lead={pick(COPY.lead, locale)} />
+    <div class="sheet">
+      {rows.map((row, r) => (
+        <div class="group" data-reveal="up" style={`--r:${r}`}>
+          <header class="group-head">
+            <span class="unit mono">
+              <span class="led" aria-hidden="true" />
+              {row.unit}
+            </span>
+            <h3>{pick(row.title, locale)}</h3>
+            <span class="count mono">
+              {String(row.items.length).padStart(2, "0")} {pick(COPY.count, locale)}
+            </span>
+          </header>
+          <ul class:list={["cells", { odd: row.odd }]} style={`--cols:${row.cols};--span:${row.span}`}>
+            {row.items.map((item, i) => (
+              <li class="cell" style={`--i:${i}`}>
+                <span class="cell-top">
+                  <span class="name">{item.name}</span>
+                  <span class="tick" aria-hidden="true" />
+                </span>
+                <span class="note">{pick(item.note, locale)}</span>
+                {item.used.length > 0 && <span class="used mono">{item.used.join(" / ")}</span>}
+              </li>
+            ))}
+          </ul>
         </div>
       ))}
     </div>
@@ -33,23 +68,25 @@ const COPY = {
 </section>
 
 <style>
-  .rack {
+  .sheet {
+    display: grid;
+    gap: 16px;
+  }
+
+  .group {
     border: 1px solid var(--line);
     border-radius: 24px;
     background: var(--s1);
     overflow: hidden;
   }
 
-  .row {
+  .group-head {
     display: grid;
-    grid-template-columns: 88px minmax(140px, 220px) minmax(0, 1fr);
-    gap: 16px 24px;
+    grid-template-columns: 88px minmax(0, 1fr) auto;
     align-items: center;
-    padding: 28px 28px;
-  }
-
-  .row + .row {
-    border-top: 1px solid var(--line);
+    gap: 24px;
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--line);
   }
 
   .unit {
@@ -65,7 +102,7 @@ const COPY = {
     height: 8px;
     background: var(--line2);
     transition: background-color 0.3s var(--ease);
-    transition-delay: calc(500ms + var(--i) * 220ms);
+    transition-delay: 500ms;
   }
 
   :global(.is-in) .led,
@@ -74,15 +111,142 @@ const COPY = {
   }
 
   h3 {
-    font-size: clamp(22px, 2vw, 28px);
+    font-size: clamp(24px, 2.2vw, 32px);
     font-weight: 500;
     letter-spacing: -0.02em;
   }
 
-  @media (max-width: 760px) {
-    .row {
+  .count {
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cells {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--line);
+  }
+
+  .cell {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 148px;
+    padding: 24px 28px;
+    background: var(--s1);
+    transition: background-color var(--t-fast) var(--ease);
+  }
+
+  .cell:last-child {
+    grid-column: span var(--span);
+  }
+
+  .cell:hover {
+    background: var(--s2);
+  }
+
+  .cell-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .name {
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .tick {
+    width: 6px;
+    height: 6px;
+    background: var(--line2);
+    transition: background-color var(--t-fast) var(--ease);
+  }
+
+  .cell:hover .tick {
+    background: var(--accent);
+  }
+
+  .note {
+    color: var(--text2);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .used {
+    margin-top: auto;
+    padding-top: 8px;
+    font-size: 12px;
+    color: var(--accent);
+  }
+
+  :global(.js) .group .cell {
+    opacity: 0;
+    translate: 0 10px;
+    transition:
+      opacity 0.6s var(--ease),
+      translate 0.7s var(--ease),
+      background-color var(--t-fast) var(--ease);
+    transition-delay: calc(200ms + var(--i) * 50ms), calc(200ms + var(--i) * 50ms), 0s;
+  }
+
+  :global(.js) .group.is-in .cell {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  @media (max-width: 1100px) {
+    .cells {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cell:last-child {
+      grid-column: auto;
+    }
+
+    .odd .cell:last-child {
+      grid-column: span 2;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .cells {
       grid-template-columns: minmax(0, 1fr);
-      padding: 24px 20px;
+    }
+
+    .odd .cell:last-child {
+      grid-column: auto;
+    }
+
+    .group-head {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 8px 16px;
+      padding: 20px;
+    }
+
+    .count {
+      grid-column: 2;
+    }
+
+    .cell {
+      min-height: 0;
+      padding: 20px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .group .cell {
+      opacity: 1;
+      translate: none;
+      transition: background-color var(--t-fast) var(--ease);
     }
   }
 </style>

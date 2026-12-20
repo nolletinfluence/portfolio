@@ -2,7 +2,7 @@
 import { STACK } from "@entities/skill";
 import { Marquee } from "@shared/ui";
 
-const items = STACK.flatMap((row) => row.items);
+const items = STACK.flatMap((row) => row.items.map((item) => item.name));
 const half = Math.ceil(items.length / 2);
 ---
 

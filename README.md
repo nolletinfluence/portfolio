@@ -52,7 +52,8 @@ Content is typed data in the entities (`Localized<T>` holds the `ru` and `en` co
 - **Roll links.** Navigation, contact, store and footer links roll their letters up on hover.
 - **Headings.** They rise word by word, and roles decode from mono glyphs.
 - **Project mockups.** Real desktop and phone screens of each product wipe in on scroll, and the phone lifts on hover.
-- **Systems map.** Edges draw column by column, then packets run along them.
+- **Systems map.** Edges draw column by column, then packets run along them. Selecting or hovering a node lights its whole request path and dims the rest, with light pulses running along that path; Kafka shows a scrolling event log; the panel lists the node's neighbours as links and has previous/next controls; while untouched, the map tours the services on its own.
+- **Stack sheet.** Each tool has a line on what it is used for and the products it shipped in, derived from project tags.
 - **Scroll.** The experience rail fills as you read, and the header bar tracks page progress.
 
 With `prefers-reduced-motion` every effect resolves to its final frame. Without JavaScript, all content stays visible.
