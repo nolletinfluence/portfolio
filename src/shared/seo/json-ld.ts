@@ -44,7 +44,7 @@ export function profileJsonLd({ locale, url, title, description, image }: PageMe
       description,
       url: `${SITE.origin}/`,
       image: `${SITE.origin}/icon-512.png`,
-      sameAs: [SITE.github.url],
+      sameAs: [SITE.github.url, SITE.telegram.url],
       worksFor: { "@type": "Organization", name: PERSON.employer.name, url: PERSON.employer.url },
       address: { "@type": "PostalAddress", addressLocality: pick(PERSON.city, locale), addressCountry: PERSON.country },
       knowsLanguage: ["ru", "en"],
