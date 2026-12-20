@@ -45,6 +45,7 @@ Content is typed data in the entities (`Localized<T>` holds the `ru` and `en` co
 - **Word roll.** The end of the hero headline rolls letter by letter between "last deploy", "last commit" and "last comma" while the hero is on screen.
 - **Magnetic buttons.** Buttons lean toward the cursor as it approaches, with the label moving further than the body; only the nearest one reacts.
 - **Copy burst.** Copying the email pops the button and throws a short burst of dots and rays from its outline.
+- **Infinite gallery.** A band of desktop and phone screens from every product under Products drifts on its own and loops forever; drag it with a mouse or finger and it carries on with inertia. The cursor reads "Тянуть" / "Drag" over it. With reduced motion it only moves when dragged.
 - **Horizontal timeline.** On screens at least 960 px wide and 680 px tall, Experience pins and scrolling moves the jobs sideways along a rail that fills with progress; jobs reveal as they slide in. Otherwise it stays a vertical timeline.
 - **Sticky stack.** On screens 960 px and wider the three main projects become cards that pin under the header and stack: each next card slides over the previous one, which shrinks slightly and fades. Cards taller than the viewport pin by their bottom edge so nothing is cut off. Narrow screens keep the plain list.
 - **Parallax.** The hero wordmark drifts up and fades as the page scrolls; in each project mockup the phone and the browser move at different speeds around the card centre, and the product fan drifts too. Off with reduced motion.

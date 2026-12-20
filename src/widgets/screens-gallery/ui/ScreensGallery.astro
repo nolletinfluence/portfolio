@@ -1,0 +1,178 @@
+---
+import { Image } from "astro:assets";
+import { PROJECTS, SHOTS } from "@entities/project";
+import { pick, type Locale } from "@shared/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const COPY = {
+  label: { ru: "Экраны из продуктов", en: "Screens from the products" },
+  hint: { ru: "Тяните, чтобы листать", en: "Drag to browse" },
+  drag: { ru: "Тянуть", en: "Drag" },
+} as const;
+
+const tiles = PROJECTS.flatMap((project, i) => {
+  const other = PROJECTS[(i + 2) % PROJECTS.length] ?? project;
+  return [
+    { kind: "desktop" as const, name: project.name, src: SHOTS[project.id].desktop },
+    { kind: "mobile" as const, name: other.name, src: SHOTS[other.id].mobile },
+  ];
+});
+---
+
+<section class="gallery" aria-label={pick(COPY.label, locale)}>
+  <div class="wrap gallery-head">
+    <p class="label">{pick(COPY.label, locale)}</p>
+    <p class="hint mono">{pick(COPY.hint, locale)}</p>
+  </div>
+  <div class="viewport" data-gallery data-cursor={pick(COPY.drag, locale)} aria-hidden="true">
+    <div class="track" data-gallery-track>
+      <ul class="set" data-gallery-set>
+        {tiles.map((tile) => (
+          <li class:list={["tile", tile.kind]} style={`--ar:${tile.src.width} / ${tile.src.height}`}>
+            {tile.kind === "desktop" && (
+              <span class="bar">
+                <i />
+                <i />
+                <i />
+              </span>
+            )}
+            <Image
+              src={tile.src}
+              alt=""
+              widths={tile.kind === "desktop" ? [560, 1120] : [160, 320]}
+              sizes={tile.kind === "desktop" ? "560px" : "160px"}
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+            />
+            <span class="name mono">{tile.name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initGallery } from "../model/gallery";
+
+  const root = document.querySelector<HTMLElement>("[data-gallery]");
+  if (root) initGallery(root);
+</script>
+
+<style>
+  .gallery {
+    --h: clamp(220px, 24vw, 340px);
+    padding-block: clamp(64px, 8vw, 112px);
+    border-top: 1px solid var(--line);
+  }
+
+  .gallery-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 16px;
+    margin-bottom: 32px;
+  }
+
+  .label {
+    font-size: clamp(22px, 2vw, 28px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .viewport {
+    overflow: clip;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .viewport.is-drag {
+    cursor: grabbing;
+  }
+
+  .track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .set {
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    margin: 0;
+    padding: 0 20px 0 0;
+    list-style: none;
+  }
+
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    gap: 10px;
+  }
+
+  .tile :global(img) {
+    display: block;
+    width: auto;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+
+  .desktop :global(img) {
+    height: calc(var(--h) - 28px - 22px);
+    aspect-ratio: var(--ar);
+    border: 1px solid var(--line);
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+  }
+
+  .bar {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    height: 28px;
+    margin-bottom: -10px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+    background: var(--s2);
+  }
+
+  .bar i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--line2);
+  }
+
+  .mobile :global(img) {
+    height: calc(var(--h) - 22px);
+    aspect-ratio: var(--ar);
+    padding: 4px;
+    border: 1px solid var(--line2);
+    border-radius: 22px;
+    background: var(--ink);
+    object-fit: cover;
+  }
+
+  .name {
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>
