@@ -12,12 +12,12 @@ export interface Job {
 export const JOBS: readonly Job[] = [
   {
     company: "Mervey Ltd",
-    title: "Software Engineer (Go)",
+    title: "Software Engineer",
     when: { ru: "Янв 2026 — сейчас", en: "Jan 2026 — now" },
     current: true,
     role: {
-      ru: "Бэкенд для P2PChat, Send и Mervey: сообщения, звонки, медиа, поиск, уведомления, P2P-торговля и внутренние сервисы.",
-      en: "Backend for P2PChat, Send and Mervey: messaging, calls, media, search, notifications, P2P trading and internal services.",
+      ru: "Бэкенд и фронтенд для P2PChat, Send и Mervey: сообщения, звонки, медиа, поиск, уведомления, P2P-торговля. Плюс внутренние платформы и админки.",
+      en: "Backend and frontend for P2PChat, Send and Mervey: messaging, calls, media, search, notifications, P2P trading. Plus internal platforms and admin panels.",
     },
     did: {
       ru: [

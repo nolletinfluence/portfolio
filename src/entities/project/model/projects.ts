@@ -6,7 +6,7 @@ export const PROJECTS: readonly Project[] = [
     name: "P2PChat",
     url: "https://p2pchat.io/",
     domain: "p2pchat.io",
-    roles: "Backend / Web / Extension",
+    roles: "Fullstack / Extension",
     tier: "major",
     what: {
       ru: "Мессенджер и криптокошелёк в одном приложении: чаты, звонки, P2P-обмен и мультичейн-кошелёк.",
@@ -44,7 +44,7 @@ export const PROJECTS: readonly Project[] = [
     name: "Send",
     url: "https://send.mervey.io/",
     domain: "send.mervey.io",
-    roles: "Backend / Mobile / Web",
+    roles: "Fullstack / Mobile",
     tier: "major",
     what: {
       ru: "Мессенджер для личных и групповых чатов, каналов, историй и созвонов.",
@@ -76,7 +76,7 @@ export const PROJECTS: readonly Project[] = [
     name: "Mervey",
     url: "https://mervey.io/ru",
     domain: "mervey.io",
-    roles: "Frontend / Backend",
+    roles: "Fullstack",
     tier: "major",
     what: { ru: "Сайт и CMS технологической студии.", en: "Website and CMS for a technology studio." },
     did: {
@@ -118,7 +118,7 @@ export const PROJECTS: readonly Project[] = [
     name: "Carpal",
     url: "https://carpal.kg/",
     domain: "carpal.kg",
-    roles: "Frontend / Backend",
+    roles: "Fullstack",
     tier: "minor",
     what: {
       ru: "Аренда авто в Кыргызстане: посуточно и надолго, с водителем, туры в горы.",
