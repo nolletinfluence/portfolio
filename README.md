@@ -45,6 +45,7 @@ Content is typed data in the entities (`Localized<T>` holds the `ru` and `en` co
 - **Word roll.** The end of the hero headline rolls letter by letter between "last deploy", "last commit" and "last comma" while the hero is on screen.
 - **Magnetic buttons.** Buttons lean toward the cursor as it approaches, with the label moving further than the body; only the nearest one reacts.
 - **Copy burst.** Copying the email pops the button and throws a short burst of dots and rays from its outline.
+- **Text reveal.** Under the stack band a large statement of how I work starts dim and lights up word by word as you scroll, with a soft edge between lit and unlit words. With reduced motion or without JS it is simply shown in full.
 - **Image reveal.** Each project mockup opens with a yellow curtain that sweeps across and pulls away, uncovering the screens while the browser and phone settle from a slight zoom, the phone a beat later. With reduced motion the mockups simply appear.
 - **Infinite gallery.** A band of desktop and phone screens from every product under Products drifts on its own and loops forever; drag it with a mouse or finger and it carries on with inertia. The cursor reads "Тянуть" / "Drag" over it. With reduced motion it only moves when dragged.
 - **Horizontal timeline.** On screens at least 960 px wide and 680 px tall, Experience pins and scrolling moves the jobs sideways along a rail that fills with progress; jobs reveal as they slide in. Otherwise it stays a vertical timeline.

@@ -5,6 +5,7 @@ import { Experience } from "@widgets/experience";
 import { Hero } from "@widgets/hero";
 import { SiteFooter } from "@widgets/site-footer";
 import { SiteHeader } from "@widgets/site-header";
+import { Approach } from "@widgets/approach";
 import { ScreensGallery } from "@widgets/screens-gallery";
 import { Stack } from "@widgets/stack";
 import { StackBand } from "@widgets/stack-band";
@@ -22,6 +23,7 @@ const { locale } = Astro.props;
 <main>
   <Hero locale={locale} />
   <StackBand />
+  <Approach locale={locale} />
   <Works locale={locale} />
   <ScreensGallery locale={locale} />
   <SystemsMap locale={locale} />

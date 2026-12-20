@@ -1,0 +1,60 @@
+---
+import { pick, type Locale } from "@shared/i18n";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const TEXT = {
+  ru: "Беру продукт целиком: продумываю архитектуру, пишу бэкенд на Go, собираю веб и мобильные приложения, настраиваю серверы и CI/CD. Так ничего не теряется между командами, и продукт быстрее доходит до релиза.",
+  en: "I take a product end to end: I design the architecture, write the Go backend, build the web and mobile apps, and set up servers and CI/CD. That way nothing gets lost between teams, and the product reaches release sooner.",
+} as const;
+
+const words = pick(TEXT, locale).split(" ");
+---
+
+<section class="approach">
+  <div class="wrap">
+    <p class="statement" data-text-reveal>
+      {words.map((word, i) => (
+        <>
+          <span class="w">{word}</span>
+          {i < words.length - 1 ? " " : ""}
+        </>
+      ))}
+    </p>
+  </div>
+</section>
+
+<script>
+  import { initTextReveal } from "../model/text-reveal";
+
+  for (const el of document.querySelectorAll<HTMLElement>("[data-text-reveal]")) initTextReveal(el);
+</script>
+
+<style>
+  .approach {
+    padding-block: clamp(96px, 14vw, 200px);
+  }
+
+  .statement {
+    max-width: 24em;
+    font-size: clamp(28px, 4.2vw, 60px);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+    text-wrap: pretty;
+  }
+
+  :global(.js) .w {
+    opacity: calc(0.16 + var(--o, 0) * 0.84);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .w {
+      opacity: 1;
+    }
+  }
+</style>
