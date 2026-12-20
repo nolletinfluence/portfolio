@@ -11,11 +11,7 @@ interface Props {
 const { locale } = Astro.props;
 
 const COPY = {
-  title: { ru: "Продукты, которые работают прямо сейчас", en: "Products running right now" },
-  lead: {
-    ru: "Всё ниже открыто в сети. Цифры коммитов посчитаны по git за 2026 год, роль указана по тому, что писал сам.",
-    en: "Everything below is live. Commit counts come from git for 2026; roles list what I wrote myself.",
-  },
+  title: { ru: "Продукты", en: "Products" },
   more: { ru: "Ещё проекты", en: "More projects" },
 } as const;
 
@@ -25,7 +21,7 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
 
 <section class="sec" id="works">
   <div class="wrap">
-    <SectionHead title={pick(COPY.title, locale)} lead={pick(COPY.lead, locale)} />
+    <SectionHead title={pick(COPY.title, locale)} />
 
     <div class="majors">
       {majors.map((project, index) => (

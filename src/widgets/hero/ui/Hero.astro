@@ -1,7 +1,7 @@
 ---
 import { layoutWord } from "@shared/lib";
 import { formatNumber, pick, type Locale } from "@shared/i18n";
-import { Button, Led, LocalTime, PixelMark, SplitWords } from "@shared/ui";
+import { Button, PixelMark, SplitWords } from "@shared/ui";
 
 interface Props {
   locale: Locale;
@@ -11,41 +11,28 @@ const { locale } = Astro.props;
 const MARK = layoutWord("NOLLET");
 
 const COPY = {
-  now: { ru: "Сейчас в Mervey Ltd", en: "Now at Mervey Ltd" },
-  city: { ru: "Бишкек", en: "Bishkek" },
-  relocate: { ru: "открыт к релокации", en: "open to relocation" },
   title: {
     ru: "Веду продукты от идеи до последнего деплоя",
     en: "I take products from idea to the last deploy",
   },
   lead: {
-    ru: "Азим Боркоев, Software Engineer. Весь цикл на мне: архитектура, бэкенд на Go, веб и мобильные приложения, серверы и CI/CD.",
-    en: "Azim Borkoev, Software Engineer. I cover the whole cycle: architecture, Go backends, web and mobile apps, servers and CI/CD.",
+    ru: "Азим Боркоев, Software Engineer из Бишкека. Работаю с бэкендом на Go, вебом и мобильными приложениями.",
+    en: "Azim Borkoev, a software engineer from Bishkek. I work on Go backends, web and mobile apps.",
   },
   work: { ru: "Смотреть работы", en: "See the work" },
   contact: { ru: "Связаться", en: "Contact" },
 } as const;
 
 const FACTS = [
+  { value: 6, suffix: "", label: { ru: "продуктов в продакшене", en: "products in production" } },
+  { value: 3, suffix: "+", label: { ru: "года опыта", en: "years of experience" } },
+  { value: 34, suffix: "", label: { ru: "микросервиса на Go", en: "Go microservices" } },
   { value: 2790, suffix: "+", label: { ru: "коммитов за 2026 год", en: "commits in 2026" } },
-  { value: 34, suffix: "", label: { ru: "Go-сервиса с моим кодом", en: "Go services with my code" } },
-  { value: 46, suffix: "", label: { ru: "репозиториев", en: "repositories" } },
-  { value: 3, suffix: "+", label: { ru: "года в продакшене", en: "years in production" } },
 ] as const;
 ---
 
 <section class="hero" id="top">
   <div class="wrap hero-in">
-    <div class="meta mono" data-reveal="up">
-      <span class="now">
-        <Led live />
-        {pick(COPY.now, locale)}
-      </span>
-      <span>
-        {pick(COPY.city, locale)} <LocalTime />, {pick(COPY.relocate, locale)}
-      </span>
-    </div>
-
     <div
       class="wordmark"
       data-wordmark
@@ -108,21 +95,6 @@ const FACTS = [
     display: flex;
     flex-direction: column;
     gap: clamp(28px, 4vw, 48px);
-  }
-
-  .meta {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px 24px;
-    font-size: 13px;
-    color: var(--text2);
-  }
-
-  .now {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
   }
 
   .wordmark {
@@ -189,6 +161,7 @@ const FACTS = [
   .fact {
     display: flex;
     flex-direction: column-reverse;
+    justify-content: flex-end;
     gap: 6px;
     padding: 20px 20px 0 0;
   }
@@ -219,7 +192,7 @@ const FACTS = [
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .fact:nth-child(3) {
+    .fact + .fact:nth-child(3) {
       padding-left: 0;
       border-left: 0;
     }

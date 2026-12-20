@@ -11,16 +11,12 @@ const { locale } = Astro.props;
 
 const COPY = {
   title: { ru: "Стек", en: "Stack" },
-  lead: {
-    ru: "Первым в каждом ряду стоит то, на чём я пишу чаще всего.",
-    en: "The first item in each row is what I write most.",
-  },
 } as const;
 ---
 
 <section class="sec" id="stack">
   <div class="wrap">
-    <SectionHead title={pick(COPY.title, locale)} lead={pick(COPY.lead, locale)} />
+    <SectionHead title={pick(COPY.title, locale)} />
     <div class="rack" data-reveal="up">
       {STACK.map((row, i) => (
         <div class="row" style={`--i:${i}`}>

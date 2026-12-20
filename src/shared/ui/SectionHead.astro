@@ -9,7 +9,7 @@ interface Props {
 const { title, lead } = Astro.props;
 ---
 
-<div class="sec-head">
+<div class:list={["sec-head", { solo: !lead }]}>
   <SplitWords as="h2" text={title} />
   {lead && (
     <p class="sec-lead" data-reveal="up">
@@ -26,6 +26,10 @@ const { title, lead } = Astro.props;
     gap: 24px 64px;
     align-items: end;
     margin-bottom: clamp(48px, 7vw, 96px);
+  }
+
+  .solo {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .sec-head :global(h2) {

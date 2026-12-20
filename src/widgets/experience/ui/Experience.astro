@@ -11,10 +11,6 @@ const { locale } = Astro.props;
 
 const COPY = {
   title: { ru: "Опыт", en: "Experience" },
-  lead: {
-    ru: "Начинал с фронтенда, поэтому понимаю продукт целиком: от схемы данных до экрана в руках пользователя.",
-    en: "I started on the front end, so I see the whole product: from the data model to the screen in someone's hand.",
-  },
 } as const;
 ---
 
@@ -22,9 +18,6 @@ const COPY = {
   <div class="wrap layout">
     <div class="head">
       <SplitWords as="h2" text={pick(COPY.title, locale)} />
-      <p class="lead" data-reveal="up">
-        {pick(COPY.lead, locale)}
-      </p>
     </div>
     <ol class="timeline" data-timeline>
       <span class="rail" aria-hidden="true">
@@ -98,11 +91,6 @@ const COPY = {
     line-height: 0.95;
     letter-spacing: -0.04em;
     font-weight: 500;
-  }
-
-  .lead {
-    color: var(--text2);
-    max-width: 28em;
   }
 
   .timeline {

@@ -2,7 +2,7 @@
 import { CopyEmail } from "@features/copy-email";
 import { SITE } from "@shared/config/site";
 import { pick, type Locale } from "@shared/i18n";
-import { ArrowUpRight, LocalTime, SplitWords } from "@shared/ui";
+import { ArrowUpRight, SplitWords } from "@shared/ui";
 
 interface Props {
   locale: Locale;
@@ -11,12 +11,13 @@ interface Props {
 const { locale } = Astro.props;
 
 const COPY = {
-  title: { ru: "Есть сложная система? Давайте обсудим", en: "Got a hard system to build? Let's talk" },
+  title: { ru: "Напишите мне", en: "Get in touch" },
   lead: {
-    ru: "Открыт к полной и частичной занятости, удалёнке и релокации. Отвечаю в течение дня.",
-    en: "Open to full-time and part-time roles, remote work and relocation. I reply within a day.",
+    ru: "Открыт к работе в штате и по контракту, удалённо или с релокацией. Отвечаю в течение дня.",
+    en: "Open to full-time and contract work, remote or with relocation. I reply within a day.",
   },
-  time: { ru: "Сейчас в Бишкеке", en: "Now in Bishkek" },
+  zone: { ru: "Часовой пояс", en: "Time zone" },
+  city: { ru: "Бишкек, UTC+6", en: "Bishkek, UTC+6" },
 } as const;
 ---
 
@@ -52,10 +53,8 @@ const COPY = {
         </dd>
       </div>
       <div>
-        <dt>{pick(COPY.time, locale)}</dt>
-        <dd class="mono">
-          <LocalTime /> UTC+6
-        </dd>
+        <dt>{pick(COPY.zone, locale)}</dt>
+        <dd>{pick(COPY.city, locale)}</dd>
       </div>
     </dl>
   </div>
