@@ -3,10 +3,35 @@ import type { Scene } from "./scenes";
 
 const LAPTOP_W = 1900;
 const LAPTOP_W_NARROW = 1340;
+const LID_W = 1280;
 const LAPTOP_H = 1180;
 const CLOSED = { tilt: -64, lid: -89, k: 0.9, lift: -460 };
 const OPEN = { tilt: -14, lid: 6, k: 1, lift: 0 };
 const TERM_LINES = 5;
+const ZOOM = { k: 1.34, tilt: -5, rise: 150 };
+const SHIFTED: Record<string, string> = {
+  "!": "1",
+  "@": "2",
+  "#": "3",
+  $: "4",
+  "%": "5",
+  "^": "6",
+  "&": "7",
+  "*": "8",
+  "(": "9",
+  ")": "0",
+  _: "-",
+  "+": "=",
+  "{": "[",
+  "}": "]",
+  "|": "\\",
+  ":": ";",
+  '"': "'",
+  "<": ",",
+  ">": ".",
+  "?": "/",
+  "~": "`",
+};
 
 const ease = (t: number) => 1 - (1 - t) ** 3;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -40,20 +65,23 @@ export function initWorkbench(root: HTMLElement): void {
     fit = Math.min((stage.clientWidth * 0.94) / width, (stage.clientHeight * 0.9) / LAPTOP_H);
   };
 
-  const pose = (open: number, yaw: number) => {
+  const pose = (open: number, zoom: number, yaw: number) => {
     const t = ease(open);
-    root.style.setProperty("--k", (fit * lerp(CLOSED.k, OPEN.k, t)).toFixed(4));
-    root.style.setProperty("--tilt", `${lerp(CLOSED.tilt, OPEN.tilt, t).toFixed(2)}deg`);
+    const z = ease(zoom);
+    const k = fit * lerp(lerp(CLOSED.k, OPEN.k, t), Math.min(ZOOM.k, (stage.clientWidth * 0.98) / (LID_W * fit)), z);
+    root.style.setProperty("--k", k.toFixed(4));
+    root.style.setProperty("--tilt", `${lerp(lerp(CLOSED.tilt, OPEN.tilt, t), ZOOM.tilt, z).toFixed(2)}deg`);
     root.style.setProperty("--lid", `${lerp(CLOSED.lid, OPEN.lid, clamp(t * 1.15, 0, 1)).toFixed(2)}deg`);
-    root.style.setProperty("--lift", `${(lerp(CLOSED.lift, OPEN.lift, t) * fit).toFixed(1)}px`);
+    root.style.setProperty("--lift", `${(lerp(CLOSED.lift, OPEN.lift, t) * fit + ZOOM.rise * k * z).toFixed(1)}px`);
     root.style.setProperty("--yaw", `${yaw.toFixed(2)}deg`);
   };
 
   if (prefersReducedMotion()) {
     const update = () => {
       measure();
-      pose(1, 0);
+      pose(1, 0, 0);
     };
+    root.classList.add("is-on");
     update();
     addEventListener("resize", update, { passive: true });
     return;
@@ -62,6 +90,7 @@ export function initWorkbench(root: HTMLElement): void {
   root.classList.add("is-live");
 
   let open = 0;
+  let zoom = 0;
   let yaw = 0;
   let yawTarget = 0;
   let inView = false;
@@ -94,8 +123,9 @@ export function initWorkbench(root: HTMLElement): void {
     write: () => {
       const lead = innerHeight * 0.15;
       const progress = clamp((lead - top) / (range + lead), 0, 1);
-      open = clamp(progress / 0.55, 0, 1);
-      pose(open, yaw);
+      open = clamp(progress / 0.5, 0, 1);
+      zoom = clamp((progress - 0.58) / 0.36, 0, 1);
+      pose(open, zoom, yaw);
       const on = open > 0.92;
       if (on !== root.classList.contains("is-on")) {
         root.classList.toggle("is-on", on);
@@ -113,7 +143,7 @@ export function initWorkbench(root: HTMLElement): void {
     let frame = 0;
     const follow = () => {
       yaw += (yawTarget - yaw) * 0.08;
-      pose(open, yaw);
+      pose(open, zoom, yaw);
       frame = Math.abs(yawTarget - yaw) > 0.01 ? requestAnimationFrame(follow) : 0;
     };
     stage.addEventListener("pointermove", (event) => {
@@ -126,6 +156,23 @@ export function initWorkbench(root: HTMLElement): void {
       if (!frame) frame = requestAnimationFrame(follow);
     });
   }
+
+  const keys = new Map<string, HTMLElement>();
+  for (const key of root.querySelectorAll<HTMLElement>("[data-key]")) {
+    const name = key.dataset["key"];
+    if (name !== undefined && !keys.has(name)) keys.set(name, key);
+  }
+  const press = (ch: string) => {
+    const lower = ch.toLowerCase();
+    const base = SHIFTED[ch] ?? lower;
+    const hit = [keys.get(base)];
+    if (ch in SHIFTED || ch !== lower) hit.push(keys.get("shift"));
+    for (const key of hit) {
+      if (!key) continue;
+      key.classList.add("is-down");
+      setTimeout(() => key.classList.remove("is-down"), 90);
+    }
+  };
 
   const caret = el("span", "caret");
   let row = 0;
@@ -161,16 +208,19 @@ export function initWorkbench(root: HTMLElement): void {
         if (!text.trim()) {
           span.textContent = text;
           col += text.length;
+          press(text.includes("\t") ? "\t" : " ");
           continue;
         }
         for (const ch of text) {
           span.textContent += ch;
+          press(ch);
           col += 1;
           report();
           await tick(16 + Math.random() * 34);
         }
       }
       report();
+      press("\n");
       await tick(line.length ? 140 : 60);
     }
   };
@@ -183,9 +233,11 @@ export function initWorkbench(root: HTMLElement): void {
         line.append(caret);
         for (const ch of text) {
           line.insertBefore(document.createTextNode(ch), caret);
+          press(ch);
           await tick(24 + Math.random() * 30);
         }
         caret.remove();
+        press("\n");
         await tick(520);
       } else {
         line.textContent = text;
