@@ -26,6 +26,7 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
       <i></i>
       <i></i>
       <i></i>
+      <b></b>
     </span>
     <Image
       class="screen"
@@ -55,30 +56,49 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
     position: relative;
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    background-color: var(--s1);
-    background-image: radial-gradient(rgba(237, 235, 230, 0.06) 1px, transparent 1.4px);
-    background-size: 24px 24px;
+    background:
+      radial-gradient(rgba(237, 235, 230, 0.045) 1px, transparent 1.4px) 0 0 / 24px 24px,
+      linear-gradient(180deg, var(--s2), var(--s1) 72%);
+  }
+
+  .stage::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--line);
   }
 
   .browser {
     position: absolute;
-    top: 8%;
+    top: 12%;
     left: 6%;
-    width: 80%;
+    width: 78%;
     border: 1px solid var(--line2);
-    border-radius: 10px;
+    border-radius: 12px;
     overflow: hidden;
     background: var(--s2);
-    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+    box-shadow:
+      0 1px 0 rgba(237, 235, 230, 0.06) inset,
+      0 28px 56px rgba(0, 0, 0, 0.55);
   }
 
   .chrome {
     display: flex;
     gap: 6px;
     align-items: center;
-    height: 24px;
+    height: 26px;
     padding-inline: 12px;
     border-bottom: 1px solid var(--line);
+  }
+
+  .chrome b {
+    width: 38%;
+    height: 12px;
+    margin-inline: auto;
+    border-radius: 6px;
+    background: var(--line);
+    translate: -20px 0;
   }
 
   .chrome i {
@@ -96,14 +116,18 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
 
   .phone {
     position: absolute;
-    top: 20%;
-    right: 5%;
-    width: 22%;
-    padding: 1.6%;
+    --r: clamp(16px, 2.4vw, 34px);
+    --bezel: max(3px, 0.55%);
+    top: 22%;
+    right: 6%;
+    width: 21%;
+    padding: var(--bezel);
     border: 1px solid var(--line2);
-    border-radius: clamp(16px, 2.6vw, 36px);
+    border-radius: var(--r);
     background: var(--ink);
-    box-shadow: 0 32px 64px rgba(0, 0, 0, 0.6);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.6),
+      0 32px 64px rgba(0, 0, 0, 0.6);
     transition: translate 0.6s var(--ease);
   }
 
@@ -114,7 +138,25 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
     aspect-ratio: 390 / 844;
     object-fit: cover;
     object-position: top;
-    border-radius: clamp(10px, 2vw, 28px);
+    border-radius: calc(var(--r) - var(--bezel) - 1px);
+  }
+
+  @media (min-width: 901px) {
+    .major {
+      aspect-ratio: 5 / 4;
+    }
+
+    .major .browser {
+      top: 9%;
+      width: 82%;
+    }
+
+    .major .phone {
+      --r: clamp(20px, 2.8vw, 40px);
+      top: 30%;
+      right: 5%;
+      width: 27%;
+    }
   }
 
   .minor .browser {
@@ -127,18 +169,21 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
     padding-inline: 10px;
   }
 
+  .minor .chrome b {
+    height: 8px;
+    border-radius: 4px;
+    translate: -14px 0;
+  }
+
   .minor .chrome i {
     width: 6px;
     height: 6px;
   }
 
   .minor .phone {
-    width: 24%;
-    border-radius: clamp(14px, 2vw, 24px);
-  }
-
-  .minor .phone .screen {
-    border-radius: clamp(9px, 1.4vw, 18px);
+    --r: clamp(14px, 1.8vw, 22px);
+    --bezel: max(2px, 0.5%);
+    width: 23%;
   }
 
   :global(a:hover) > .stage .phone,
@@ -148,7 +193,7 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
 
   @media (max-width: 900px) {
     .phone {
-      width: 26%;
+      width: 25%;
     }
   }
 
