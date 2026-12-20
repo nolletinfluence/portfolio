@@ -143,18 +143,19 @@ a {
   padding: 2px;
 }
 
-.lang button {
+.lang a {
   font: 500 13px var(--mono);
   color: var(--muted);
-  background: none;
-  border: 0;
   padding: 6px 10px;
   border-radius: 8px;
-  cursor: pointer;
   transition: color 0.15s var(--ease), background-color 0.15s var(--ease);
 }
 
-.lang button[aria-pressed="true"] {
+.lang a:hover {
+  color: var(--text2);
+}
+
+.lang a[aria-current="page"] {
   color: var(--text);
   background: var(--s2);
 }

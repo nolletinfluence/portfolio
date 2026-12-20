@@ -278,7 +278,7 @@
 
   const COL_LABELS = { ru: ["клиенты", "вход", "сервисы", "шина", "хранилища"], en: ["clients", "edge", "services", "bus", "storage"] };
 
-  let lang = "ru";
+  const lang = document.documentElement.lang === "en" ? "en" : "ru";
   let current = "chat";
   const mapEl = document.getElementById("map");
 
@@ -365,107 +365,5 @@
 
   if (mapEl) buildMap();
 
-  const EN = {
-    skip: "Skip to work",
-    "nav.works": "Work",
-    "nav.systems": "Systems",
-    "nav.exp": "Experience",
-    "nav.stack": "Stack",
-    "nav.cta": "Get in touch",
-    "hero.now": "Now at Mervey Ltd",
-    "hero.loc": "Bishkek, open to relocation",
-    "hero.title": "Go backends for systems that can't lose a message or a cent",
-    "hero.lead": "Azim Borkoev, Software Engineer. I build messengers, calls, search and multi-chain payments from contract to production, and when it helps, I ship the web and mobile client myself.",
-    "hero.cta1": "See the work",
-    "hero.cta2": "Contact",
-    "f.commits": "commits in 2026",
-    "f.services": "Go services with my code",
-    "f.repos": "repositories",
-    "f.years": "years in production",
-    "works.h": "Products running right now",
-    "works.p": "Everything below is live. Commit counts come from git for 2026; roles list what I wrote myself.",
-    "p2p.what": "A messenger and crypto wallet in one app: chats, calls, P2P exchange and a multi-chain wallet.",
-    "p2p.1": "Built chat-service from scratch on a transactional outbox and Kafka: groups, reactions, read receipts, reports, media streaming",
-    "p2p.2": "1:1 calls service from scratch: WebRTC/TURN, a 7-state machine, multi-device, end-to-end encryption",
-    "p2p.3": "P2P deals and custody: escrow, disputes, BTC, EVM, TRON and Solana, Vault-backed signing",
-    "p2p.4": "Hybrid search: BGE-M3 embeddings, pgvector, trigrams, async indexing",
-    "p2p.5": "Partner program, ops admin and a browser-extension wallet with a 6.5x faster build",
-    "p2p.meta": "1,126 commits / 19 repos",
-    "send.what": "A messenger for private and group chats, channels, stories and meetings.",
-    "send.1": "Go microservices: messages, groups and channels, realtime delivery, media, notifications, search",
-    "send.2": "Flutter client: chats, profile, auth, stories and the UI kit",
-    "send.3": "LiveKit meetings with recording, invite links and scheduling",
-    "send.4": "Next.js admin: moderation, official accounts, support",
-    "send.meta": "1,376 commits / 25 repos",
-    "mervey.what": "Website and CMS for a technology studio.",
-    "mervey.1": "Landing from a Figma design: interactive three.js planet, project carousel, bilingual blog",
-    "mervey.2": "CMS on Go and Next.js: blog and media library, automatic RU/EN publishing, B2B leads with PDF briefs",
-    "mervey.meta": "165 commits",
-    "bd.what": "A platform for hands-on AI education.",
-    "bd.1": "LearnHouse LMS integration: enrollment, signed callbacks, catalog and progress sync",
-    "bd.2": "Student home, applicant CRM and a student work gallery",
-    "bd.meta": "123 commits",
-    "cp.what": "Car rental marketplace: daily and long-term rental, with a driver, mountain tours.",
-    "cp.1": "Catalog, filters and booking on the front end, API on Fastify",
-    "yn.what": "Tickets to concerts, theatre and sports in one app.",
-    "yn.1": "The app's website in three languages: Russian, English and Kyrgyz",
-    "sys.h": "Under the hood",
-    "sys.p": "A simplified map of what I built in P2PChat and Send. Select a node to see the details.",
-    "sys.hint": "Arrow keys move between nodes",
-    "exp.h": "Experience",
-    "exp.p": "I started on the front end, so I see the whole product: from the data model to the screen in someone's hand.",
-    "j1.when": "Jan 2026 — now",
-    "j1.role": "Backend for the P2PChat, Send and Mervey ecosystems: messaging, calls, media, search, notifications, P2P trading, settlement, moderation and internal platforms.",
-    "j1.1": "Built chat-service from scratch as event-driven: outbox, lease/batch, row-level locking, retries, idempotency",
-    "j1.2": "Contract-first proto/OpenAPI, W3C tracing across HTTP, gRPC, WebSocket and Kafka, OpenTelemetry and Prometheus",
-    "j1.3": "Fixed 2 critical and 2 high security issues in the browser extension",
-    "j2.when": "Jun 2025 — Jan 2026",
-    "j2.role": "Shipped two Next.js web platforms and two React Native / Expo mobile products. Core Web Vitals, SEO, analytics, CI/CD and store releases.",
-    "j3.when": "Feb 2025 — Jun 2025",
-    "j3.role": "Multilingual corporate site for Gappo, a UAE brand, on React and Tailwind. MVP in under a month.",
-    "j4.when": "Nov 2023 — Feb 2025",
-    "j4.role": "Interfaces for a content platform, corporate sites and a fintech product for a bank on React, Next.js and TypeScript.",
-    "stack.h": "Stack",
-    "stack.p": "The first item in each row is what I write most.",
-    "r.1": "Backend",
-    "r.2": "Data",
-    "r.3": "Clients",
-    "r.4": "Operations",
-    "c.h": "Got a hard system to build? Let's talk",
-    "c.p": "Open to full-time and part-time roles, remote work and relocation. I reply within a day.",
-    "c.cv": "Résumé",
-  };
-
-  const RU = {};
-  document.querySelectorAll("[data-i18n]").forEach((el) => (RU[el.dataset.i18n] = el.textContent));
-  const TITLES = {
-    ru: document.title,
-    en: "Azim Borkoev — Software Engineer (Go)",
-  };
-
-  function setLang(next) {
-    lang = next;
-    document.documentElement.lang = next;
-    document.title = TITLES[next];
-    const dict = next === "en" ? EN : RU;
-    document.querySelectorAll("[data-i18n]").forEach((el) => {
-      const v = dict[el.dataset.i18n];
-      if (v) el.textContent = v;
-    });
-    document.querySelectorAll(".lang button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === next)));
-    mapEl?.querySelectorAll(".col-label").forEach((t) => (t.textContent = COL_LABELS[next][t.dataset.col]));
-    if (mapEl) select(current);
-    window.vizLang?.(next);
-    try {
-      localStorage.setItem("lang", next);
-    } catch {}
-  }
-
-  document.querySelectorAll(".lang button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
-  let saved = null;
-  try {
-    saved = localStorage.getItem("lang");
-  } catch {}
-  const initial = saved || ((navigator.language || "ru").toLowerCase().startsWith("ru") ? "ru" : "en");
-  if (initial !== "ru") setLang(initial);
+  if (lang === "en") window.vizLang?.("en");
 })();
