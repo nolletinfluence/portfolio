@@ -43,17 +43,17 @@ const KEYBOARD: Key[][] = [
 ];
 
 const STEPS = [
-  { ru: "Бэкенд на Go", en: "Go backend" },
-  { ru: "Приложение на Flutter", en: "Flutter app" },
-  { ru: "Веб на Next.js", en: "Next.js web" },
-  { ru: "Деплой в прод", en: "Deploy to prod" },
+  { ru: "P2PChat: бэкенд на Go", en: "P2PChat: Go backend" },
+  { ru: "Send: приложение на Flutter", en: "Send: Flutter app" },
+  { ru: "Mervey: сайт на Next.js", en: "Mervey: Next.js site" },
 ] as const;
 
 const COPY = {
   title: { ru: "Как я работаю: от кода до деплоя", en: "How I work: from code to deploy" },
+  hint: { ru: "Попробуй нажать любую клавишу", en: "Try pressing any key" },
   about: {
-    ru: "Ноутбук открывается, в редакторе по очереди пишется код на Go, Flutter и Next.js, после каждого файла проходят тесты, в конце идёт деплой в прод.",
-    en: "A laptop opens, code in Go, Flutter and Next.js is written file by file, tests pass after each one, and the last step is a deploy to production.",
+    ru: "Ноутбук открывается, в редакторе по очереди пишется код бэкенда P2PChat на Go, приложения Send на Flutter и сайта Mervey на Next.js. После каждого файла проходят тесты, идёт деплой, и на экране открывается готовый продукт.",
+    en: "A laptop opens and code is written file by file: the P2PChat backend in Go, the Send app in Flutter and the Mervey site in Next.js. After each file the tests pass, it deploys, and the finished product opens on the screen.",
   },
 } as const;
 ---
@@ -128,24 +128,28 @@ const COPY = {
                 </span>
               </div>
             </div>
-            <div class="live" data-live>
-              <div class="live-bar">
-                <span class="lights">
-                  <i></i>
-                  <i></i>
-                  <i></i>
-                </span>
-                <span class="url">p2pchat.io</span>
+            {SCENES.map(({ live }) => (
+              <div class:list={["live", `live-${live.device}`]} data-live>
+                {live.device === "desktop" && (
+                  <div class="live-bar">
+                    <span class="lights">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span class="url">{live.url}</span>
+                  </div>
+                )}
+                <Image
+                  src={SHOTS[live.product][live.device]}
+                  alt=""
+                  widths={live.device === "desktop" ? [800, 1200] : [400, 640]}
+                  sizes={live.device === "desktop" ? "(max-width: 720px) 90vw, 900px" : "320px"}
+                  loading="lazy"
+                  class="live-shot"
+                />
               </div>
-              <Image
-                src={SHOTS.p2p.desktop}
-                alt=""
-                widths={[800, 1200]}
-                sizes="(max-width: 720px) 90vw, 900px"
-                loading="lazy"
-                class="live-shot"
-              />
-            </div>
+            ))}
             <div class="glass"></div>
           </div>
         </div>
@@ -172,6 +176,9 @@ const COPY = {
         <div class="shadow"></div>
       </div>
     </div>
+    <p class="hint" data-hint>
+      {pick(COPY.hint, locale)}
+    </p>
     <ol class="steps">
       {STEPS.map((step) => (
         <li class="step" data-step>
@@ -341,14 +348,51 @@ const COPY = {
     object-position: top;
   }
 
+  .live-mobile {
+    inset: 48px auto 48px 50%;
+    width: 312px;
+    margin-left: -156px;
+    padding: 10px;
+    border-radius: 48px;
+    background: #050506;
+    box-shadow:
+      0 0 0 1px rgba(237, 235, 230, 0.18),
+      0 32px 64px rgba(0, 0, 0, 0.6);
+  }
+
+  .live-mobile :global(.live-shot) {
+    border-radius: 38px;
+  }
+
+  .hint {
+    position: absolute;
+    left: 50%;
+    top: 20px;
+    translate: -50% 0;
+    font-size: var(--fs-sm);
+    color: var(--muted);
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity var(--t-slow) var(--ease);
+    pointer-events: none;
+  }
+
+  .bench.is-on.has-keys .hint {
+    opacity: 1;
+  }
+
+  .bench.is-on.has-keys.is-touched .hint {
+    opacity: 0;
+  }
+
   .steps {
     position: absolute;
     left: 50%;
     bottom: 24px;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
-    width: min(880px, calc(100% - 2 * var(--pad)));
+    width: min(820px, calc(100% - 2 * var(--pad)));
     translate: -50% 0;
     list-style: none;
     font-size: var(--fs-sm);
@@ -615,6 +659,11 @@ const COPY = {
 
   .code :global(.t) {
     color: #a9c4e6;
+  }
+
+  .code :global(.g) {
+    color: var(--text);
+    background: rgba(255, 210, 63, 0.14);
   }
 
   .code :global(.p) {

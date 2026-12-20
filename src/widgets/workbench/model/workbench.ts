@@ -13,6 +13,21 @@ const TYPE_MS = 12;
 const TYPE_JITTER = 28;
 const SLIP_CHANCE = 0.2;
 const ZOOM = { k: 1.34, tilt: -5, rise: 150 };
+const KEY_NAMES: Record<string, string> = {
+  Enter: "\n",
+  Tab: "\t",
+  Backspace: "delete",
+  Shift: "shift",
+  Control: "ctrl",
+  Alt: "opt",
+  Meta: "cmd",
+  CapsLock: "caps",
+  Escape: "esc",
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  ArrowDown: "down",
+};
+const GUEST_IDLE_MS = 2400;
 const SHIFTED: Record<string, string> = {
   "!": "1",
   "@": "2",
@@ -100,9 +115,10 @@ export function initWorkbench(root: HTMLElement): void {
   let inView = false;
   let running = false;
   let wake: (() => void) | null = null;
+  let guestActive = false;
 
   const setRunning = () => {
-    running = inView && root.classList.contains("is-on");
+    running = inView && root.classList.contains("is-on") && !guestActive;
     if (running && wake) {
       const resume = wake;
       wake = null;
@@ -179,7 +195,7 @@ export function initWorkbench(root: HTMLElement): void {
   };
 
   const steps = [...root.querySelectorAll<HTMLElement>("[data-step]")];
-  const live = root.querySelector<HTMLElement>("[data-live]");
+  const lives = [...root.querySelectorAll<HTMLElement>("[data-live]")];
   const setStep = (index: number, fraction: number) => {
     steps.forEach((step, i) => {
       step.classList.toggle("is-cur", i === index);
@@ -303,10 +319,8 @@ export function initWorkbench(root: HTMLElement): void {
   };
 
   const runTerm = async (scene: Scene, index: number) => {
-    const last = index === scenes.length - 1;
     for (const [j, [kind, text]] of scene.term.entries()) {
-      if (last && kind !== "cmd") setStep(index + 1, j / (scene.term.length - 1));
-      else setStep(index, 0.8 + (0.2 * (j + 1)) / scene.term.length);
+      setStep(index, 0.8 + (0.2 * (j + 1)) / scene.term.length);
       const line = el("p", `t-${kind}`);
       pushTerm(line);
       if (kind === "cmd") {
@@ -334,15 +348,89 @@ export function initWorkbench(root: HTMLElement): void {
         await typeScene(scene, index);
         await tick(400);
         await runTerm(scene, index);
-        await tick(1400);
+        await tick(500);
+        lives[index]?.classList.add("is-in");
+        await tick(3200);
+        lives[index]?.classList.remove("is-in");
+        await tick(800);
       }
-      live?.classList.add("is-in");
-      await tick(3600);
-      live?.classList.remove("is-in");
-      await tick(900);
       term.replaceChildren();
     }
   };
+
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) root.classList.add("has-keys");
+
+  let guest: HTMLElement | null = null;
+  let idle = 0;
+  let gen = 0;
+  const held = new Map<string, HTMLElement>();
+
+  const release = async () => {
+    const mine = ++gen;
+    while (guest?.textContent && mine === gen) {
+      guest.textContent = guest.textContent.slice(0, -1);
+      press("delete");
+      await sleep(35);
+    }
+    if (mine !== gen) return;
+    guest?.remove();
+    guest = null;
+    guestActive = false;
+    setRunning();
+  };
+
+  const hold = () => {
+    gen += 1;
+    guestActive = true;
+    setRunning();
+    clearTimeout(idle);
+    idle = window.setTimeout(() => void release(), GUEST_IDLE_MS);
+  };
+
+  const keyFor = (event: KeyboardEvent): string | undefined => {
+    const named = KEY_NAMES[event.key];
+    if (named) return named;
+    if (/^F\d{1,2}$/.test(event.key)) return event.key.toLowerCase();
+    if (event.key.length === 1) return SHIFTED[event.key] ?? event.key.toLowerCase();
+    return undefined;
+  };
+
+  const editable = (target: EventTarget | null) =>
+    target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+
+  addEventListener("keydown", (event) => {
+    if (!inView || !root.classList.contains("is-on") || editable(event.target)) return;
+    root.classList.add("is-touched");
+    const name = keyFor(event);
+    const key = name === undefined ? undefined : keys.get(name);
+    if (key) {
+      key.classList.add("is-down");
+      held.set(event.code, key);
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "Backspace" && guest?.textContent) {
+      guest.textContent = guest.textContent.slice(0, -1);
+      hold();
+      return;
+    }
+    if (event.key.length !== 1 || !caret.isConnected) return;
+    if (!guest?.isConnected) {
+      guest = el("span", "g");
+      caret.before(guest);
+    }
+    guest.textContent += event.key;
+    hold();
+  });
+
+  addEventListener("keyup", (event) => {
+    held.get(event.code)?.classList.remove("is-down");
+    held.delete(event.code);
+  });
+
+  addEventListener("blur", () => {
+    for (const key of held.values()) key.classList.remove("is-down");
+    held.clear();
+  });
 
   void play();
 }
