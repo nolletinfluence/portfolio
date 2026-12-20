@@ -43,6 +43,8 @@ Content is typed data in the entities (`Localized<T>` holds the `ru` and `en` co
 
 - **Hero.** The NOLLET wordmark is assembled from pixels on a canvas and scatters away from the cursor.
 - **Word roll.** The end of the hero headline rolls letter by letter between "last deploy", "last commit" and "last comma" while the hero is on screen.
+- **Magnetic buttons.** Buttons lean toward the cursor as it approaches, with the label moving further than the body; only the nearest one reacts.
+- **Copy burst.** Copying the email pops the button and throws a short burst of dots and rays from its outline.
 - **Odometer.** Hero figures roll digit by digit into place, like a mechanical counter.
 - **Roll links.** Navigation, contact, store and footer links roll their letters up on hover.
 - **Headings.** They rise word by word, and roles decode from mono glyphs.

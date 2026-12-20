@@ -10,7 +10,9 @@ const { href, variant = "primary", class: className, ...rest } = Astro.props;
 ---
 
 <a class:list={["btn", `btn-${variant}`, className]} href={href} data-magnetic {...rest}>
-  <slot />
+  <span class="btn-label" data-magnetic-label>
+    <slot />
+  </span>
 </a>
 
 <style>
@@ -26,8 +28,14 @@ const { href, variant = "primary", class: className, ...rest } = Astro.props;
       background-color 0.2s var(--ease),
       color 0.2s var(--ease),
       border-color 0.2s var(--ease),
-      translate 0.35s var(--ease);
+      scale 0.2s var(--ease);
     white-space: nowrap;
+  }
+
+  .btn-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
   }
 
   .btn-primary {
