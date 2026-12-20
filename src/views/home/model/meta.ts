@@ -2,16 +2,16 @@ import { pick, type Locale } from "@shared/i18n";
 
 const META = {
   title: {
-    ru: "Азим Боркоев — Go-разработчик, бэкенд для финтеха и realtime",
-    en: "Azim Borkoev — Go backend engineer for fintech and realtime",
+    ru: "Азим Боркоев — продукты от идеи до деплоя: Go, веб и мобильные приложения",
+    en: "Azim Borkoev — products from idea to deploy: Go, web and mobile apps",
   },
   description: {
-    ru: "Азим Боркоев (nollet), Software Engineer из Бишкека. Строю продукты целиком: бэкенд на Go, веб и мобильные приложения. P2PChat, Send, Mervey. Открыт к работе и проектам.",
-    en: "Azim Borkoev (nollet), a software engineer from Bishkek. I build products end to end: Go backends, web and mobile apps. P2PChat, Send, Mervey. Open to roles and projects.",
+    ru: "Азим Боркоев (nollet), Software Engineer из Бишкека. Веду продукты от идеи до последнего деплоя: архитектура, бэкенд на Go, веб и мобильные приложения, серверы. P2PChat, Send, Mervey.",
+    en: "Azim Borkoev (nollet), a software engineer from Bishkek. I take products from idea to the last deploy: architecture, Go backends, web and mobile apps, servers. P2PChat, Send, Mervey.",
   },
   ogAlt: {
-    ru: "NOLLET. Азим Боркоев, бэкенд на Go для систем, где нельзя терять сообщения и деньги",
-    en: "NOLLET. Azim Borkoev, Go backends for systems that can't lose a message or a cent",
+    ru: "NOLLET. Азим Боркоев, веду продукты от идеи до последнего деплоя",
+    en: "NOLLET. Azim Borkoev, I take products from idea to the last deploy",
   },
   skip: { ru: "К работам", en: "Skip to work" },
 } as const;

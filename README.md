@@ -1,4 +1,4 @@
-<a href="https://nollet.dev"><img src="public/og-en.png" alt="NOLLET. Azim Borkoev, Go backends for systems that can't lose a message or a cent" width="100%"></a>
+<a href="https://nollet.dev"><img src="public/og-en.png" alt="NOLLET. Azim Borkoev, I take products from idea to the last deploy" width="100%"></a>
 
 <p align="center">
   <a href="https://nollet.dev"><b>nollet.dev</b></a> ·
@@ -6,7 +6,7 @@
   <a href="https://github.com/nolletinfluence">GitHub</a>
 </p>
 
-Personal site of Azim Borkoev, a Go backend engineer who builds messengers, calls, search and multi-chain payments. It is a static Astro site in TypeScript, organised with [Feature-Sliced Design](https://feature-sliced.design), and ships almost no JavaScript beyond its motion.
+Personal site of Azim Borkoev, a software engineer who takes products from idea to the last deploy: architecture, Go backends, web and mobile apps, servers. It is a static Astro site in TypeScript, organised with [Feature-Sliced Design](https://feature-sliced.design), and ships almost no JavaScript beyond its motion.
 
 ## Stack
 
