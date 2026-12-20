@@ -87,7 +87,7 @@
 
 .cursor-label {
   position: absolute;
-  font: 500 12px/1 var(--mono);
+  font: 500 var(--fs-xs) / 1 var(--mono);
   color: var(--ink);
   white-space: nowrap;
   opacity: 0;
@@ -107,6 +107,11 @@
 
 .cursor[data-mode="label"] {
   --s: 2.6;
+}
+
+.cursor[data-mode="stick"] .cursor-ring {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 .cursor[data-mode="label"] .cursor-ring {
