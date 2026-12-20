@@ -9,6 +9,7 @@ import { Approach } from "@widgets/approach";
 import { Stack } from "@widgets/stack";
 import { SystemsMap } from "@widgets/systems-map";
 import { Works } from "@widgets/works";
+import { Workbench } from "@widgets/workbench";
 
 interface Props {
   locale: Locale;
@@ -20,6 +21,7 @@ const { locale } = Astro.props;
 <SiteHeader locale={locale} />
 <main>
   <Hero locale={locale} />
+  <Workbench locale={locale} />
   <Approach locale={locale} />
   <Works locale={locale} />
   <SystemsMap locale={locale} />
