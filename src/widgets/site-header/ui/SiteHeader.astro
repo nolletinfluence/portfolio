@@ -39,6 +39,9 @@ const cta = { ru: "Написать", en: "Get in touch" } as const;
     </div>
   </div>
   <span class="progress" aria-hidden="true">
+    {LINKS.map((link) => (
+      <span class="tick" data-tick={link.href.slice(1)} />
+    ))}
     <span class="progress-head"></span>
   </span>
 </header>
@@ -92,12 +95,25 @@ const cta = { ru: "Написать", en: "Get in touch" } as const;
   }
 
   .links a {
+    --fill: 0;
+    position: relative;
     padding-block: 6px;
     transition: color var(--t-fast) var(--ease);
   }
 
+  .links a::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--accent);
+    scale: var(--fill) 1;
+    transform-origin: left;
+  }
+
   .links a:hover,
-  .links a:focus-visible {
+  .links a:focus-visible,
+  .links a[aria-current] {
     color: var(--text);
   }
 
@@ -133,6 +149,20 @@ const cta = { ru: "Написать", en: "Get in touch" } as const;
     background: var(--accent);
     scale: var(--progress) 1;
     transform-origin: left;
+  }
+
+  .tick {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--at, 0) * 100%);
+    width: 1px;
+    height: 5px;
+    background: var(--line2);
+    transition: background-color var(--t-fast) var(--ease);
+  }
+
+  .tick.is-passed {
+    background: var(--accent);
   }
 
   .progress-head {

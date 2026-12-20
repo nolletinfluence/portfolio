@@ -27,8 +27,8 @@ src/
 ├── app/        layout, global styles and motion system, client entry
 ├── pages/      Astro routes only: /, /en/, 404, robots.txt, sitemap.xml
 ├── views/      page compositions (FSD pages layer)
-├── widgets/    site-header, hero, stack-band, approach, works, screens-gallery,
-│               systems-map, experience, stack, contact, site-footer
+├── widgets/    site-header, hero, stack-band, approach, works, systems-map,
+│               experience, stack, contact, site-footer
 ├── features/   switch-locale, copy-email
 ├── entities/   project, job, skill, system-node
 └── shared/     config, i18n, seo, lib (motion helpers, pixel font), ui kit
@@ -36,7 +36,7 @@ src/
 
 Each layer imports only from the layers below it, and each slice exposes a public API through its `index.ts`. Browser-only code lives in each slice's `model/` and is started from the component's `<script>`, so client bundles never pull in `.astro` components.
 
-Scroll-driven effects share one passive scroll listener and one animation frame (`onScrollFrame`), which reads layout for every effect before any of them writes, so there is no layout thrashing. Looping effects run on a `createTicker` loop that stops when they leave the screen, and visibility, hover/focus pausing and debounced resize come from the same small set of helpers in `shared/lib`.
+Scroll-driven effects share one passive scroll listener and one animation frame (`onScrollFrame`), which reads layout for every effect before any of them writes, so there is no layout thrashing. Looping effects run on a shared ticker that stops when they leave the screen, and visibility, hover/focus pausing and debounced resize come from the same small set of helpers in `shared/lib`.
 
 The FSD pages layer lives in `views/` because Astro reserves `src/pages/` for routing. Route files stay one line long and render a view.
 
@@ -52,14 +52,12 @@ Content is typed data in the entities (`Localized<T>` holds the `ru` and `en` co
 - **Page transition.** Moving between pages (RU ⇄ EN, the 404 page) uses native cross-document View Transitions: the old page drifts up, shrinks and dims while the new one rises from the bottom behind a widening rounded clip; the fixed header stays put and crossfades. Browsers without support, and reduced motion, get a normal page load.
 - **Text reveal.** Under the stack band a large statement of how I work starts dim and lights up word by word as you scroll, with a soft edge between lit and unlit words. With reduced motion or without JS it is simply shown in full.
 - **Image reveal.** Each project mockup opens with a yellow curtain that sweeps across and pulls away, uncovering the screens while the browser and phone settle from a slight zoom, the phone a beat later. With reduced motion the mockups simply appear.
-- **Infinite gallery.** A band of desktop and phone screens from every product under Products drifts on its own and loops forever; drag it with a mouse or finger and it carries on with inertia. It pauses while hovered or focused. The cursor reads "Тянуть" / "Drag" over it. With reduced motion it only moves when dragged.
 - **Horizontal timeline.** On screens at least 960 px wide and 680 px tall, Experience pins and scrolling moves the jobs sideways along a rail that fills with progress; jobs reveal as they slide in. Otherwise it stays a vertical timeline.
 - **Sticky stack.** On screens 960 px and wider the three main projects become cards that pin under the header and stack: each next card slides over the previous one, which shrinks slightly and fades. Cards taller than the viewport pin by their bottom edge so nothing is cut off. Narrow screens keep the plain list.
-- **Parallax.** The hero wordmark drifts up and fades as the page scrolls; in each project mockup the phone and the browser move at different speeds around the card centre, and the product fan drifts too. Off with reduced motion.
-- **Cursor follower.** With a mouse, a ring trails the pointer; it grows with an accent outline over links and buttons, turns into an accent disc with a label over project shots ("Открыть" / "Visit") and fan cards (the product name), and steps aside over magnetic buttons. The native cursor stays. Off for touch and reduced motion.
+- **Parallax.** The hero wordmark drifts up and fades as the page scrolls; in each project mockup the phone and the browser move at different speeds around the card centre. Off with reduced motion.
+- **Cursor follower.** With a mouse, a ring trails the pointer; it grows with an accent outline over links and buttons, turns into an accent disc with a label over project shots ("Открыть" / "Visit"), and steps aside over magnetic buttons. The native cursor stays. Off for touch and reduced motion.
 - **Text scramble.** Mono labels decode from random glyphs of their own script (Latin, Cyrillic, digits) when they come into view: project roles, job dates, stack units and counts, map columns. The email and project roles decode again on hover, and the map panel decodes its label and counter on every switch. Screen readers get the plain text.
 - **Marquee.** Two lanes of the stack run in opposite directions under the hero; scrolling speeds them up and scrolling back turns them around. A lane pauses while hovered and stops entirely when off screen.
-- **Fan cards.** Phone screens of every product sit as a deck beside the Products heading, deal out into a fan when it comes into view, spread wider on hover and lift the card under the cursor.
 - **Expand cards.** Smaller project cards open their details, store links and stack in place; without JavaScript everything is shown.
 - **Odometer.** Hero figures roll digit by digit into place, like a mechanical counter.
 - **Roll links.** Navigation, contact, store and footer links roll their letters up on hover.
@@ -67,7 +65,7 @@ Content is typed data in the entities (`Localized<T>` holds the `ru` and `en` co
 - **Project mockups.** Real desktop and phone screens of each product, and the phone lifts on hover.
 - **Systems map.** Edges draw column by column, then packets run along them. Selecting or hovering a node lights its whole request path and dims the rest, with light pulses running along that path; Kafka shows a scrolling event log; the panel lists the node's neighbours as links and has previous/next controls; while untouched, the map tours the services on its own.
 - **Stack sheet.** Each tool has a line on what it is used for and the products it shipped in, derived from project tags.
-- **Scroll.** The experience rail fills as you read, and the header bar tracks page progress.
+- **Scroll progress.** The header bar tracks the whole page, with a tick where each section starts that turns accent once passed. Each navigation link underlines itself as you read through its section, and the section in view is marked as current. On desktop the header stays put so the progress is always visible; on phones it hides while scrolling down. The experience rail fills as you read.
 
 With `prefers-reduced-motion` every effect resolves to its final frame. Anything that moves on its own pauses on hover or keyboard focus. Without JavaScript, all content stays visible.
 

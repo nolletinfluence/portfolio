@@ -8,7 +8,6 @@ export {
   prefersReducedMotion,
 } from "./motion";
 export { onScrollFrame, type FrameTask } from "./scroll";
-export { createLoop, createTicker, type Loop, type Ticker } from "./loop";
 export { layoutWord, type PixelCell, type PixelWord } from "./pixel-font";
 export { initReveal } from "./reveal";
 export { initScramble, scrambleTo } from "./scramble";
