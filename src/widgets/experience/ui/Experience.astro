@@ -28,7 +28,7 @@ const COPY = {
           <span class="dot" aria-hidden="true" />
           <p class="when mono">
             {job.current && <Led live />}
-            {pick(job.when, locale)}
+            <span data-scramble>{pick(job.when, locale)}</span>
           </p>
           <h3 class="company">{job.company}</h3>
           <p class="title">{job.title}</p>

@@ -1,4 +1,4 @@
-import { onceInView, prefersReducedMotion } from "@shared/lib";
+import { onceInView, prefersReducedMotion, scrambleTo } from "@shared/lib";
 
 interface NodeInfo {
   kicker: string;
@@ -101,9 +101,9 @@ export function mountExplorer(root: HTMLElement): void {
     paint(id);
     const i = order.indexOf(id);
     if (fields.count) {
-      fields.count.textContent = `${String(i + 1).padStart(2, "0")} / ${String(order.length).padStart(2, "0")}`;
+      scrambleTo(fields.count, `${String(i + 1).padStart(2, "0")} / ${String(order.length).padStart(2, "0")}`);
     }
-    if (fields.kicker) fields.kicker.textContent = entry.kicker;
+    if (fields.kicker) scrambleTo(fields.kicker, entry.kicker);
     if (fields.heading) fields.heading.textContent = entry.heading;
     if (fields.body) fields.body.textContent = entry.body;
     if (fields.tags) {

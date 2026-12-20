@@ -29,7 +29,7 @@ const COPY = {
     </p>
     <div class="mail-row" data-reveal="up" style="--delay:120ms">
       <a class="mail" href={`mailto:${SITE.email}`}>
-        {SITE.email}
+        <span data-scramble="hover">{SITE.email}</span>
       </a>
       <CopyEmail locale={locale} />
     </div>

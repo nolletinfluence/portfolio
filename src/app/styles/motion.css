@@ -54,3 +54,7 @@
     transition: none !important;
   }
 }
+
+.scr-c {
+  opacity: 0.5;
+}

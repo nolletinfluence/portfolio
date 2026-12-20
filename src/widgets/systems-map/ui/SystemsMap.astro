@@ -71,7 +71,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
             )}
           </defs>
           {COLUMNS.map((c) => (
-            <text class="col-label" x={c.x} y="22">
+            <text class="col-label" x={c.x} y="22" data-scramble>
               {pick(c.label, locale)}
             </text>
           ))}
