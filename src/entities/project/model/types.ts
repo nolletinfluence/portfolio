@@ -1,6 +1,6 @@
 import type { Localized } from "@shared/i18n";
 
-export type SceneId = "p2p" | "send" | "mervey" | "bd" | "carpal" | "younee";
+export type ProjectId = "p2p" | "send" | "mervey" | "bd" | "carpal" | "younee";
 
 export interface ProjectLink {
   readonly label: string;
@@ -8,7 +8,7 @@ export interface ProjectLink {
 }
 
 export interface Project {
-  readonly id: SceneId;
+  readonly id: ProjectId;
   readonly name: string;
   readonly url: string;
   readonly domain: string;

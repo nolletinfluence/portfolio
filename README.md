@@ -28,7 +28,7 @@ src/
 ├── pages/      Astro routes only: /, /en/, 404, robots.txt, sitemap.xml
 ├── views/      page compositions (FSD pages layer)
 ├── widgets/    site-header, hero, works, systems-map, experience, stack, contact, site-footer
-├── features/   switch-locale, play-scene, copy-email
+├── features/   switch-locale, copy-email
 ├── entities/   project, job, skill, system-node
 └── shared/     config, i18n, seo, lib (motion helpers, pixel font), ui kit
 ```
@@ -43,7 +43,7 @@ Content is typed data in the entities (`Localized<T>` holds the `ru` and `en` co
 
 - **Hero.** The NOLLET wordmark is assembled from pixels on a canvas and scatters away from the cursor.
 - **Headings.** They rise word by word, and roles decode from mono glyphs.
-- **Project scenes.** Each one plays once when it scrolls into view and again on hover.
+- **Project mockups.** Real desktop and phone screens of each product wipe in on scroll, and the phone lifts on hover.
 - **Systems map.** Edges draw column by column, then packets run along them.
 - **Scroll.** The experience rail fills as you read, and the header bar tracks page progress.
 

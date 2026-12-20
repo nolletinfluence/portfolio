@@ -20,7 +20,6 @@ export const PERSON = {
     "gRPC",
     "WebRTC",
     "pgvector",
-    "Multi-chain custody",
     "Next.js",
     "Flutter",
   ],

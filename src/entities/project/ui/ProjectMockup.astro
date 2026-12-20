@@ -1,0 +1,160 @@
+---
+import { Image } from "astro:assets";
+import type { Locale } from "@shared/i18n";
+import { SHOTS } from "../lib/shots";
+import type { Project } from "../model/types";
+
+interface Props {
+  project: Project;
+  locale: Locale;
+  size: "major" | "minor";
+}
+
+const { project, locale, size } = Astro.props;
+const shots = SHOTS[project.id];
+const alt = {
+  desktop: locale === "ru" ? `Главная страница ${project.domain}` : `${project.domain} home page`,
+  mobile: locale === "ru" ? `${project.domain} на телефоне` : `${project.domain} on a phone`,
+};
+const desktopSizes = size === "major" ? "(max-width: 900px) 86vw, 50vw" : "(max-width: 900px) 86vw, 28vw";
+const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-width: 900px) 28vw, 8vw";
+---
+
+<div class:list={["stage", size]}>
+  <div class="browser">
+    <span class="chrome" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+    </span>
+    <Image
+      class="screen"
+      src={shots.desktop}
+      alt={alt.desktop}
+      widths={[640, 960, 1280, 1600]}
+      sizes={desktopSizes}
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+  <div class="phone">
+    <Image
+      class="screen"
+      src={shots.mobile}
+      alt={alt.mobile}
+      widths={[240, 390, 780]}
+      sizes={mobileSizes}
+      loading="lazy"
+      decoding="async"
+    />
+  </div>
+</div>
+
+<style>
+  .stage {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background-color: var(--s1);
+    background-image: radial-gradient(rgba(237, 235, 230, 0.06) 1px, transparent 1.4px);
+    background-size: 24px 24px;
+  }
+
+  .browser {
+    position: absolute;
+    top: 8%;
+    left: 6%;
+    width: 80%;
+    border: 1px solid var(--line2);
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--s2);
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5);
+  }
+
+  .chrome {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    height: 24px;
+    padding-inline: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .chrome i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--line2);
+  }
+
+  .browser .screen {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .phone {
+    position: absolute;
+    top: 20%;
+    right: 5%;
+    width: 22%;
+    padding: 1.6%;
+    border: 1px solid var(--line2);
+    border-radius: clamp(16px, 2.6vw, 36px);
+    background: var(--ink);
+    box-shadow: 0 32px 64px rgba(0, 0, 0, 0.6);
+    transition: translate 0.6s var(--ease);
+  }
+
+  .phone .screen {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 390 / 844;
+    object-fit: cover;
+    object-position: top;
+    border-radius: clamp(10px, 2vw, 28px);
+  }
+
+  .minor .browser {
+    width: 78%;
+  }
+
+  .minor .chrome {
+    height: 18px;
+    gap: 5px;
+    padding-inline: 10px;
+  }
+
+  .minor .chrome i {
+    width: 6px;
+    height: 6px;
+  }
+
+  .minor .phone {
+    width: 24%;
+    border-radius: clamp(14px, 2vw, 24px);
+  }
+
+  .minor .phone .screen {
+    border-radius: clamp(9px, 1.4vw, 18px);
+  }
+
+  :global(a:hover) > .stage .phone,
+  :global(a:focus-visible) > .stage .phone {
+    translate: 0 -6px;
+  }
+
+  @media (max-width: 900px) {
+    .phone {
+      width: 26%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .phone {
+      transition: none;
+    }
+  }
+</style>

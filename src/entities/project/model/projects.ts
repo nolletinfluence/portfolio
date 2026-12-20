@@ -16,14 +16,14 @@ export const PROJECTS: readonly Project[] = [
       ru: [
         "Chat-service с нуля: группы, реакции, прочтения, жалобы и медиа, доставка событий через Kafka",
         "Звонки 1:1 с нуля: WebRTC/TURN, несколько устройств, сквозное шифрование",
-        "P2P-сделки и хранение средств: эскроу, споры, BTC, EVM, TRON и Solana, подпись транзакций через Vault",
+        "P2P-сделки с эскроу и спорами, кошелёк для BTC, EVM-сетей, TRON и Solana",
         "Поиск по смыслу и по тексту: BGE-M3, pgvector, триграммы, фоновая индексация",
         "Партнёрская программа, админка операций и кошелёк в расширении Chrome, сборку которого ускорил в 6,5 раза",
       ],
       en: [
         "Chat-service from scratch: groups, reactions, read receipts, reports and media, with events delivered through Kafka",
         "1:1 calls from scratch: WebRTC/TURN, multiple devices, end-to-end encryption",
-        "P2P deals and custody of funds: escrow, disputes, BTC, EVM, TRON and Solana, transactions signed through Vault",
+        "P2P deals with escrow and disputes, a wallet for BTC, EVM networks, TRON and Solana",
         "Search by meaning and by text: BGE-M3, pgvector, trigrams, background indexing",
         "Partner program, an ops admin and a Chrome extension wallet whose build I made 6.5x faster",
       ],
@@ -66,6 +66,10 @@ export const PROJECTS: readonly Project[] = [
     },
     tags: ["Go", "Kafka", "OpenSearch", "LiveKit", "Flutter", "Next.js"],
     meta: { ru: "1 376 коммитов в 25 репозиториях", en: "1,376 commits across 25 repos" },
+    links: [
+      { label: "App Store", url: "https://apps.apple.com/app/id6808203174" },
+      { label: "Google Play", url: "https://play.google.com/store/apps/details?id=io.send.mobile" },
+    ],
   },
   {
     id: "mervey",
@@ -125,6 +129,7 @@ export const PROJECTS: readonly Project[] = [
       en: ["Catalog, filters and booking on Next.js, API on Fastify"],
     },
     tags: ["Next.js", "Fastify", "PostgreSQL"],
+    links: [{ label: "App Store", url: "https://apps.apple.com/kg/app/carpal-kg/id6818419182" }],
   },
   {
     id: "younee",

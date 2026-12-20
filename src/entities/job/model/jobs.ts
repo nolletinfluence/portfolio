@@ -23,12 +23,10 @@ export const JOBS: readonly Job[] = [
       ru: [
         "Chat-service с нуля на событиях: outbox, обработка пачками, блокировки строк, ретраи, идемпотентность",
         "Контракты сначала в proto и OpenAPI, сквозной трейсинг через HTTP, gRPC, WebSocket и Kafka, метрики в Prometheus",
-        "Закрыл 2 критические и 2 серьёзные уязвимости в браузерном расширении",
       ],
       en: [
         "Chat-service from scratch on events: outbox, batch processing, row locks, retries, idempotency",
         "Contracts first in proto and OpenAPI, end-to-end tracing across HTTP, gRPC, WebSocket and Kafka, metrics in Prometheus",
-        "Fixed 2 critical and 2 high security issues in the browser extension",
       ],
     },
   },

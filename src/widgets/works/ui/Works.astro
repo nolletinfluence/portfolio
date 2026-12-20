@@ -25,7 +25,7 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
 
     <div class="majors">
       {majors.map((project, index) => (
-        <article class:list={["work", { flip: index % 2 === 1 }]} data-scene-host>
+        <article class:list={["work", { flip: index % 2 === 1 }]}>
           <div class="info">
             <h3 class="name split" data-reveal="split" aria-label={project.name}>
               {[...project.name].map((char, i) => (
@@ -64,7 +64,7 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
             <Tags items={project.tags} meta={project.meta ? pick(project.meta, locale) : undefined} />
           </div>
           <div class="media">
-            <WorkShot project={project} locale={locale} />
+            <WorkShot project={project} locale={locale} size="major" />
           </div>
         </article>
       ))}
@@ -75,8 +75,8 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
     </h3>
     <div class="minors">
       {minors.map((project, i) => (
-        <article class="mini" data-scene-host data-reveal="up" style={`--i:${i}`}>
-          <WorkShot project={project} locale={locale} />
+        <article class="mini" data-reveal="up" style={`--i:${i}`}>
+          <WorkShot project={project} locale={locale} size="minor" />
           <div class="mini-body">
             <div class="mini-top">
               <h4>{project.name}</h4>
@@ -88,6 +88,17 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
                 <li>{line}</li>
               ))}
             </ul>
+            {project.links && (
+              <ul class="stores">
+                {project.links.map((link) => (
+                  <li>
+                    <a href={link.url} target="_blank" rel="noopener">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
             {project.tags.length > 0 && (
               <Tags items={project.tags} meta={project.meta ? pick(project.meta, locale) : undefined} />
             )}
@@ -97,12 +108,6 @@ const minors = PROJECTS.filter((p) => p.tier === "minor");
     </div>
   </div>
 </section>
-
-<script>
-  import { initScenePlayback } from "@features/play-scene/client";
-
-  initScenePlayback();
-</script>
 
 <style>
   .majors {

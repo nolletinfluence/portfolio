@@ -1,21 +1,7 @@
 import type { Localized } from "@shared/i18n";
 
 export type NodeId =
-  | "app"
-  | "web"
-  | "ext"
-  | "gw"
-  | "chat"
-  | "calls"
-  | "search"
-  | "p2p"
-  | "custody"
-  | "kafka"
-  | "pg"
-  | "scylla"
-  | "redis"
-  | "s3"
-  | "chains";
+  "app" | "web" | "ext" | "gw" | "chat" | "calls" | "search" | "pay" | "kafka" | "pg" | "scylla" | "redis" | "s3";
 
 export interface SystemNode {
   readonly id: NodeId;
@@ -34,7 +20,7 @@ export interface Column {
   readonly label: Localized;
 }
 
-export const VIEWBOX = { width: 1030, height: 552 } as const;
+export const VIEWBOX = { width: 1030, height: 442 } as const;
 export const NODE_HEIGHT = 56;
 export const DEFAULT_NODE: NodeId = "chat";
 
@@ -53,36 +39,34 @@ export const EDGES: ReadonlyArray<readonly [NodeId, NodeId]> = [
   ["gw", "chat"],
   ["gw", "calls"],
   ["gw", "search"],
-  ["gw", "p2p"],
-  ["gw", "custody"],
+  ["gw", "pay"],
   ["chat", "kafka"],
   ["calls", "kafka"],
   ["search", "kafka"],
-  ["p2p", "kafka"],
+  ["pay", "kafka"],
   ["kafka", "pg"],
   ["kafka", "scylla"],
   ["kafka", "redis"],
   ["kafka", "s3"],
-  ["custody", "chains"],
 ];
 
 export const NODES: readonly SystemNode[] = [
   {
     id: "app",
     col: 0,
-    y: 110,
+    y: 90,
     title: "Flutter",
     sub: "iOS / Android",
     info: {
       ru: [
         "Клиент",
         "Мобильное приложение",
-        "Flutter-клиент Send: чаты, профиль, авторизация, истории. Вход на запомненном устройстве без кода, редактор фото, приём файлов из других приложений.",
+        "Flutter-клиенты: чаты, профиль, авторизация, истории, звонки, редактор фото, приём файлов из других приложений.",
       ],
       en: [
         "Client",
         "Mobile app",
-        "Send's Flutter client: chats, profile, auth, stories. Sign-in on a remembered device without a code, photo editor, share intake from other apps.",
+        "Flutter clients: chats, profile, auth, stories, calls, photo editor, share intake from other apps.",
       ],
     },
     tags: ["Flutter", "Dart", "Bloc", "Drift", "LiveKit"],
@@ -90,39 +74,31 @@ export const NODES: readonly SystemNode[] = [
   {
     id: "web",
     col: 0,
-    y: 272,
+    y: 205,
     title: "Next.js",
     sub: "web / admin",
     info: {
-      ru: [
-        "Клиент",
-        "Веб и админки",
-        "Лендинги и операционные консоли: общий инбокс поддержки, модерация, дашборд загрузок из сторов, P2P-операции.",
-      ],
-      en: [
-        "Client",
-        "Web and admin",
-        "Landing pages and ops consoles: shared support inbox, moderation, store download dashboard, P2P operations.",
-      ],
+      ru: ["Клиент", "Веб и админки", "Лендинги и админки: поддержка, модерация, аналитика."],
+      en: ["Client", "Web and admin", "Landing pages and admin panels: support, moderation, analytics."],
     },
     tags: ["Next.js", "React 19", "Tailwind", "TanStack Query"],
   },
   {
     id: "ext",
     col: 0,
-    y: 434,
+    y: 320,
     title: "Extension",
     sub: "Manifest V3",
     info: {
       ru: [
         "Клиент",
         "Браузерный кошелёк",
-        "Криптокошелёк в расширении Chrome: сид-фраза, отправка, обмен, деривация BTC-адресов, KYC. Перевёл на единый SDK и ускорил сборку в 6,5 раза.",
+        "Криптокошелёк в расширении Chrome: отправка и обмен. Перевёл на единый SDK и ускорил сборку в 6,5 раза.",
       ],
       en: [
         "Client",
         "Browser wallet",
-        "Crypto wallet as a Chrome extension: seed phrase, send, swap, BTC address derivation, KYC. Moved it to a single SDK and made the build 6.5x faster.",
+        "Crypto wallet as a Chrome extension: send and swap. Moved it to a single SDK and made the build 6.5x faster.",
       ],
     },
     tags: ["React", "Vite", "CRXJS", "Manifest V3"],
@@ -130,7 +106,7 @@ export const NODES: readonly SystemNode[] = [
   {
     id: "gw",
     col: 1,
-    y: 272,
+    y: 205,
     title: "API gateway",
     sub: "gRPC / WS / REST",
     info: {
@@ -208,44 +184,24 @@ export const NODES: readonly SystemNode[] = [
     tags: ["BGE-M3", "pgvector", "pg_trgm", "DLQ"],
   },
   {
-    id: "p2p",
+    id: "pay",
     col: 2,
     y: 370,
-    title: "p2p-trading",
-    sub: "escrow / disputes",
+    title: "payments",
+    sub: "escrow / ledger",
     info: {
       ru: [
         "Сервис",
-        "P2P-торговля",
-        "Ордера и сделки, эскроу и расчёты, допуск мерчантов, зашифрованные платёжные реквизиты, споры и арбитраж, репутация. Денежные инварианты проверяются по принципу fail-closed.",
+        "Сделки и платежи",
+        "Сделки с эскроу, споры, журнал операций и идемпотентность. Если денежная проверка не сходится, операция не проходит.",
       ],
       en: [
         "Service",
-        "P2P trading",
-        "Orders and deals, escrow and settlement, merchant admission, encrypted payment details, disputes and arbitration, reputation. Money invariants are checked fail-closed.",
+        "Deals and payments",
+        "Deals with escrow, disputes, an operations ledger and idempotency. If a money check does not add up, the operation does not go through.",
       ],
     },
     tags: ["Escrow", "Idempotency", "Audit trail"],
-  },
-  {
-    id: "custody",
-    col: 2,
-    y: 480,
-    title: "custody",
-    sub: "Vault signing",
-    info: {
-      ru: [
-        "Сервис",
-        "Мультичейн-кастоди",
-        "Сканеры блокчейнов, подпись через Vault, выбор монет, проверка токенов, выплаты и повторная отправка, идемпотентность на уровне сделки, восстановление неоднозначных результатов. Спонсирование газа и аренда ресурсов TRON.",
-      ],
-      en: [
-        "Service",
-        "Multi-chain custody",
-        "Chain scanners, Vault-backed signing, coin selection, token validation, payouts and rebroadcast, deal-scoped idempotency, recovery of ambiguous outcomes. Gas sponsorship and TRON resource rental.",
-      ],
-    },
-    tags: ["BTC", "EVM", "TRON", "Solana", "Vault"],
   },
   {
     id: "kafka",
@@ -323,17 +279,5 @@ export const NODES: readonly SystemNode[] = [
       en: ["Storage", "S3 / MinIO", "Media and files: authorized delivery and seekable streaming."],
     },
     tags: ["MinIO", "Streaming"],
-  },
-  {
-    id: "chains",
-    col: 4,
-    y: 480,
-    title: "Blockchains",
-    sub: "BTC / EVM / TRON / SOL",
-    info: {
-      ru: ["Внешнее", "Блокчейны", "Bitcoin, сети EVM, TRON и Solana: депозиты, выплаты, газ и ресурсы."],
-      en: ["External", "Blockchains", "Bitcoin, EVM networks, TRON and Solana: deposits, payouts, gas and resources."],
-    },
-    tags: ["BTC", "EVM", "TRON", "Solana"],
   },
 ];

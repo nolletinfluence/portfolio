@@ -1,14 +1,15 @@
 ---
-import { ProjectScene, type Project } from "@entities/project";
+import { ProjectMockup, type Project } from "@entities/project";
 import type { Locale } from "@shared/i18n";
 import { ArrowUpRight, Led } from "@shared/ui";
 
 interface Props {
   project: Project;
   locale: Locale;
+  size: "major" | "minor";
 }
 
-const { project, locale } = Astro.props;
+const { project, locale, size } = Astro.props;
 ---
 
 <div data-reveal="wipe">
@@ -18,7 +19,7 @@ const { project, locale } = Astro.props;
       <span>{project.domain}</span>
       <ArrowUpRight />
     </span>
-    <ProjectScene id={project.id} locale={locale} />
+    <ProjectMockup project={project} locale={locale} size={size} />
   </a>
 </div>
 
