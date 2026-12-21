@@ -2,7 +2,7 @@
 import { Image } from "astro:assets";
 import { SHOTS } from "@entities/project";
 import { pick, type Locale } from "@shared/i18n";
-import { Led, PixelMark } from "@shared/ui";
+import { Led, SectionHead } from "@shared/ui";
 import { SCENES } from "../model/scenes";
 
 interface Props {
@@ -10,193 +10,22 @@ interface Props {
 }
 
 const { locale } = Astro.props;
-const first = SCENES[0]!;
-const lastRow = first.lines.length;
-const lastCol = (first.lines.at(-1) ?? []).reduce((n, [, text]) => n + text.length, 0) + 1;
-const payload = JSON.stringify(SCENES).replace(/</g, "\\u003c");
-
-type Key = readonly [label: string, code: string, size?: number];
-const F_ROW: Key[] = [
-  ["esc", "esc", 1.5],
-  ...Array.from({ length: 12 }, (_, i): Key => [`F${i + 1}`, `f${i + 1}`]),
-  ["", "lock"],
-];
-const chars = (row: string): Key[] => [...row].map((ch) => [ch, ch]);
-const KEYBOARD: Key[][] = [
-  F_ROW,
-  [...chars("`1234567890-="), ["delete", "delete", 1.6]],
-  [["tab", "\t", 1.6], ...chars("qwertyuiop[]\\")],
-  [["caps", "caps", 1.9], ...chars("asdfghjkl;'"), ["return", "\n", 1.9]],
-  [["shift", "shift", 2.45], ...chars("zxcvbnm,./"), ["shift", "rshift", 2.45]],
-  [
-    ["fn", "fn"],
-    ["ctrl", "ctrl"],
-    ["opt", "opt"],
-    ["cmd", "cmd", 1.3],
-    ["", " ", 5.4],
-    ["cmd", "rcmd", 1.3],
-    ["opt", "ropt"],
-    ["←", "left"],
-    ["↓", "down"],
-    ["→", "right"],
-  ],
-];
-
-const STEPS = [
-  { ru: "P2PChat: бэкенд на Go", en: "P2PChat: Go backend" },
-  { ru: "Send: приложение на Flutter", en: "Send: Flutter app" },
-  { ru: "Mervey: сайт на Next.js", en: "Mervey: Next.js site" },
-] as const;
 
 const COPY = {
   title: { ru: "Как я работаю: от кода до деплоя", en: "How I work: from code to deploy" },
-  hint: { ru: "Попробуй нажать любую клавишу", en: "Try pressing any key" },
-  about: {
-    ru: "Ноутбук открывается, в редакторе по очереди пишется код бэкенда P2PChat на Go, приложения Send на Flutter и сайта Mervey на Next.js. После каждого файла проходят тесты, идёт деплой, и на экране открывается готовый продукт.",
-    en: "A laptop opens and code is written file by file: the P2PChat backend in Go, the Send app in Flutter and the Mervey site in Next.js. After each file the tests pass, it deploys, and the finished product opens on the screen.",
+  lead: {
+    ru: "Бэкенд P2PChat на Go, приложение Send на Flutter и сайт Mervey на Next.js: тесты, деплой и готовый продукт.",
+    en: "The P2PChat backend in Go, the Send app in Flutter and the Mervey site in Next.js: tests, deploy and the finished product.",
   },
 } as const;
 ---
 
-<section class="bench" data-bench aria-labelledby="bench-title">
-  <h2 id="bench-title" class="visually-hidden">
-    {pick(COPY.title, locale)}
-  </h2>
-  <p class="visually-hidden">{pick(COPY.about, locale)}</p>
-  <div class="stage" data-stage>
-    <div class="laptop" data-laptop aria-hidden="true">
-      <div class="lid">
-        <div class="face front">
-          <div class="screen">
-            <div class="editor" data-editor>
-              <div class="titlebar">
-                <span class="lights">
-                  <i></i>
-                  <i></i>
-                  <i></i>
-                </span>
-                <span data-title>
-                  {first.file} — {first.project}
-                </span>
-              </div>
-              <div class="body">
-                <div class="tree">
-                  <p class="tree-h">Explorer</p>
-                  {SCENES.map((scene, i) => (
-                    <div class="proj">
-                      <p class="folder">{scene.project}</p>
-                      <p class="sub">{scene.folder}</p>
-                      <p class:list={["file", { "is-on": i === 0 }]} data-file>
-                        {scene.file}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-                <div class="main">
-                  <div class="tabs">
-                    <span class="tab" data-tab>
-                      {first.file}
-                    </span>
-                  </div>
-                  <div class="code" data-code>
-                    {first.lines.map((line, n) => (
-                      <div class="ln">
-                        <span class="no">{n + 1}</span>
-                        <span class="src">
-                          {line.map(([kind, text]) => (
-                            <span class={kind}>{text}</span>
-                          ))}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                  <div class="term">
-                    <p class="term-h">Terminal</p>
-                    <div class="term-out" data-term>
-                      {SCENES.at(-1)!.term.map(([kind, text]) => (
-                        <p class={`t-${kind}`}>{text}</p>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="status">
-                <span>main</span>
-                <span class="status-end">
-                  <span data-pos>{`Ln ${lastRow}, Col ${lastCol}`}</span>
-                  <span data-lang>{first.lang}</span>
-                </span>
-              </div>
-            </div>
-            {SCENES.map(({ live }) => (
-              <div class:list={["live", `live-${live.device}`]} data-live>
-                {live.device === "desktop" && (
-                  <div class="live-bar">
-                    <span class="lights">
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                    <span class="url">{live.url}</span>
-                  </div>
-                )}
-                <Image
-                  src={SHOTS[live.product][live.device]}
-                  alt=""
-                  widths={live.device === "desktop" ? [800, 1200] : [400, 640]}
-                  sizes={live.device === "desktop" ? "(max-width: 720px) 90vw, 900px" : "320px"}
-                  loading="lazy"
-                  class="live-shot"
-                />
-              </div>
-            ))}
-            <div class="glass"></div>
-          </div>
-        </div>
-        <div class="face back">
-          <PixelMark cell={7} class="logo" />
-        </div>
-      </div>
-      <div class="base">
-        <div class="spill"></div>
-        <div class="hinge"></div>
-        <div class="keys">
-          {KEYBOARD.map((row, r) => (
-            <div class:list={["row", { "row-f": r === 0 }]}>
-              {row.map(([label, code, size = 1]) => (
-                <span class="key" data-key={code} style={`flex-grow:${size}`}>
-                  {label}
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-        <div class="pad"></div>
-        <div class="lip"></div>
-        <div class="shadow"></div>
-      </div>
-    </div>
-    <p class="hint" data-hint>
-      {pick(COPY.hint, locale)}
-    </p>
-    <ol class="steps">
-      {STEPS.map((step) => (
-        <li class="step" data-step>
-          <span>{pick(step, locale)}</span>
-          <span class="track">
-            <span class="fill" />
-          </span>
-        </li>
-      ))}
-    </ol>
-  </div>
-  <div class="builds">
-    <p class="builds-title" aria-hidden="true">
-      {pick(COPY.title, locale)}
-    </p>
+<section class="sec bench">
+  <div class="wrap">
+    <SectionHead title={pick(COPY.title, locale)} lead={pick(COPY.lead, locale)} />
     <ol class="build-list">
-      {SCENES.map((scene) => (
-        <li class="build">
+      {SCENES.map((scene, n) => (
+        <li class="build" data-reveal="up" style={`--i:${n}`}>
           <p class="build-bar mono">
             <Led />
             <span>{scene.project}</span>
@@ -204,7 +33,7 @@ const COPY = {
           </p>
           <div class="build-term mono">
             {scene.term.map(([kind, text], i) => (
-              <p class={`t-${kind}`} data-reveal="up" style={`--delay:${200 + i * 420}ms`}>
+              <p class={`t-${kind}`} data-reveal="up" style={`--delay:${300 + i * 420}ms`}>
                 {text}
               </p>
             ))}
@@ -212,13 +41,15 @@ const COPY = {
           <div
             class:list={["build-shot", `build-${scene.live.device}`]}
             data-reveal="up"
-            style={`--delay:${200 + scene.term.length * 420}ms`}
+            style={`--delay:${300 + scene.term.length * 420}ms`}
           >
             <Image
               src={SHOTS[scene.live.product][scene.live.device]}
               alt={scene.live.url}
               widths={scene.live.device === "desktop" ? [640, 960] : [400, 640]}
-              sizes={scene.live.device === "desktop" ? "86vw" : "40vw"}
+              sizes={
+                scene.live.device === "desktop" ? "(max-width: 820px) 86vw, 420px" : "(max-width: 820px) 45vw, 220px"
+              }
               loading="lazy"
             />
           </div>
@@ -226,715 +57,104 @@ const COPY = {
       ))}
     </ol>
   </div>
-  <script type="application/json" data-scenes set:html={payload} />
 </section>
 
-<script>
-  import { initWorkbench } from "../model/workbench";
-
-  const root = document.querySelector<HTMLElement>("[data-bench]");
-  if (root) {
-    const phone = matchMedia("(max-width: 820px) and (orientation: portrait)");
-    const start = () => {
-      if (phone.matches) return;
-      phone.removeEventListener("change", start);
-      initWorkbench(root);
-    };
-    phone.addEventListener("change", start);
-    start();
-  }
-</script>
-
 <style>
-  .bench {
-    --k: 0.62;
-    --tilt: -14deg;
-    --lid: 6deg;
-    --yaw: 0deg;
-    --lift: 0px;
-    --o: 1;
-    position: relative;
-    border-top: 1px solid var(--line);
-  }
-
-  .stage {
-    position: relative;
-    height: min(calc(100svh - var(--header)), 900px);
-    min-height: 420px;
-    overflow: clip;
-  }
-
-  :global(.js) .bench.is-live {
-    height: 250svh;
-  }
-
-  :global(.js) .bench.is-live .stage {
-    position: sticky;
-    top: var(--header);
-    height: calc(100svh - var(--header));
-    max-height: none;
-  }
-
-  .laptop {
-    position: absolute;
-    left: 50%;
-    top: calc(50% - 40px + 262px * var(--k));
-    width: 1280px;
-    height: 820px;
-    margin: -820px 0 0 -640px;
-    transform-origin: 50% 100%;
-    transform: translateY(var(--lift)) scale(var(--k)) perspective(3200px) rotateX(var(--tilt)) rotateY(var(--yaw));
-    transform-style: preserve-3d;
-    will-change: transform;
-  }
-
-  .lid {
-    position: absolute;
-    inset: 0;
-    transform-origin: 50% 100%;
-    transform: rotateX(var(--lid));
-    transform-style: preserve-3d;
-  }
-
-  .face {
-    position: absolute;
-    inset: 0;
-    border-radius: 28px 28px 8px 8px;
-    backface-visibility: hidden;
-  }
-
-  .front::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 7px;
-    width: 8px;
-    height: 8px;
-    margin-left: -4px;
-    border-radius: 50%;
-    background: #0b0c0d;
-    box-shadow: inset 0 0 0 1px rgba(237, 235, 230, 0.08);
-  }
-
-  .front {
-    background: #1b1d21;
-    box-shadow: inset 0 0 0 1px rgba(237, 235, 230, 0.12);
-    padding: 20px 20px 30px;
-  }
-
-  .back {
-    transform: rotateX(180deg);
-    background: linear-gradient(160deg, #24272c, #17191c);
-    box-shadow: inset 0 0 0 1px rgba(237, 235, 230, 0.1);
-    display: grid;
-    place-items: center;
-  }
-
-  .back :global(.logo) {
-    width: 300px;
-    height: auto;
-  }
-
-  .screen {
-    position: relative;
-    height: 100%;
-    border-radius: 12px;
-    overflow: hidden;
-    background: #050506;
-  }
-
-  .live {
-    position: absolute;
-    inset: 72px 120px 96px;
-    display: flex;
-    flex-direction: column;
-    border-radius: 14px;
-    overflow: hidden;
-    background: #0a0b0d;
-    box-shadow:
-      0 0 0 1px rgba(237, 235, 230, 0.14),
-      0 32px 64px rgba(0, 0, 0, 0.6);
-    opacity: 0;
-    transform: translateY(24px) scale(0.94);
-    transition:
-      opacity var(--t-slow) var(--ease),
-      transform var(--t-reveal) var(--ease);
-    pointer-events: none;
-  }
-
-  .live.is-in {
-    opacity: 1;
-    transform: none;
-  }
-
-  .live-bar {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 44px;
-    flex: none;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .url {
-    padding: 4px 64px;
-    border-radius: 8px;
-    background: rgba(237, 235, 230, 0.06);
-    font-family: var(--mono);
-    font-size: 14px;
-    color: var(--text2);
-  }
-
-  .live :global(.live-shot) {
-    width: 100%;
-    flex: 1;
-    min-height: 0;
-    object-fit: cover;
-    object-position: top;
-  }
-
-  .live-mobile {
-    inset: 48px auto 48px 50%;
-    width: 312px;
-    margin-left: -156px;
-    padding: 10px;
-    border-radius: 48px;
-    background: #050506;
-    box-shadow:
-      0 0 0 1px rgba(237, 235, 230, 0.18),
-      0 32px 64px rgba(0, 0, 0, 0.6);
-  }
-
-  .live-mobile :global(.live-shot) {
-    border-radius: 38px;
-  }
-
-  .hint {
-    position: absolute;
-    left: 50%;
-    top: 20px;
-    translate: -50% 0;
-    font-size: var(--fs-sm);
-    color: var(--muted);
-    white-space: nowrap;
-    opacity: 0;
-    transition: opacity var(--t-slow) var(--ease);
-    pointer-events: none;
-  }
-
-  .bench.is-on.has-keys .hint {
-    opacity: 1;
-  }
-
-  .bench.is-on.has-keys.is-touched .hint {
-    opacity: 0;
-  }
-
-  .steps {
-    position: absolute;
-    left: 50%;
-    bottom: 24px;
+  .build-list {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
-    width: min(820px, calc(100% - 2 * var(--pad)));
-    translate: -50% 0;
+    margin: 0;
+    padding: 0;
     list-style: none;
-    font-size: var(--fs-sm);
-    color: var(--muted);
-    transition: opacity var(--t-slow) var(--ease);
   }
 
-  :global(.js) .bench.is-live .steps {
-    opacity: 0;
-  }
-
-  :global(.js) .bench.is-live.is-on .steps {
-    opacity: 1;
-  }
-
-  .step {
+  .build {
     display: grid;
-    gap: 12px;
-    align-content: end;
-    transition: color var(--t-base) var(--ease);
-  }
-
-  .step.is-cur {
-    color: var(--text);
-  }
-
-  .step.is-done {
-    color: var(--text2);
-  }
-
-  .track {
-    height: 2px;
+    grid-template-rows: auto auto 1fr;
+    border: 1px solid var(--line);
+    border-radius: 20px;
     overflow: hidden;
-    background: var(--line);
+    background: var(--s1);
   }
 
-  .fill {
-    display: block;
-    height: 100%;
-    background: var(--text2);
-    transform: scaleX(var(--p, 0));
-    transform-origin: 0 50%;
-  }
-
-  .step.is-cur .fill {
-    background: var(--accent);
-  }
-
-  .glass {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(118deg, rgba(237, 235, 230, 0.07), rgba(237, 235, 230, 0) 38%);
-    pointer-events: none;
-  }
-
-  .editor {
+  .build-bar {
     display: flex;
-    flex-direction: column;
-    height: 100%;
-    background: #0d0e10;
-    color: var(--text2);
-    font-family: var(--mono);
-    font-size: 17px;
-    line-height: 1.5;
-    transition: opacity var(--t-slow) var(--ease);
-  }
-
-  :global(.js) .bench.is-live .editor {
-    opacity: 0;
-  }
-
-  :global(.js) .bench.is-live.is-on .editor {
-    opacity: 1;
-  }
-
-  .titlebar {
-    position: relative;
-    display: flex;
-    justify-content: center;
     align-items: center;
-    height: 40px;
-    flex: none;
-    font-size: 14px;
-    color: var(--muted);
-    border-bottom: 1px solid var(--line);
-    background: #0a0b0d;
-  }
-
-  .lights {
-    position: absolute;
-    left: 16px;
-    display: flex;
     gap: 8px;
-  }
-
-  .lights i {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: rgba(237, 235, 230, 0.16);
-  }
-
-  .body {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-  }
-
-  .tree {
-    width: 248px;
-    flex: none;
-    padding: 16px 0;
-    background: #0a0b0d;
-    border-right: 1px solid var(--line);
-    font-size: 15px;
-  }
-
-  .tree-h {
-    padding: 0 20px 12px;
-    color: var(--muted);
-  }
-
-  .proj {
-    padding: 4px 0 8px;
-  }
-
-  .folder,
-  .sub,
-  .file {
-    padding: 2px 20px;
-    white-space: nowrap;
-  }
-
-  .folder {
-    color: var(--text);
-  }
-
-  .sub {
-    padding-left: 36px;
-    color: var(--muted);
-  }
-
-  .file {
-    padding-left: 52px;
-    color: var(--text2);
-  }
-
-  .file.is-on {
-    background: rgba(237, 235, 230, 0.07);
-    color: var(--text);
-    box-shadow: inset 2px 0 0 var(--accent);
-  }
-
-  .main {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-width: 0;
-  }
-
-  .tabs {
-    display: flex;
-    height: 40px;
-    flex: none;
+    height: 44px;
+    padding-inline: 16px;
     border-bottom: 1px solid var(--line);
-    font-size: 14px;
-  }
-
-  .tab {
-    display: flex;
-    align-items: center;
-    padding: 0 20px;
-    color: var(--text);
-    background: #0d0e10;
-    border-right: 1px solid var(--line);
-    box-shadow: inset 0 2px 0 var(--accent);
-  }
-
-  .code :global(.suggest) {
-    position: absolute;
-    z-index: 1;
-    min-width: 280px;
-    padding: 6px;
-    border-radius: 10px;
-    background: #17191c;
-    box-shadow:
-      0 0 0 1px rgba(237, 235, 230, 0.12),
-      0 16px 32px rgba(0, 0, 0, 0.5);
-    font-size: 15px;
-    line-height: 1.4;
-  }
-
-  .code :global(.sug) {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    padding: 4px 10px;
-    border-radius: 6px;
+    font-size: var(--fs-xs);
     color: var(--text2);
   }
 
-  .code :global(.sug.is-on) {
-    background: rgba(237, 235, 230, 0.08);
-    color: var(--text);
+  .build-lang {
+    margin-left: auto;
+    color: var(--muted);
   }
 
-  .code :global(.sug-ico) {
+  .build-term {
     display: grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
-    background: rgba(169, 196, 230, 0.16);
-    color: #a9c4e6;
+    align-content: start;
+    gap: 6px;
+    min-height: 128px;
+    padding: 16px;
     font-size: 12px;
-  }
-
-  .code {
-    position: relative;
-    flex: 1;
-    min-height: 0;
-    padding: 16px 0;
-    overflow: hidden;
-    white-space: pre;
-    tab-size: 4;
-  }
-
-  .code :global(.ln) {
-    display: flex;
-    min-height: 1.5em;
-  }
-
-  .code :global(.no) {
-    width: 64px;
-    flex: none;
-    padding-right: 20px;
-    text-align: right;
-    color: rgba(237, 235, 230, 0.22);
-  }
-
-  .code :global(.ln.is-cur .no) {
+    line-height: 1.4;
     color: var(--text2);
+    overflow-wrap: anywhere;
   }
 
-  .code :global(.k) {
-    color: var(--accent);
-  }
-
-  .code :global(.s) {
-    color: #9fd8a8;
-  }
-
-  .code :global(.n) {
-    color: #f2b179;
-  }
-
-  .code :global(.c) {
-    color: var(--muted);
-  }
-
-  .code :global(.f) {
+  .build-term .t-cmd {
     color: var(--text);
   }
 
-  .code :global(.t) {
-    color: #a9c4e6;
-  }
-
-  .code :global(.g) {
-    color: var(--text);
-    background: rgba(255, 210, 63, 0.14);
-  }
-
-  .code :global(.p) {
-    color: var(--text2);
-  }
-
-  .bench :global(.caret) {
-    display: inline-block;
-    width: 2px;
-    height: 1.2em;
-    margin-left: 1px;
-    vertical-align: -0.2em;
-    background: var(--accent);
-    animation: caret 1s steps(1) infinite;
-  }
-
-  @keyframes caret {
-    50% {
-      opacity: 0;
-    }
-  }
-
-  .term {
-    height: 184px;
-    flex: none;
-    padding: 12px 20px 16px;
-    border-top: 1px solid var(--line);
-    background: #0a0b0d;
-    font-size: 15px;
-  }
-
-  .term-h {
-    margin-bottom: 8px;
-    color: var(--muted);
-  }
-
-  .term-out {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    height: 128px;
-    overflow: hidden;
-    white-space: pre;
-  }
-
-  .term-out :global(.t-cmd)::before {
+  .build-term .t-cmd::before {
     content: "$ ";
     color: var(--accent);
   }
 
-  .term-out :global(.t-cmd) {
-    color: var(--text);
-  }
-
-  .term-out :global(.t-ok) {
+  .build-term .t-ok {
     color: #9fd8a8;
   }
 
-  .status {
+  .build-shot {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: 32px;
-    flex: none;
-    padding: 0 16px;
-    font-size: 13px;
-    color: var(--ink);
-    background: var(--accent);
+    justify-content: center;
+    align-items: flex-start;
+    aspect-ratio: 16 / 11;
+    padding: 16px 16px 0;
+    overflow: hidden;
+    border-top: 1px solid var(--line);
+    background: radial-gradient(var(--dot) 1px, transparent 1.4px) 0 0 / 24px 24px;
   }
 
-  .status-end {
-    display: flex;
-    gap: 24px;
+  .build-shot :global(img) {
+    display: block;
+    border: 1px solid var(--line2);
+    border-bottom: 0;
   }
 
-  .base {
-    position: absolute;
-    left: -60px;
-    top: 100%;
-    width: 1400px;
-    height: 880px;
-    transform-origin: 50% 0;
-    transform: rotateX(90deg);
-    transform-style: preserve-3d;
-    border-radius: 8px 8px 36px 36px;
-    background: linear-gradient(180deg, #202226, #1a1c1f);
-    box-shadow: inset 0 0 0 1px rgba(237, 235, 230, 0.1);
-  }
-
-  .keys {
-    position: absolute;
-    left: 150px;
-    top: 64px;
-    width: 1100px;
-    height: 420px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 10px;
-    border-radius: 14px;
-    background: #121316;
-  }
-
-  .row {
-    display: flex;
-    flex: 1;
-    gap: 8px;
-  }
-
-  .row-f {
-    flex: 0.62;
-  }
-
-  .key {
-    flex-basis: 0;
-    padding: 6px 8px;
-    border-radius: 8px;
-    background: #2a2d32;
-    box-shadow: inset 0 1px 0 rgba(237, 235, 230, 0.06);
-    font-family: var(--sans);
-    font-size: 15px;
-    line-height: 1;
-    color: rgba(237, 235, 230, 0.42);
-    transition:
-      background-color 0.12s var(--ease),
-      color 0.12s var(--ease);
-  }
-
-  .key.is-down {
-    background: #4a4e56;
-    color: var(--text);
-    transition: none;
-  }
-
-  .spill {
-    position: absolute;
-    inset: 0 0 auto;
-    height: 460px;
-    border-radius: inherit;
-    background: linear-gradient(180deg, rgba(214, 222, 238, 0.1), rgba(214, 222, 238, 0));
-    opacity: 0;
-    transition: opacity var(--t-reveal) var(--ease);
-    pointer-events: none;
-  }
-
-  .bench.is-on .spill {
-    opacity: 1;
-  }
-
-  .hinge {
-    position: absolute;
-    left: 140px;
-    right: 140px;
-    top: 0;
-    height: 16px;
-    border-radius: 0 0 8px 8px;
-    background: #101113;
-  }
-
-  .pad {
-    position: absolute;
-    left: 430px;
-    top: 532px;
-    width: 540px;
-    height: 300px;
-    border-radius: 16px;
-    background: #1e2024;
-    box-shadow: inset 0 0 0 1px rgba(237, 235, 230, 0.1);
-  }
-
-  .lip {
-    position: absolute;
-    left: 0;
-    top: 100%;
+  .build-desktop :global(img) {
     width: 100%;
-    height: 22px;
-    transform-origin: 50% 0;
-    transform: rotateX(-90deg);
-    border-radius: 0 0 22px 22px;
-    background: #111214;
+    height: auto;
+    border-radius: 10px 10px 0 0;
   }
 
-  .shadow {
-    position: absolute;
-    inset: -60px -120px -120px;
-    transform: translateZ(-2px);
-    background: radial-gradient(closest-side, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0));
+  .build-mobile :global(img) {
+    width: 52%;
+    height: auto;
+    border-radius: 18px 18px 0 0;
   }
 
-  .builds {
-    display: none;
-  }
-
-  @media (max-width: 820px) and (orientation: portrait) {
-    .stage,
-    .hint,
-    .steps {
-      display: none;
-    }
-
-    :global(.js) .bench.is-live {
-      height: auto;
-    }
-
-    .builds {
-      display: grid;
-      gap: 24px;
-      padding-block: 96px 0;
-    }
-
-    .builds-title {
-      padding-inline: var(--pad);
-      font-size: var(--fs-h2);
-      line-height: 0.95;
-      letter-spacing: -0.04em;
-      font-weight: 500;
-    }
-
+  @media (max-width: 820px) {
     .build-list {
       display: flex;
       align-items: stretch;
       gap: 12px;
-      margin: 0;
-      padding: 0 var(--pad);
-      list-style: none;
+      margin-inline: calc(-1 * var(--pad));
+      padding-inline: var(--pad);
       overflow-x: auto;
       overscroll-behavior-x: contain;
       scroll-snap-type: x mandatory;
@@ -948,95 +168,7 @@ const COPY = {
 
     .build {
       flex: 0 0 86%;
-      display: grid;
-      grid-template-rows: auto auto 1fr;
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      overflow: hidden;
-      background: var(--s1);
       scroll-snap-align: start;
-    }
-
-    .build-bar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      height: 44px;
-      padding-inline: 16px;
-      border-bottom: 1px solid var(--line);
-      font-size: var(--fs-xs);
-      color: var(--text2);
-    }
-
-    .build-lang {
-      margin-left: auto;
-      color: var(--muted);
-    }
-
-    .build-term {
-      display: grid;
-      gap: 6px;
-      min-height: 120px;
-      padding: 16px;
-      font-size: 12px;
-      line-height: 1.4;
-      color: var(--text2);
-      overflow-wrap: anywhere;
-    }
-
-    .build-term .t-cmd {
-      color: var(--text);
-    }
-
-    .build-term .t-cmd::before {
-      content: "$ ";
-      color: var(--accent);
-    }
-
-    .build-term .t-ok {
-      color: #9fd8a8;
-    }
-
-    .build-shot {
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      aspect-ratio: 16 / 11;
-      padding: 16px 16px 0;
-      overflow: hidden;
-      border-top: 1px solid var(--line);
-      background: radial-gradient(var(--dot) 1px, transparent 1.4px) 0 0 / 24px 24px;
-    }
-
-    .build-shot :global(img) {
-      display: block;
-      border: 1px solid var(--line2);
-      border-bottom: 0;
-    }
-
-    .build-desktop :global(img) {
-      width: 100%;
-      height: auto;
-      border-radius: 10px 10px 0 0;
-    }
-
-    .build-mobile :global(img) {
-      width: 52%;
-      height: auto;
-      border-radius: 18px 18px 0 0;
-    }
-  }
-
-  @media (max-width: 720px) {
-    .steps {
-      gap: 12px;
-      font-size: var(--fs-xs);
-    }
-  }
-
-  @media (max-width: 720px) and (orientation: landscape) {
-    :global(.js) .bench.is-live {
-      height: 190svh;
     }
   }
 </style>

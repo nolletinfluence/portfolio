@@ -6,9 +6,7 @@ const SCAN_MS = 2400;
 const HOLD_MS = 8000;
 const FADE_MS = 600;
 const BOX_IN_MS = 450;
-const MICRO_DELAY_MS = 400;
 const BLOCK = 9;
-const STRIPE = 3;
 const POINTER_RADIUS = 140;
 const LABELLED_PARTS = new Set(["eye.r", "lips"]);
 const NARROW = "(max-width: 820px)";
@@ -17,7 +15,7 @@ type Rect = readonly [number, number, number, number];
 
 interface Box {
   readonly label: string;
-  readonly kind: ScanBox["kind"] | "micro";
+  readonly kind: ScanBox["kind"];
   readonly conf: number;
   readonly box: Rect;
 }
@@ -66,7 +64,7 @@ function prepare(img: HTMLImageElement, text: string) {
   const d = pixels.data;
   for (let i = 0; i < d.length; i += 4) {
     const lum = 0.2126 * (d[i] ?? 0) + 0.7152 * (d[i + 1] ?? 0) + 0.0722 * (d[i + 2] ?? 0);
-    const v = Math.min(255, Math.max(0, (lum - 128) * 1.38 + 138));
+    const v = Math.min(255, Math.max(0, (lum - 128) * 1.3 + 156));
     d[i] = d[i + 1] = d[i + 2] = v;
   }
   bc.putImageData(pixels, 0, 0);
@@ -74,9 +72,9 @@ function prepare(img: HTMLImageElement, text: string) {
   const lumAt = (x: number, y: number) => Math.round(d[(y * n + x) * 4] ?? 0);
 
   bc.globalCompositeOperation = "source-atop";
-  const vignette = bc.createRadialGradient(n * 0.5, n * 0.4, n * 0.16, n * 0.5, n * 0.45, n * 0.62);
+  const vignette = bc.createRadialGradient(n * 0.5, n * 0.4, n * 0.2, n * 0.5, n * 0.45, n * 0.66);
   vignette.addColorStop(0, "rgba(0,0,0,0)");
-  vignette.addColorStop(1, "rgba(0,0,0,0.55)");
+  vignette.addColorStop(1, "rgba(0,0,0,0.28)");
   bc.fillStyle = vignette;
   bc.fillRect(0, 0, n, n);
   bc.globalCompositeOperation = "source-over";
@@ -87,8 +85,8 @@ function prepare(img: HTMLImageElement, text: string) {
   for (let y = 0; y < n; y += BLOCK) {
     for (let x = 0; x < n; x += BLOCK) {
       if (alpha(x + half, y + half) < 140) continue;
-      const p = smooth(0.52, 0.8, x / n) * (0.55 + 0.45 * Math.sin(y * 0.021 + x * 0.004)) + (rand() - 0.5) * 0.35;
-      if (p < 0.38) continue;
+      const p = smooth(0.6, 0.84, x / n) * (0.55 + 0.45 * Math.sin(y * 0.021 + x * 0.004)) + (rand() - 0.5) * 0.35;
+      if (p < 0.5) continue;
       bc.clearRect(x, y, BLOCK, BLOCK);
       const l = lumAt(x + half, y + half);
       particles.push({
@@ -107,12 +105,7 @@ function prepare(img: HTMLImageElement, text: string) {
     }
   }
 
-  bc.globalCompositeOperation = "destination-out";
-  bc.fillStyle = "rgba(0,0,0,0.42)";
-  for (let x = 0; x < n; x += STRIPE) bc.fillRect(x, 0, 1, n);
-  bc.globalCompositeOperation = "source-over";
-
-  return { base, particles, solid: (x: number, y: number) => alpha(Math.floor(x), Math.floor(y)) >= 200 };
+  return { base, particles };
 }
 
 export function initScan(root: HTMLElement): void {
@@ -120,8 +113,6 @@ export function initScan(root: HTMLElement): void {
   const canvas = stage?.querySelector("canvas");
   const img = stage?.querySelector("img");
   const ctx = canvas?.getContext("2d");
-  const copy = root.querySelector<HTMLElement>("[data-copy]");
-  const mark = root.querySelector<HTMLElement>("[data-wordmark]");
   if (!stage || !canvas || !img || !ctx) return;
 
   const tokens = getComputedStyle(document.documentElement);
@@ -137,11 +128,6 @@ export function initScan(root: HTMLElement): void {
   let height = 0;
   let dpr = 1;
   let view: View = { x: 0, y: 0, s: 1 };
-  let copyRight = -Infinity;
-  let statsX = 0;
-  let statsY = 0;
-  let micro: Box[] = [];
-  let cycle = -1;
   let pointer: { x: number; y: number } | null = null;
   let visible = false;
   let raf = 0;
@@ -154,67 +140,19 @@ export function initScan(root: HTMLElement): void {
     return { x: view.x + b.box[0] * n, y, w: b.box[2] * n, h };
   };
 
-  const makeMicro = (seed: number): Box[] => {
-    if (!scene) return [];
-    const rand = seeded(seed * 977 + 3);
-    const n = SCAN_SIZE;
-    const out: Box[] = [];
-    const limit = narrow.matches ? 7 : 12;
-    const gx = 96 / (view.s * n);
-    const gy = 30 / (view.s * n);
-    for (let guard = 0; out.length < limit && guard < 600; guard++) {
-      const x = rand() * n;
-      const y = rand() * n;
-      const w = 18 + rand() * 70;
-      const h = 18 + rand() * 70;
-      const fx = x / n;
-      const fy = y / n;
-      if (!scene.solid(x, y) || fx > 0.68) continue;
-      if (view.x + (x - w / 2) * view.s < copyRight + 32) continue;
-      if (view.y + (y + h / 2) * view.s > height - 40) continue;
-      if (fy > 0.24 && fy < 0.62 && fx > 0.3 && fx < 0.72) continue;
-      const bx = (x - w / 2) / n;
-      const by = (y - h / 2) / n;
-      const bw = w / n;
-      const bh = h / n;
-      const hit = out.some(({ box: o }) => {
-        const pad = 8 / n;
-        return (
-          bx < o[0] + Math.max(o[2], gx) + pad &&
-          o[0] < bx + Math.max(bw, gx) + pad &&
-          by < o[1] + o[3] + gy &&
-          o[1] < by + bh + gy
-        );
-      });
-      if (hit) continue;
-      const id = (0x1a0 + Math.floor(rand() * 0xe5f)).toString(16);
-      out.push({ label: `seg ${id}`, kind: "micro", conf: 0.55 + rand() * 0.4, box: [bx, by, bw, bh] });
-    }
-    return out;
-  };
-
   const layout = () => {
     dpr = Math.min(2, devicePixelRatio || 1);
     width = canvas.clientWidth;
     height = canvas.clientHeight;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    const origin = canvas.getBoundingClientRect();
     if (narrow.matches) {
       const size = width * 1.08;
       view = { x: width * 0.52 - size / 2, y: height - size, s: size / SCAN_SIZE };
-      copyRight = -Infinity;
-      statsX = copy ? copy.getBoundingClientRect().left - origin.left : 20;
-      statsY = height - 14;
     } else {
       const size = Math.min(height * 0.98, width * 0.58);
       view = { x: width * 0.55 - size / 2, y: height - size, s: size / SCAN_SIZE };
-      copyRight = copy ? copy.getBoundingClientRect().right - origin.left : -Infinity;
-      const box = mark?.getBoundingClientRect();
-      statsX = box ? box.right - origin.left : width - 48;
-      statsY = box ? box.top - origin.top - 14 : 96;
     }
-    micro = makeMicro(Math.max(0, cycle));
   };
 
   const drawBox = (b: Box, k: number, fade: number) => {
@@ -228,7 +166,7 @@ export function initScan(root: HTMLElement): void {
     const y = cy - h / 2;
     const main = b.kind === "face";
     const color = main ? accent : text;
-    ctx.globalAlpha = Math.min(1, k * 2) * fade * (b.kind === "micro" ? 0.7 : 1);
+    ctx.globalAlpha = Math.min(1, k * 2) * fade;
     ctx.strokeStyle = color;
     ctx.lineWidth = 1;
     ctx.strokeRect(Math.round(x) + 0.5, Math.round(y) + 0.5, Math.round(w), Math.round(h));
@@ -263,21 +201,11 @@ export function initScan(root: HTMLElement): void {
   const draw = (t: number) => {
     if (!scene) return;
     const ct = t % CYCLE_MS;
-    const index = Math.floor(t / CYCLE_MS);
-    if (index !== cycle) {
-      cycle = index;
-      micro = makeMicro(cycle);
-    }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
     const size = SCAN_SIZE * view.s;
-    const first = t < SCAN_MS;
     const scanY = view.y + smooth(0, 1, ct / SCAN_MS) * size;
 
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, width, first ? scanY : height);
-    ctx.clip();
     ctx.globalAlpha = 1;
     ctx.drawImage(scene.base, view.x, view.y, size, size);
     const block = BLOCK * view.s * 0.88;
@@ -305,7 +233,7 @@ export function initScan(root: HTMLElement): void {
       ctx.fillStyle = p.color;
       ctx.fillRect(hx + dx + p.jx, hy + dy + p.jy, block * p.width, block);
     }
-    ctx.restore();
+    ctx.globalAlpha = 1;
 
     if (!reduced && ct < SCAN_MS) {
       const band = ctx.createLinearGradient(0, scanY - 56, 0, scanY);
@@ -320,27 +248,12 @@ export function initScan(root: HTMLElement): void {
     }
 
     const fade = 1 - smooth(HOLD_MS, HOLD_MS + FADE_MS, ct);
-    const boxes: Box[] = [...SCAN_BOXES, ...micro];
-    for (const b of boxes) {
+    for (const b of SCAN_BOXES) {
       const s = toScreen(b);
-      const appear = ((s.y - view.y) / size) * SCAN_MS + (b.kind === "micro" ? MICRO_DELAY_MS : 0);
+      const appear = ((s.y - view.y) / size) * SCAN_MS;
       const k = Math.min(1, Math.max(0, (ct - appear) / BOX_IN_MS));
       if (k > 0 && fade > 0) drawBox(b, k, fade);
     }
-
-    const found = boxes.length;
-    const shown = Math.min(found, Math.floor(found * smooth(0, SCAN_MS + MICRO_DELAY_MS, ct)));
-    ctx.globalAlpha = 0.55;
-    ctx.font = font;
-    ctx.fillStyle = text;
-    ctx.textAlign = narrow.matches ? "left" : "right";
-    ctx.fillText(
-      `scan ${String(cycle + 1).padStart(2, "0")}  ·  ${SCAN_SIZE}×${SCAN_SIZE}  ·  ${shown} objects`,
-      statsX,
-      statsY,
-    );
-    ctx.textAlign = "left";
-    ctx.globalAlpha = 1;
   };
 
   const still = () => draw(HOLD_MS - 1 + SCAN_MS);
