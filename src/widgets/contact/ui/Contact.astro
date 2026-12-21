@@ -1,8 +1,11 @@
 ---
+import { getImage } from "astro:assets";
 import { CopyEmail } from "@features/copy-email";
 import { SITE } from "@shared/config/site";
 import { pick, type Locale } from "@shared/i18n";
 import { ArrowUpRight, RollText } from "@shared/ui";
+import sceneTall from "../assets/keyboard-tall.webp";
+import sceneWide from "../assets/keyboard-wide.webp";
 
 interface Props {
   locale: Locale;
@@ -16,12 +19,48 @@ const COPY = {
     ru: "Открыт к работе в штате и по контракту, удалённо или с релокацией. Отвечаю в течение дня.",
     en: "Open to full-time and contract work, remote or with relocation. I reply within a day.",
   },
+  mail: { ru: "Почта", en: "Email" },
   zone: { ru: "Часовой пояс", en: "Time zone" },
   city: { ru: "Бишкек, UTC+6", en: "Bishkek, UTC+6" },
 } as const;
+
+const NARROW = "(max-width: 820px)";
+const AV1 = 'video/mp4; codecs="av01.0.08M.10"';
+const [tallAvif, tallWebp, wideAvif, wideWebp] = await Promise.all([
+  getImage({ src: sceneTall, format: "avif" }),
+  getImage({ src: sceneTall, format: "webp" }),
+  getImage({ src: sceneWide, format: "avif" }),
+  getImage({ src: sceneWide, format: "webp" }),
+]);
+const VIDEO = [
+  { media: NARROW, src: "/contact/keyboard-tall.av1.mp4", type: AV1 },
+  { media: NARROW, src: "/contact/keyboard-tall.h264.mp4", type: "video/mp4" },
+  { media: undefined, src: "/contact/keyboard-wide.av1.mp4", type: AV1 },
+  { media: undefined, src: "/contact/keyboard-wide.h264.mp4", type: "video/mp4" },
+] as const;
 ---
 
 <section class="contact" id="contact">
+  <div class="scene" data-contact-scene aria-hidden="true">
+    <picture>
+      <source media={NARROW} srcset={tallAvif.src} type="image/avif" />
+      <source media={NARROW} srcset={tallWebp.src} type="image/webp" />
+      <source srcset={wideAvif.src} type="image/avif" />
+      <img
+        src={wideWebp.src}
+        width={sceneWide.width}
+        height={sceneWide.height}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+    <video muted loop playsinline disablepictureinpicture preload="none">
+      {VIDEO.map((v) => (
+        <source media={v.media} src={v.src} type={v.type} />
+      ))}
+    </video>
+  </div>
   <div class="wrap">
     <h2 class="title" data-reveal="up">
       {pick(COPY.title, locale)}
@@ -29,22 +68,27 @@ const COPY = {
     <p class="lead" data-reveal="up">
       {pick(COPY.lead, locale)}
     </p>
-    <div class="mail-row" data-reveal="up" style="--delay:120ms">
-      <a class="mail" href={`mailto:${SITE.email}`}>
-        {SITE.email}
-      </a>
-      <CopyEmail locale={locale} />
-    </div>
-    <dl class="meta" data-reveal="up" style="--delay:200ms">
-      <div>
-        <dt>Telegram</dt>
-        <dd>
-          <a href={SITE.telegram.url} target="_blank" rel="noopener">
-            <RollText text={SITE.telegram.label} />
+    <div class="channels" data-reveal="up" style="--delay:120ms">
+      <div class="channel">
+        <span class="channel-label">{pick(COPY.mail, locale)}</span>
+        <div class="channel-row">
+          <a class="big" href={`mailto:${SITE.email}`}>
+            {SITE.email}
+          </a>
+          <CopyEmail locale={locale} />
+        </div>
+      </div>
+      <div class="channel">
+        <span class="channel-label">Telegram</span>
+        <div class="channel-row">
+          <a class="big" href={SITE.telegram.url} target="_blank" rel="noopener">
+            {SITE.telegram.label}
             <ArrowUpRight />
           </a>
-        </dd>
+        </div>
       </div>
+    </div>
+    <dl class="meta" data-reveal="up" style="--delay:200ms">
       <div>
         <dt>GitHub</dt>
         <dd>
@@ -62,10 +106,55 @@ const COPY = {
   </div>
 </section>
 
+<script>
+  import { initScene } from "../model/scene";
+
+  const scene = document.querySelector<HTMLElement>("[data-contact-scene]");
+  if (scene) initScene(scene);
+</script>
+
 <style>
   .contact {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     padding-block: clamp(120px, 16vw, 240px) clamp(80px, 10vw, 140px);
     border-top: 1px solid var(--line);
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0 0 0 30%;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .scene img,
+  .scene video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 76% 50%;
+  }
+
+  .scene video {
+    opacity: 0;
+    transition: opacity var(--t-slow) var(--ease);
+  }
+
+  .scene[data-playing] video {
+    opacity: 1;
+  }
+
+  .scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to right, var(--bg) 0%, transparent 42%),
+      linear-gradient(to bottom, var(--bg) 0%, transparent 18%), linear-gradient(to top, var(--bg) 0%, transparent 24%);
   }
 
   .wrap {
@@ -87,37 +176,55 @@ const COPY = {
     max-width: 36em;
   }
 
-  .mail-row {
+  .channels {
+    display: grid;
+    gap: 32px;
+    margin-top: 24px;
+  }
+
+  .channel {
+    display: grid;
+    gap: 8px;
+  }
+
+  .channel-label {
+    font-size: var(--fs-xs);
+    color: var(--muted);
+  }
+
+  .channel-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 16px 24px;
-    margin-top: 24px;
   }
 
-  .mail {
+  .big {
     position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2em;
     font-size: clamp(26px, 4.4vw, 64px);
     line-height: 1.1;
     letter-spacing: -0.03em;
     font-weight: 500;
     overflow-wrap: anywhere;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.16em;
+    text-decoration-color: var(--line2);
+    transition: text-decoration-color var(--t-fast) var(--ease);
   }
 
-  .mail::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 -4px;
-    height: 2px;
-    background: var(--accent);
-    scale: 0 1;
-    transform-origin: right;
-    transition: scale var(--t-slow) var(--ease);
+  .big:hover {
+    text-decoration-color: var(--accent);
   }
 
-  .mail:hover::after {
-    scale: 1 1;
-    transform-origin: left;
+  .big :global(.arrow) {
+    width: 0.6em;
+    height: 0.6em;
+    flex: none;
+    color: var(--accent);
   }
 
   .meta {
@@ -148,5 +255,34 @@ const COPY = {
 
   dd a:hover {
     color: var(--accent);
+  }
+
+  @media (max-width: 820px) {
+    .contact {
+      padding-top: 0;
+    }
+
+    .scene {
+      position: relative;
+      inset: auto;
+      z-index: auto;
+      aspect-ratio: 4 / 5;
+      margin-bottom: -18%;
+    }
+
+    .scene img,
+    .scene video {
+      object-position: 50% 50%;
+    }
+
+    .scene::after {
+      background:
+        linear-gradient(to top, var(--bg) 0%, transparent 34%),
+        linear-gradient(to bottom, var(--bg) 0%, transparent 14%);
+    }
+
+    .wrap {
+      position: relative;
+    }
   }
 </style>

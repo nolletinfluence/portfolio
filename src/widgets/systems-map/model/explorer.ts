@@ -21,6 +21,8 @@ export function initExplorer(root: HTMLElement): void {
 
   const info = JSON.parse(data.textContent ?? "{}") as Record<string, NodeInfo>;
   const nodes = [...svg.querySelectorAll<SVGGElement>(".node")];
+  const chips = [...root.querySelectorAll<HTMLButtonElement>("[data-chip]")];
+  const layers = root.querySelector<HTMLElement>(".layers");
   const order = nodes.map((n) => n.dataset["id"] ?? "");
   const wired = [...svg.querySelectorAll<SVGElement>("[data-a][data-b]")];
   const links = [...new Set(wired.map((el) => `${el.dataset["a"]}>${el.dataset["b"]}`))].map((pair) => {
@@ -64,6 +66,10 @@ export function initExplorer(root: HTMLElement): void {
       const nid = node.dataset["id"] ?? "";
       node.classList.toggle("lit", up.has(nid) || down.has(nid));
     }
+    for (const chip of chips) {
+      const nid = chip.dataset["chip"] ?? "";
+      chip.classList.toggle("lit", up.has(nid) || down.has(nid));
+    }
     for (const el of wired) {
       const a = el.dataset["a"] ?? "";
       const b = el.dataset["b"] ?? "";
@@ -98,6 +104,11 @@ export function initExplorer(root: HTMLElement): void {
       node.classList.toggle("on", on);
       node.setAttribute("aria-pressed", String(on));
       node.tabIndex = on ? 0 : -1;
+    }
+    for (const chip of chips) {
+      const on = chip.dataset["chip"] === id;
+      chip.classList.toggle("on", on);
+      chip.setAttribute("aria-pressed", String(on));
     }
     paint(id);
     const i = order.indexOf(id);
@@ -176,6 +187,13 @@ export function initExplorer(root: HTMLElement): void {
     });
   });
 
+  for (const chip of chips) {
+    chip.addEventListener("click", () => {
+      stopTour();
+      select(chip.dataset["chip"] ?? "");
+    });
+  }
+
   panel.addEventListener("click", (event) => {
     const target = event.target as HTMLElement;
     const go = target.closest<HTMLElement>("[data-go]");
@@ -198,7 +216,7 @@ export function initExplorer(root: HTMLElement): void {
   if (!touring) live?.setAttribute("aria-live", "polite");
   if (touring) {
     onceInView(
-      [map],
+      layers ? [map, layers] : [map],
       () => {
         let at = TOUR.findIndex((id) => id === current);
         timer = window.setInterval(() => {

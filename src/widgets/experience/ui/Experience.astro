@@ -171,4 +171,42 @@ const COPY = {
       left: -28px;
     }
   }
+
+  @media (max-width: 820px) {
+    .timeline {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      margin-inline: calc(-1 * var(--pad));
+      padding-inline: var(--pad);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--pad);
+      scrollbar-width: none;
+    }
+
+    .timeline::-webkit-scrollbar {
+      display: none;
+    }
+
+    .rail,
+    .dot {
+      display: none;
+    }
+
+    .job {
+      flex: 0 0 86%;
+      align-content: start;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--s1);
+      scroll-snap-align: start;
+    }
+
+    .company {
+      font-size: 32px;
+    }
+  }
 </style>

@@ -21,22 +21,20 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
 ---
 
 <div class:list={["stage", size]}>
-  <div class="browser">
-    <span class="chrome" aria-hidden="true">
-      <i></i>
-      <i></i>
-      <i></i>
-      <b></b>
-    </span>
-    <Image
-      class="screen"
-      src={shots.desktop}
-      alt={alt.desktop}
-      widths={[640, 960, 1280, 1600]}
-      sizes={desktopSizes}
-      loading="lazy"
-      decoding="async"
-    />
+  <div class="mac">
+    <div class="lid">
+      <span class="notch" aria-hidden="true"></span>
+      <Image
+        class="screen"
+        src={shots.desktop}
+        alt={alt.desktop}
+        widths={[640, 960, 1280, 1600]}
+        sizes={desktopSizes}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <span class="base" aria-hidden="true"></span>
   </div>
   <div class="phone">
     <Image
@@ -69,49 +67,66 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
     background: var(--line);
   }
 
-  .browser {
+  .mac {
     position: absolute;
     top: 12%;
-    left: 6%;
-    width: 78%;
-    border: 1px solid var(--line2);
-    border-radius: 12px;
-    overflow: hidden;
-    background: var(--s2);
-    box-shadow:
-      0 1px 0 var(--dot) inset,
-      var(--shadow);
+    left: 4%;
+    width: 80%;
   }
 
-  .chrome {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    height: 26px;
-    padding-inline: 12px;
-    border-bottom: 1px solid var(--line);
-  }
-
-  .chrome b {
-    width: 38%;
-    height: 12px;
+  .lid {
+    position: relative;
+    width: 88%;
     margin-inline: auto;
-    border-radius: 6px;
-    background: var(--line);
-    translate: -20px 0;
+    padding: 1.4% 1.4% 2.6%;
+    border: 1px solid var(--line2);
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+    background: #0b0c0e;
   }
 
-  .chrome i {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--line2);
+  .notch {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    z-index: 1;
+    width: 11%;
+    height: 3.2%;
+    min-height: 6px;
+    translate: -50% 0;
+    border-radius: 0 0 6px 6px;
+    background: #0b0c0e;
   }
 
-  .browser .screen {
+  .lid .screen {
     display: block;
     width: 100%;
     height: auto;
+    border-radius: 4px;
+  }
+
+  .base {
+    position: relative;
+    display: block;
+    height: 0;
+    padding-bottom: 3.4%;
+    border-radius: 2px 2px 40% 40% / 2px 2px 100% 100%;
+    background: linear-gradient(180deg, #3a3b40, #1c1d21 55%, #0e0f11);
+    box-shadow:
+      0 1px 0 rgba(237, 235, 230, 0.14) inset,
+      var(--shadow);
+  }
+
+  .base::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 14%;
+    height: 38%;
+    translate: -50% 0;
+    border-radius: 0 0 8px 8px;
+    background: #0c0d0f;
   }
 
   .phone {
@@ -146,8 +161,8 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
       aspect-ratio: 5 / 4;
     }
 
-    .major .browser {
-      top: 9%;
+    .major .mac {
+      top: 14%;
       width: 82%;
     }
 
@@ -159,25 +174,8 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
     }
   }
 
-  .minor .browser {
-    width: 78%;
-  }
-
-  .minor .chrome {
-    height: 18px;
-    gap: 5px;
-    padding-inline: 10px;
-  }
-
-  .minor .chrome b {
-    height: 8px;
-    border-radius: 4px;
-    translate: -14px 0;
-  }
-
-  .minor .chrome i {
-    width: 6px;
-    height: 6px;
+  .minor .lid {
+    border-radius: 10px 10px 0 0;
   }
 
   .minor .phone {

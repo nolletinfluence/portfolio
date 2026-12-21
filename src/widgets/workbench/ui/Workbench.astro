@@ -2,7 +2,7 @@
 import { Image } from "astro:assets";
 import { SHOTS } from "@entities/project";
 import { pick, type Locale } from "@shared/i18n";
-import { PixelMark } from "@shared/ui";
+import { Led, PixelMark } from "@shared/ui";
 import { SCENES } from "../model/scenes";
 
 interface Props {
@@ -176,23 +176,6 @@ const COPY = {
         <div class="shadow"></div>
       </div>
     </div>
-    <div class="phone" data-phone aria-hidden="true">
-      <div class="phone-screen" data-phone-screen>
-        <span class="island"></span>
-        {SCENES.map(({ live }) => (
-          <div class="plive" data-plive>
-            <Image
-              src={SHOTS[live.product].mobile}
-              alt=""
-              widths={[400, 640]}
-              sizes="300px"
-              loading="lazy"
-              class="plive-shot"
-            />
-          </div>
-        ))}
-      </div>
-    </div>
     <p class="hint" data-hint>
       {pick(COPY.hint, locale)}
     </p>
@@ -207,6 +190,42 @@ const COPY = {
       ))}
     </ol>
   </div>
+  <div class="builds">
+    <p class="builds-title" aria-hidden="true">
+      {pick(COPY.title, locale)}
+    </p>
+    <ol class="build-list">
+      {SCENES.map((scene) => (
+        <li class="build">
+          <p class="build-bar mono">
+            <Led />
+            <span>{scene.project}</span>
+            <span class="build-lang">{scene.lang}</span>
+          </p>
+          <div class="build-term mono">
+            {scene.term.map(([kind, text], i) => (
+              <p class={`t-${kind}`} data-reveal="up" style={`--delay:${200 + i * 420}ms`}>
+                {text}
+              </p>
+            ))}
+          </div>
+          <div
+            class:list={["build-shot", `build-${scene.live.device}`]}
+            data-reveal="up"
+            style={`--delay:${200 + scene.term.length * 420}ms`}
+          >
+            <Image
+              src={SHOTS[scene.live.product][scene.live.device]}
+              alt={scene.live.url}
+              widths={scene.live.device === "desktop" ? [640, 960] : [400, 640]}
+              sizes={scene.live.device === "desktop" ? "86vw" : "40vw"}
+              loading="lazy"
+            />
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
   <script type="application/json" data-scenes set:html={payload} />
 </section>
 
@@ -214,7 +233,16 @@ const COPY = {
   import { initWorkbench } from "../model/workbench";
 
   const root = document.querySelector<HTMLElement>("[data-bench]");
-  if (root) initWorkbench(root);
+  if (root) {
+    const phone = matchMedia("(max-width: 820px) and (orientation: portrait)");
+    const start = () => {
+      if (phone.matches) return;
+      phone.removeEventListener("change", start);
+      initWorkbench(root);
+    };
+    phone.addEventListener("change", start);
+    start();
+  }
 </script>
 
 <style>
@@ -871,162 +899,131 @@ const COPY = {
     background: radial-gradient(closest-side, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0));
   }
 
-  .phone {
+  .builds {
     display: none;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    height: min(calc(100% - 56px), 720px);
-    aspect-ratio: 9 / 19.5;
-    padding: 10px;
-    border-radius: 52px;
-    background: #0b0c0e;
-    box-shadow:
-      0 0 0 1px rgba(237, 235, 230, 0.16),
-      inset 0 0 0 2px #1c1e22,
-      0 40px 80px rgba(0, 0, 0, 0.6);
-    transform-origin: 50% 100%;
-    transform: translate(-50%, -50%) perspective(1400px) translateY(calc((1 - var(--o)) * 24vh))
-      rotateX(calc((1 - var(--o)) * 56deg)) scale(calc(0.86 + 0.14 * var(--o)));
-    will-change: transform;
-  }
-
-  .phone::before,
-  .phone::after {
-    content: "";
-    position: absolute;
-    width: 3px;
-    border-radius: 2px;
-    background: #1c1e22;
-  }
-
-  .phone::before {
-    right: -3px;
-    top: 22%;
-    height: 72px;
-  }
-
-  .phone::after {
-    left: -3px;
-    top: 18%;
-    height: 48px;
-  }
-
-  .phone-screen {
-    position: relative;
-    height: 100%;
-    border-radius: 42px;
-    overflow: hidden;
-    background: #050506;
-  }
-
-  .island {
-    position: absolute;
-    left: 50%;
-    top: 10px;
-    z-index: 3;
-    width: 72px;
-    height: 22px;
-    translate: -50% 0;
-    border-radius: 11px;
-    background: #000;
-  }
-
-  .plive {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    opacity: 0;
-    transform: translateY(16px) scale(0.97);
-    transition:
-      opacity var(--t-slow) var(--ease),
-      transform var(--t-reveal) var(--ease);
-  }
-
-  .plive.is-in {
-    opacity: 1;
-    transform: none;
-  }
-
-  .plive :global(.plive-shot) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: top;
-  }
-
-  .phone-screen .editor {
-    font-size: 11px;
-  }
-
-  .phone-screen .titlebar {
-    height: 68px;
-    align-items: flex-end;
-    padding-bottom: 12px;
-    font-size: 11px;
-    color: var(--text2);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .phone-screen .titlebar .lights,
-  .phone-screen .tabs,
-  .phone-screen .tree,
-  .phone-screen [data-lang] {
-    display: none;
-  }
-
-  .phone-screen .code {
-    padding: 12px 12px 8px 0;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    tab-size: 2;
-  }
-
-  .phone-screen .code :global(.no) {
-    width: 30px;
-    padding-right: 10px;
-  }
-
-  .phone-screen .code :global(.src) {
-    flex: 1;
-    min-width: 0;
-    padding-left: 2ch;
-    text-indent: -2ch;
-  }
-
-  .phone-screen .term {
-    height: auto;
-    padding: 8px 12px 10px;
-    font-size: 10px;
-  }
-
-  .phone-screen .term-h {
-    margin-bottom: 4px;
-  }
-
-  .phone-screen .term-out {
-    height: 75px;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
-  .phone-screen .status {
-    height: 22px;
-    padding: 0 20px;
-    font-size: 10px;
   }
 
   @media (max-width: 820px) and (orientation: portrait) {
-    :global(.js) .laptop {
-      display: none;
-    }
-
-    :global(.js) .phone {
-      display: block;
-    }
-
+    .stage,
+    .hint,
     .steps {
       display: none;
+    }
+
+    :global(.js) .bench.is-live {
+      height: auto;
+    }
+
+    .builds {
+      display: grid;
+      gap: 24px;
+      padding-block: 96px 0;
+    }
+
+    .builds-title {
+      padding-inline: var(--pad);
+      font-size: var(--fs-h2);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      font-weight: 500;
+    }
+
+    .build-list {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+      margin: 0;
+      padding: 0 var(--pad);
+      list-style: none;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--pad);
+      scrollbar-width: none;
+    }
+
+    .build-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .build {
+      flex: 0 0 86%;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      background: var(--s1);
+      scroll-snap-align: start;
+    }
+
+    .build-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding-inline: 16px;
+      border-bottom: 1px solid var(--line);
+      font-size: var(--fs-xs);
+      color: var(--text2);
+    }
+
+    .build-lang {
+      margin-left: auto;
+      color: var(--muted);
+    }
+
+    .build-term {
+      display: grid;
+      gap: 6px;
+      min-height: 120px;
+      padding: 16px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text2);
+      overflow-wrap: anywhere;
+    }
+
+    .build-term .t-cmd {
+      color: var(--text);
+    }
+
+    .build-term .t-cmd::before {
+      content: "$ ";
+      color: var(--accent);
+    }
+
+    .build-term .t-ok {
+      color: #9fd8a8;
+    }
+
+    .build-shot {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      aspect-ratio: 16 / 11;
+      padding: 16px 16px 0;
+      overflow: hidden;
+      border-top: 1px solid var(--line);
+      background: radial-gradient(var(--dot) 1px, transparent 1.4px) 0 0 / 24px 24px;
+    }
+
+    .build-shot :global(img) {
+      display: block;
+      border: 1px solid var(--line2);
+      border-bottom: 0;
+    }
+
+    .build-desktop :global(img) {
+      width: 100%;
+      height: auto;
+      border-radius: 10px 10px 0 0;
+    }
+
+    .build-mobile :global(img) {
+      width: 52%;
+      height: auto;
+      border-radius: 18px 18px 0 0;
     }
   }
 
@@ -1035,7 +1032,9 @@ const COPY = {
       gap: 12px;
       font-size: var(--fs-xs);
     }
+  }
 
+  @media (max-width: 720px) and (orientation: landscape) {
     :global(.js) .bench.is-live {
       height: 190svh;
     }

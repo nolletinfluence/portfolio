@@ -28,7 +28,6 @@ const KEY_NAMES: Record<string, string> = {
   ArrowDown: "down",
 };
 const GUEST_IDLE_MS = 2400;
-const PHONE_MQ = "(max-width: 820px) and (orientation: portrait)";
 const SHIFTED: Record<string, string> = {
   "!": "1",
   "@": "2",
@@ -96,17 +95,6 @@ export function initWorkbench(root: HTMLElement): void {
     root.style.setProperty("--yaw", `${yaw.toFixed(2)}deg`);
     root.style.setProperty("--o", t.toFixed(4));
   };
-
-  const phoneMq = matchMedia(PHONE_MQ);
-  const editor = root.querySelector<HTMLElement>("[data-editor]");
-  const laptopScreen = editor?.parentElement;
-  const phoneScreen = root.querySelector<HTMLElement>("[data-phone-screen]");
-  const place = () => {
-    const target = phoneMq.matches ? phoneScreen : laptopScreen;
-    if (editor && target && editor.parentElement !== target) target.prepend(editor);
-  };
-  place();
-  phoneMq.addEventListener("change", place);
 
   if (prefersReducedMotion()) {
     const update = () => {
@@ -208,9 +196,8 @@ export function initWorkbench(root: HTMLElement): void {
   };
 
   const steps = [...root.querySelectorAll<HTMLElement>("[data-step]")];
-  const laptopLives = [...root.querySelectorAll<HTMLElement>("[data-live]")];
-  const phoneLives = [...root.querySelectorAll<HTMLElement>("[data-plive]")];
-  const liveAt = (index: number) => (phoneMq.matches ? phoneLives : laptopLives)[index];
+  const lives = [...root.querySelectorAll<HTMLElement>("[data-live]")];
+  const liveAt = (index: number) => lives[index];
   const revealCaret = () => {
     code.scrollTop = code.scrollHeight;
   };

@@ -54,6 +54,10 @@ const log = kafka
     }
   : null;
 const index = NODES.findIndex((n) => n.id === DEFAULT_NODE);
+const layers = COLUMNS.map((c, col) => ({
+  label: pick(c.label, locale),
+  nodes: NODES.filter((n) => n.col === col).sort((a, b) => a.y - b.y),
+}));
 ---
 
 <section class="sec" id="systems">
@@ -138,6 +142,26 @@ const index = NODES.findIndex((n) => n.id === DEFAULT_NODE);
             </g>
           ))}
         </svg>
+      </div>
+      <div class="layers" role="group" aria-label={pick(COPY.map, locale)}>
+        {layers.map((layer) => (
+          <div class="layer">
+            <span class="layer-label mono">{layer.label}</span>
+            <div class="chips">
+              {layer.nodes.map((n) => (
+                <button
+                  type="button"
+                  class:list={["chip", { on: n.id === DEFAULT_NODE }]}
+                  data-chip={n.id}
+                  aria-pressed={n.id === DEFAULT_NODE ? "true" : "false"}
+                >
+                  <span class="chip-led" aria-hidden="true"></span>
+                  {n.title}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
       </div>
       <aside class="panel" data-panel>
         <div class="panel-top">
@@ -611,6 +635,113 @@ const index = NODES.findIndex((n) => n.id === DEFAULT_NODE);
 
     .hint {
       display: none;
+    }
+  }
+
+  .layers {
+    display: none;
+  }
+
+  @media (max-width: 820px) {
+    .map {
+      display: none;
+    }
+
+    .layers {
+      display: grid;
+      padding: 8px 20px;
+      background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
+      background-size: 24px 24px;
+    }
+
+    .layer {
+      position: relative;
+      display: grid;
+      gap: 10px;
+      padding: 16px 0 16px 20px;
+    }
+
+    .layer::before {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--line2);
+    }
+
+    .layer:first-child::before {
+      top: 22px;
+    }
+
+    .layer:last-child::before {
+      bottom: auto;
+      height: 22px;
+    }
+
+    .layer::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 19px;
+      width: 7px;
+      height: 7px;
+      border: 1px solid var(--line2);
+      background: var(--bg);
+    }
+
+    .layer-label {
+      font-size: var(--fs-xs);
+      color: var(--muted);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--s1);
+      color: var(--muted);
+      font: 400 14px/1 var(--sans);
+      cursor: pointer;
+      transition:
+        color var(--t-fast) var(--ease),
+        border-color var(--t-fast) var(--ease);
+    }
+
+    .chip-led {
+      width: 6px;
+      height: 6px;
+      background: var(--line2);
+      transition: background-color var(--t-fast) var(--ease);
+    }
+
+    .chip.lit {
+      color: var(--text);
+      border-color: var(--line2);
+    }
+
+    .chip.lit .chip-led {
+      background: var(--text2);
+    }
+
+    .chip.on {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .chip.on .chip-led {
+      background: var(--accent);
     }
   }
 
