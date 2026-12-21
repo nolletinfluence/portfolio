@@ -38,9 +38,6 @@ const cta = { ru: "Написать", en: "Get in touch" } as const;
       </Button>
     </div>
   </div>
-  <span class="progress" aria-hidden="true">
-    <span class="progress-head"></span>
-  </span>
 </header>
 
 <script>
@@ -52,7 +49,6 @@ const cta = { ru: "Написать", en: "Get in touch" } as const;
 
 <style>
   .header {
-    --progress: 0;
     position: fixed;
     inset: 0 0 auto;
     z-index: 50;
@@ -65,6 +61,7 @@ const cta = { ru: "Написать", en: "Get in touch" } as const;
 
   .header.is-solid {
     background: var(--veil);
+    box-shadow: inset 0 -1px 0 var(--line);
   }
 
   .header.is-hidden {
@@ -124,38 +121,6 @@ const cta = { ru: "Написать", en: "Get in touch" } as const;
     height: 40px;
     padding-inline: 16px;
     font-size: var(--fs-sm);
-  }
-
-  .progress {
-    position: absolute;
-    inset: auto 0 0;
-    height: 1px;
-    background: var(--line);
-    opacity: 0;
-    transition: opacity var(--t-base) var(--ease);
-  }
-
-  .is-solid .progress {
-    opacity: 1;
-  }
-
-  .progress::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--accent);
-    scale: var(--progress) 1;
-    transform-origin: left;
-  }
-
-  .progress-head {
-    position: absolute;
-    top: -3px;
-    left: calc(var(--progress) * 100%);
-    width: 7px;
-    height: 7px;
-    margin-left: -7px;
-    background: var(--accent);
   }
 
   @media (max-width: 860px) {

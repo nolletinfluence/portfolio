@@ -18,13 +18,11 @@ export function initHeader(header: HTMLElement): void {
   });
   let lastY = scrollY;
   let y = scrollY;
-  let max = 0;
   let current = -1;
 
   onScrollFrame({
     read: () => {
       y = scrollY;
-      max = document.documentElement.scrollHeight - innerHeight;
       const line = header.offsetHeight;
       current = -1;
       sections.forEach((section, i) => {
@@ -34,7 +32,6 @@ export function initHeader(header: HTMLElement): void {
       });
     },
     write: () => {
-      header.style.setProperty("--progress", (max > 0 ? y / max : 0).toFixed(4));
       header.classList.toggle("is-solid", y > SOLID_AFTER);
       header.classList.toggle("is-hidden", compact.matches && y > lastY && y > innerHeight * HIDE_AFTER);
       lastY = y;
