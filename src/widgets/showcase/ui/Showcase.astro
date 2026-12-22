@@ -1,0 +1,574 @@
+---
+import { PROJECTS, SHOTS } from "@entities/project";
+import { SITE } from "@shared/config/site";
+import { LOCALES, LOCALE_LABEL, localePath, pick, type Locale } from "@shared/i18n";
+import { PERSON } from "@shared/seo";
+import portrait from "../assets/portrait.webp";
+import { CONTACT_TONE, FACE_TONE, PRODUCT_SCENES, STACK_GROUPS, STACK_TONE } from "../model/scenes";
+import ShardText from "./ShardText.astro";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const COPY = {
+  menu: { ru: "Разделы", en: "Sections" },
+  works: { ru: "Работы", en: "Work" },
+  stack: { ru: "Стек", en: "Stack" },
+  details: { ru: "Подробнее", en: "Details" },
+  write: { ru: "Написать", en: "Contact" },
+  role: { ru: "Fullstack-разработчик", en: "Full-stack developer" },
+  lead: {
+    ru: "Пишу бэкенд на Go, сайты на Next.js и приложения на Flutter",
+    en: "I write Go backends, Next.js websites and Flutter apps",
+  },
+  proof: {
+    ru: "Шесть продуктов в продакшене, больше трёх лет опыта",
+    en: "Six products in production, over three years of experience",
+  },
+  open: { ru: "Открыть", en: "Open" },
+  stackLead: {
+    ru: "С чем работаю каждый день, от базы данных до экрана в телефоне",
+    en: "What I work with every day, from the database to the phone screen",
+  },
+  jobs: {
+    ru: "Сейчас в Mervey, до этого Jaryq Lab и Oracle Digital",
+    en: "Now at Mervey, before that Jaryq Lab and Oracle Digital",
+  },
+  more: { ru: "Опыт и архитектура", en: "Experience and architecture" },
+  contact: { ru: "Напишите мне", en: "Get in touch" },
+  hire: {
+    ru: "Открыт к работе в штате и по контракту, удалённо или с релокацией",
+    en: "Open to full-time and contract work, remote or with relocation",
+  },
+} as const;
+
+const other = LOCALES.find((l) => l !== locale) ?? locale;
+const details = localePath(locale, "details");
+const products = PRODUCT_SCENES.flatMap((scene) => {
+  const project = PROJECTS.find((p) => p.id === scene.id);
+  return project ? [{ ...scene, project, shots: SHOTS[scene.id] }] : [];
+});
+const count = products.length + 3;
+---
+
+<div class="show" data-showcase style={`--scenes:${count}`}>
+  <div class="stage" data-stage>
+    <div class="wipe" data-wipe></div>
+    <canvas data-canvas aria-hidden="true"></canvas>
+
+    <header class="bar">
+      <a class="brand" href="#top">
+        Nollet
+      </a>
+      <nav aria-label={pick(COPY.menu, locale)}>
+        <a class="wide" href="#works">
+          {pick(COPY.works, locale)}
+        </a>
+        <a class="wide" href="#stack">
+          {pick(COPY.stack, locale)}
+        </a>
+        <a href={details}>{pick(COPY.details, locale)}</a>
+        <a href="#contact">{pick(COPY.write, locale)}</a>
+        <a href={localePath(other)} hreflang={other} lang={other}>
+          {pick(LOCALE_LABEL, other)}
+        </a>
+      </nav>
+    </header>
+
+    <main>
+      <section
+        class="scene"
+        id="top"
+        tabindex="-1"
+        data-scene="face"
+        data-desktop={portrait.src}
+        data-bg={FACE_TONE.bg}
+        data-ink={FACE_TONE.ink}
+      >
+        <img class="flat-shot face" src={portrait.src} width="900" height="900" alt="" loading="lazy" />
+        <p class="role">{pick(COPY.role, locale)}</p>
+        <h1>{pick(PERSON.name, locale)}</h1>
+        <div class="row">
+          <p>{pick(COPY.lead, locale)}</p>
+          <p>{pick(COPY.proof, locale)}</p>
+        </div>
+      </section>
+
+      {products.map(({ id, bg, ink, what, did, project, shots }, i) => (
+        <section
+          class:list={["scene", "work", { right: i % 2 }]}
+          id={i === 0 ? "works" : id}
+          tabindex="-1"
+          data-scene="product"
+          data-desktop={shots.desktop.src}
+          data-mobile={shots.mobile.src}
+          data-bg={bg}
+          data-ink={ink}
+        >
+          <img
+            class="flat-shot"
+            src={shots.desktop.src}
+            width={shots.desktop.width}
+            height={shots.desktop.height}
+            alt=""
+            loading="lazy"
+          />
+          <h2>
+            <ShardText text={project.name} />
+          </h2>
+          <p>{pick(what, locale)}</p>
+          <p class="note">{pick(did, locale)}</p>
+          <a
+            class="go"
+            href={project.url}
+            target="_blank"
+            rel="noopener"
+            aria-label={`${pick(COPY.open, locale)} ${project.name}`}
+          >
+            {pick(COPY.open, locale)}
+          </a>
+        </section>
+      ))}
+
+      <section
+        class="scene work"
+        id="stack"
+        tabindex="-1"
+        data-scene="stack"
+        data-bg={STACK_TONE.bg}
+        data-ink={STACK_TONE.ink}
+      >
+        <h2>
+          <ShardText text={pick(COPY.stack, locale)} />
+        </h2>
+        <p>{pick(COPY.stackLead, locale)}</p>
+        <p class="note">{pick(COPY.jobs, locale)}</p>
+        <a class="go" href={details}>
+          {pick(COPY.more, locale)}
+        </a>
+        <dl class="groups">
+          {STACK_GROUPS.map((group) => (
+            <div data-group>
+              <dt>{pick(group.title, locale)}</dt>
+              {group.items.map((name) => (
+                <dd>{name}</dd>
+              ))}
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section
+        class="scene last"
+        id="contact"
+        tabindex="-1"
+        data-scene="face"
+        data-bg={CONTACT_TONE.bg}
+        data-ink={CONTACT_TONE.ink}
+      >
+        <h2>
+          <ShardText text={pick(COPY.contact, locale)} />
+        </h2>
+        <p>{pick(COPY.hire, locale)}</p>
+        <div class="ways">
+          <a class="go" href={SITE.telegram.url} target="_blank" rel="noopener">
+            Telegram {SITE.telegram.label}
+          </a>
+          <a class="mail" href={`mailto:${SITE.email}`}>
+            {SITE.email}
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+  import { initShowcase } from "../model/showcase";
+
+  const root = document.querySelector<HTMLElement>("[data-showcase]");
+  if (root) initShowcase(root);
+</script>
+
+<style>
+  :global(body:has([data-showcase])) {
+    background: var(--page, #050505);
+  }
+
+  .show {
+    --scene-bg: #050505;
+    --scene-ink: #f4f1ea;
+    --edge: clamp(20px, 4vw, 56px);
+    color: var(--scene-ink);
+    font-size: 18px;
+    line-height: 1.4;
+  }
+
+  .show :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .wipe,
+  canvas {
+    display: none;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px var(--edge);
+    font-weight: 500;
+  }
+
+  .bar nav {
+    display: flex;
+    gap: 28px;
+  }
+
+  .bar a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .brand {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  .scene {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 20px;
+    padding: 96px var(--edge) clamp(28px, 5vh, 56px);
+  }
+
+  h1,
+  h2 {
+    margin-left: -0.05em;
+    font-weight: 600;
+    letter-spacing: -0.055em;
+    line-height: 0.9;
+  }
+
+  h1 {
+    margin-bottom: -0.16em;
+    padding: 0 0.08em 0.16em 0;
+    font-size: clamp(56px, 13.6vw, 264px);
+    color: transparent;
+    background: radial-gradient(circle at var(--lx, 60%) var(--ly, -40%), #fffaf0, #d9d4c9 32vw, #8d897f 78vw);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  h2 {
+    font-size: clamp(44px, 8vw, 150px);
+  }
+
+  .scene p {
+    max-width: 19em;
+    font-size: clamp(18px, 1.65vw, 26px);
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .scene .role {
+    max-width: none;
+    font-size: clamp(26px, 3.2vw, 54px);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+  }
+
+  .scene .note {
+    max-width: 23em;
+    font-size: clamp(16px, 1.2vw, 19px);
+    line-height: 1.4;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px 40px;
+    width: 100%;
+  }
+
+  .go {
+    display: inline-flex;
+    align-items: center;
+    min-height: 56px;
+    padding: 0 26px;
+    border-radius: 28px;
+    background: var(--scene-ink);
+    color: var(--scene-bg);
+    font-weight: 500;
+    transition: scale var(--t-fast) var(--ease);
+  }
+
+  .go:active {
+    scale: 0.97;
+  }
+
+  .ways {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+  }
+
+  .mail {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .flat-shot {
+    width: 100%;
+    max-width: 900px;
+    height: auto;
+    border-radius: 12px;
+  }
+
+  .face {
+    max-width: min(100%, 46vh);
+  }
+
+  .groups {
+    font-size: 22px;
+    line-height: 1.5;
+  }
+
+  .groups div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 20px;
+    margin-top: 16px;
+  }
+
+  .groups dt {
+    width: 100%;
+    color: #a39f95;
+  }
+
+  .last h2 {
+    max-width: 5em;
+    font-size: clamp(56px, 9vw, 176px);
+  }
+
+  .is-live {
+    --toolbar: calc(100lvh - 100svh);
+    height: calc(100vh + (var(--scenes) - 1) * 175vh);
+  }
+
+  .is-live .stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100lvh;
+    overflow: hidden;
+    background: var(--now, #050505);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .is-live .wipe,
+  .is-live canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .is-live .wipe {
+    background: var(--next);
+    clip-path: circle(0);
+  }
+
+  .is-live .bar {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 3;
+  }
+
+  .is-live .scene {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    padding-bottom: calc(clamp(28px, 5vh, 56px) + var(--toolbar));
+  }
+
+  .is-live .scene.is-on {
+    opacity: 1;
+  }
+
+  .show .scene:focus {
+    outline: none;
+  }
+
+  .is-live .scene.is-on > * {
+    pointer-events: auto;
+  }
+
+  .is-live .flat-shot {
+    display: none;
+  }
+
+  .is-live .work,
+  .is-live .last {
+    justify-content: center;
+  }
+
+  .is-live .work > * {
+    max-width: 33vw;
+  }
+
+  .is-live .right {
+    padding-left: calc(100% - 33vw - var(--edge));
+  }
+
+  .is-live .groups {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (max-width: 820px) {
+    .bar nav {
+      gap: 16px;
+    }
+
+    .bar .wide {
+      display: none;
+    }
+  }
+
+  @media (max-aspect-ratio: 1/1) {
+    h1 {
+      font-size: 19vw;
+    }
+
+    .work h2 {
+      font-size: max(60px, 11vw);
+    }
+
+    .scene .role {
+      margin-bottom: -6px;
+    }
+
+    .row {
+      gap: 8px;
+    }
+
+    .last h2 {
+      font-size: 17.5vw;
+    }
+
+    .is-live .work,
+    .is-live .right {
+      justify-content: flex-end;
+      gap: 14px;
+      padding-left: var(--edge);
+    }
+
+    .is-live .work > * {
+      max-width: none;
+    }
+
+    .is-live .last {
+      justify-content: flex-start;
+      gap: 12px;
+    }
+
+    .is-live .ways {
+      position: absolute;
+      inset: auto var(--edge) calc(28px + var(--toolbar));
+      display: grid;
+      gap: 4px;
+      justify-items: center;
+      color: #fff;
+    }
+
+    .is-live .ways .go {
+      justify-content: center;
+      width: 100%;
+      background: #fff;
+      color: #0a0a0a;
+    }
+  }
+
+  @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+    .is-live .bar {
+      padding-block: 6px;
+    }
+
+    .is-live .scene {
+      gap: 10px;
+      padding-top: 56px;
+      padding-bottom: calc(14px + var(--toolbar));
+    }
+
+    .is-live .work > * {
+      max-width: 38vw;
+    }
+
+    .is-live .right {
+      padding-left: calc(100% - 36vw - var(--edge));
+    }
+
+    h1 {
+      font-size: 11vw;
+    }
+
+    .is-live .work h2,
+    .is-live .last h2 {
+      font-size: clamp(36px, 6vw, 56px);
+    }
+
+    .is-live .last h2 {
+      max-width: none;
+    }
+
+    .scene p {
+      font-size: 16px;
+    }
+
+    .scene .role {
+      font-size: 22px;
+    }
+
+    .scene .note {
+      font-size: 14px;
+    }
+
+    .go {
+      min-height: 44px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .go {
+      transition: none;
+    }
+  }
+</style>

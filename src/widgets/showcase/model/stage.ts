@@ -1,0 +1,439 @@
+import { clamp } from "@shared/lib";
+import shadowFragment from "../shaders/shadow.frag.glsl?raw";
+import shadowVertex from "../shaders/shadow.vert.glsl?raw";
+import shardsFragment from "../shaders/shards.frag.glsl?raw";
+import shardsVertex from "../shaders/shards.vert.glsl?raw";
+import { createProgram, createTexture, imageTexture, loadBitmap, type Texture } from "./gl";
+import { buildRelief, RELIEF_SIZE } from "./relief";
+import { drawWall } from "./wall";
+
+type Pair = [number, number];
+type Box = [x: number, y: number, width: number, height: number];
+
+interface Swarm {
+  readonly boxes: [Box, Box];
+  readonly turns: [Pair, Pair];
+  readonly textures: [Texture, Texture];
+  readonly lit: Pair;
+  readonly depth: Pair;
+  readonly grid: Pair;
+  readonly radius: Pair;
+  readonly bezel: Pair;
+  readonly satellite: boolean;
+}
+
+const TALL = "(max-aspect-ratio: 1/1)";
+const MAX_DPR = 2;
+const SETTLE_MS = 420;
+const INTRO_MS = 2900;
+const LIGHT_MS = 2200;
+const BLAST_MS = 4000;
+const SHAPES = 7;
+const UNLIT = -1;
+
+const item = <T>(list: readonly T[], index: number): T => list[index] as T;
+const smooth = (t: number) => t * t * (3 - 2 * t);
+
+export async function runStage(root: HTMLElement, onLost: () => void): Promise<void> {
+  const canvas = root.querySelector<HTMLCanvasElement>("[data-canvas]");
+  const wipe = root.querySelector<HTMLElement>("[data-wipe]");
+  const name = root.querySelector<HTMLElement>("h1");
+  const gl = canvas?.getContext("webgl2", {
+    antialias: true,
+    alpha: true,
+    premultipliedAlpha: true,
+    powerPreference: "high-performance",
+  });
+  if (!canvas || !wipe || !name || !gl) throw new Error("showcase: WebGL 2 is not available");
+
+  let stopped = false;
+  canvas.addEventListener("webglcontextlost", () => {
+    if (stopped) return;
+    stopped = true;
+    onLost();
+  });
+
+  const scenes = [...root.querySelectorAll<HTMLElement>("[data-scene]")];
+  const last = scenes.length - 1;
+  const stack = scenes.findIndex((scene) => scene.dataset["scene"] === "stack");
+  const tones = scenes.map((scene) => ({ bg: scene.dataset["bg"] ?? "", ink: scene.dataset["ink"] ?? "" }));
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const tallScreen = matchMedia(TALL);
+  const isFace = (i: number) => i === 0 || i === last;
+  const isBare = (i: number) => isFace(i) || i === stack;
+
+  const shards = createProgram(gl, shardsVertex, shardsFragment);
+  const shadow = createProgram(gl, shadowVertex, shadowFragment);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+  const photo = await loadBitmap(item(scenes, 0).dataset["desktop"] ?? "");
+  if (stopped) return;
+  const face = imageTexture(gl, photo);
+  const blank = document.createElement("canvas");
+  blank.width = blank.height = 1;
+  const empty: Texture = { ...imageTexture(gl, blank), ratio: tallScreen.matches ? 0.46 : 1.86 };
+  const screens: Texture[] = scenes.map((_, i) => (isFace(i) ? face : empty));
+  let dirty = true;
+  const minis: (Texture | null)[] = scenes.map(() => null);
+  const relief = buildRelief(photo);
+  gl.activeTexture(gl.TEXTURE2);
+  createTexture(gl, () =>
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, RELIEF_SIZE, RELIEF_SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, relief),
+  );
+  gl.activeTexture(gl.TEXTURE0);
+
+  const loaded = new Map<string, Promise<Texture>>();
+  const load = (key: string, source: () => Promise<ImageBitmap | HTMLCanvasElement>) => {
+    const known = loaded.get(key);
+    if (known) return known;
+    const texture = source().then((image) => imageTexture(gl, image));
+    loaded.set(key, texture);
+    texture.then(
+      () => (dirty = true),
+      () => loaded.delete(key),
+    );
+    return texture;
+  };
+  const loadScreens = () => {
+    const tall = tallScreen.matches;
+    scenes.forEach((scene, i) => {
+      if (isFace(i)) return;
+      const { desktop = "", mobile = "" } = scene.dataset;
+      const show = (texture: Texture) => {
+        if (tallScreen.matches === tall) screens[i] = texture;
+      };
+      if (i === stack) {
+        const groups = [...scene.querySelectorAll("[data-group]")].map((group) => ({
+          title: group.querySelector("dt")?.textContent ?? "",
+          items: [...group.querySelectorAll("dd")].map((dd) => dd.textContent ?? ""),
+        }));
+        load(`wall-${tall}`, () => drawWall(groups, tall)).then(show, console.error);
+        return;
+      }
+      const main = tall ? mobile : desktop;
+      load(main, () => loadBitmap(main)).then(show, console.error);
+      if (!tall) load(mobile, () => loadBitmap(mobile)).then((texture) => (minis[i] = texture), console.error);
+    });
+  };
+  loadScreens();
+  tallScreen.addEventListener("change", loadScreens);
+
+  gl.useProgram(shards.handle);
+  gl.uniform1i(shards.at("uA"), 0);
+  gl.uniform1i(shards.at("uB"), 1);
+  gl.uniform1i(shards.at("uRelief"), 2);
+
+  let aspect = 1;
+  let room: { height: number; y: number }[] = [];
+  const resize = () => {
+    const dpr = Math.min(devicePixelRatio || 1, MAX_DPR);
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    aspect = width / height;
+    dirty = true;
+    room = scenes.map((scene) => {
+      const top = scene.querySelector<HTMLElement>("h1, h2")?.offsetTop ?? height / 2;
+      return { height: Math.max(((top - 104) / height) * 2, 0.2), y: 1 - (top + 72) / height };
+    });
+  };
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+  void document.fonts.ready.then(resize);
+
+  const boxOf = (i: number): Box => {
+    const { ratio } = item(screens, i);
+    const free = item(room, i);
+    const tall = tallScreen.matches;
+    if (isFace(i)) {
+      if (tall) {
+        const size = Math.min(2.7 * aspect, 1.75);
+        return [0, i ? -1.02 + size / 2 : 0.12, size, size];
+      }
+      const size = Math.min(2.25, aspect * 1.95);
+      return [aspect * (i ? 0.5 : 0.1), -1.03 + size / 2, size, size];
+    }
+    if (i === stack) {
+      if (tall) {
+        const full = aspect * 1.78;
+        const width = Math.min(full, free.height * ratio);
+        return [(width - full) / 2, free.y, width, width / ratio];
+      }
+      const width = Math.min(aspect * 1.08, 1.62 * ratio);
+      return [aspect * 0.37, 0, width, width / ratio];
+    }
+    if (tall) {
+      const width = Math.min(free.height * ratio, aspect * 1.7);
+      return [0, free.y, width, width / ratio];
+    }
+    const width = Math.min(aspect * 1.02, 1.45 * ratio);
+    return [(i % 2 ? 1 : -1) * aspect * 0.36, 0.05, width, width / ratio];
+  };
+
+  const miniOf = (i: number, other: number): Box => {
+    const owner = isBare(i) ? other : i;
+    if (isBare(i)) {
+      const [x] = boxOf(i);
+      return [x, 0.12, 0, 0];
+    }
+    const [x, , width, height] = boxOf(owner);
+    const tall = Math.min(1.02, height * 1.12);
+    return [x + (owner % 2 ? 1 : -1) * width * 0.35, -0.19, tall * (minis[owner]?.ratio ?? 0.46), tall];
+  };
+
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0, live: false, push: 0 };
+  const blast = { x: 0, y: 0, at: -Infinity, power: 1 };
+  const hold = { on: false, charge: 0 };
+  const toWorld = (event: MouseEvent): Pair => [
+    ((event.clientX / canvas.clientWidth) * 2 - 1) * aspect,
+    1 - (event.clientY / canvas.clientHeight) * 2,
+  ];
+  const isFree = (event: Event) =>
+    !calm.matches &&
+    event.target instanceof Element &&
+    root.contains(event.target) &&
+    !event.target.closest("a, button");
+  const explode = (event: MouseEvent, power: number) => {
+    [blast.x, blast.y] = toWorld(event);
+    blast.power = power;
+    blast.at = performance.now();
+  };
+  addEventListener(
+    "pointermove",
+    (event) => {
+      [pointer.tx, pointer.ty] = toWorld(event);
+      pointer.live = true;
+    },
+    { passive: true },
+  );
+  addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button === 0 && isFree(event)) hold.on = true;
+  });
+  addEventListener("pointerup", (event) => {
+    if (!hold.on) return;
+    hold.on = false;
+    explode(event, 1 + hold.charge * 1.5);
+  });
+  addEventListener("blur", () => (hold.on = false));
+  addEventListener("click", (event) => {
+    if ((event as PointerEvent).pointerType === "touch" && isFree(event)) explode(event, 1.2);
+  });
+
+  let scrolledAt = 0;
+  addEventListener("scroll", () => (scrolledAt = performance.now()), { passive: true });
+  const progress = () =>
+    clamp((scrollY - root.offsetTop) / Math.max(root.offsetHeight - canvas.clientHeight, 1), 0, 1) * last;
+
+  let current = progress();
+  let before = performance.now();
+  const born = before;
+  let shownScene = -1;
+  let shownTone = -1;
+  const page = document.documentElement.style;
+
+  const drawShadow = (box: Box, turn: Pair, depth: number, alpha: number) => {
+    if (alpha <= 0) return;
+    gl.uniform4f(shadow.at("uBox"), ...box);
+    gl.uniform2f(shadow.at("uRot"), ...turn);
+    gl.uniform1f(shadow.at("uDeep"), depth);
+    gl.uniform1f(shadow.at("uAlpha"), alpha);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  };
+  const withShadows = (draw: () => void) => {
+    gl.useProgram(shadow.handle);
+    gl.uniform1f(shadow.at("uAspect"), aspect);
+    gl.depthMask(false);
+    draw();
+    gl.depthMask(true);
+    gl.useProgram(shards.handle);
+  };
+  const drawSwarm = ({ boxes, turns, textures, lit, depth, grid, radius, bezel, satellite }: Swarm) => {
+    gl.uniform1f(shards.at("uKid"), satellite ? 1 : 0);
+    gl.uniform4f(shards.at("uBoxA"), ...boxes[0]);
+    gl.uniform4f(shards.at("uBoxB"), ...boxes[1]);
+    gl.uniform2f(shards.at("uRotA"), ...turns[0]);
+    gl.uniform2f(shards.at("uRotB"), ...turns[1]);
+    gl.uniform2f(shards.at("uFace"), ...lit);
+    gl.uniform2f(shards.at("uZ"), ...depth);
+    gl.uniform2f(shards.at("uGrid"), ...grid);
+    gl.uniform2f(shards.at("uRadius"), ...radius);
+    gl.uniform2f(shards.at("uBezel"), ...bezel);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, textures[0].handle);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, textures[1].handle);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, grid[0] * grid[1]);
+  };
+
+  const movePointer = (time: number, dt: number, still: boolean) => {
+    if (!pointer.live) {
+      pointer.tx = still ? -0.5 : Math.sin(time * 0.7) * aspect * 0.42 + aspect * 0.1;
+      pointer.ty = still ? 0.4 : 0.25 + Math.cos(time * 0.9) * 0.35;
+    }
+    const { x, y } = pointer;
+    const follow = 1 - Math.exp(-dt * 9);
+    pointer.x += (pointer.tx - x) * follow;
+    pointer.y += (pointer.ty - y) * follow;
+    const speed = Math.hypot(pointer.x - x, pointer.y - y) / Math.max(dt, 0.001);
+    const push = still || !pointer.live ? 0 : clamp(speed * 0.55, 0, 1);
+    pointer.push += (push - pointer.push) * (1 - Math.exp(-dt * (speed > 1 ? 9 : 2.6)));
+    hold.charge += ((hold.on ? 1 : 0) - hold.charge) * (1 - Math.exp(-dt * (hold.on ? 2.2 : 11)));
+  };
+
+  const paintPage = (index: number, travel: number, target: Box, still: boolean) => {
+    const spread = clamp((travel - 0.24) / 0.46, 0, 1);
+    const near = index + (still ? Number(travel >= 0.5) : Number(spread > 0.5));
+    if (shownScene !== index) {
+      shownScene = index;
+      page.setProperty("--now", item(tones, index).bg);
+      page.setProperty("--next", item(tones, index + 1).bg);
+    }
+    const reach = Math.hypot(aspect, 1) * canvas.clientHeight * 0.95;
+    const from = ((target[0] / aspect) * 0.5 + 0.5) * 100;
+    if (still) wipe.style.clipPath = travel < 0.5 ? "circle(0)" : "none";
+    else if (spread <= 0) wipe.style.clipPath = "circle(0)";
+    else if (spread >= 1) wipe.style.clipPath = "none";
+    else wipe.style.clipPath = `circle(${smooth(spread) * reach}px at ${from}% 55%)`;
+    if (shownTone !== near) {
+      shownTone = near;
+      page.setProperty("--page", item(tones, near).bg);
+      root.style.setProperty("--scene-bg", item(tones, near).bg);
+      root.style.setProperty("--scene-ink", item(tones, near).ink);
+    }
+    scenes.forEach((scene, i) => {
+      const offset = current - i;
+      const shown = clamp(1 - (Math.abs(offset) - 0.13) / 0.13, 0, 1);
+      scene.style.opacity = String(shown);
+      scene.classList.toggle("is-on", shown > 0.5);
+      scene.style.transform = still || shown === 0 ? "none" : `translateY(${-offset * 120}px)`;
+      if (i && !still && shown > 0) scene.style.setProperty("--off", String((1 - shown) ** 1.5));
+    });
+    if (current < 0.3) {
+      const box = name.getBoundingClientRect();
+      name.style.setProperty("--lx", `${((pointer.x / aspect) * 0.5 + 0.5) * canvas.clientWidth - box.left}px`);
+      name.style.setProperty("--ly", `${(0.5 - pointer.y * 0.5) * canvas.clientHeight - box.top}px`);
+    }
+  };
+
+  const frame = (now: number) => {
+    if (stopped) return;
+    const dt = Math.min(0.1, (now - before) / 1000);
+    before = now;
+    const time = now / 1000;
+    const still = calm.matches;
+
+    const raw = progress();
+    const resting = now - scrolledAt > SETTLE_MS;
+    const wanted = resting ? Math.round(raw) : raw;
+    const gap = wanted - current;
+    current = Math.abs(gap) < 0.0005 ? wanted : current + gap * (still ? 1 : 1 - Math.exp(-dt * (resting ? 3.2 : 7)));
+    const { x, y } = pointer;
+    movePointer(time, dt, still);
+
+    const quiet =
+      gap === 0 &&
+      now - born > INTRO_MS &&
+      now - blast.at > BLAST_MS &&
+      hold.charge < 0.002 &&
+      pointer.push < 0.002 &&
+      Math.hypot(pointer.x - x, pointer.y - y) < 0.0002;
+    if (quiet && !dirty) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    dirty = false;
+
+    const index = clamp(Math.floor(current), 0, last - 1);
+    const travel = clamp((current - index - 0.18) / 0.64, 0, 1);
+    const intro = clamp((now - born) / INTRO_MS, 0, 1);
+    const arriving = intro < 1 && current < 0.2 && !still;
+    const a = arriving ? 0 : index;
+    const b = arriving ? 0 : index + 1;
+    let flight = still ? Number(travel >= 0.5) : travel;
+    if (arriving) flight = 0.42 + 0.58 * (1 - (1 - intro) ** 2.4);
+
+    const turnOf = (i: number): Pair => {
+      if (i === stack) return [pointer.x * 0.07 - (tallScreen.matches ? 0 : 0.12), -pointer.y * 0.05];
+      if (isFace(i)) return [pointer.x * 0.05, -pointer.y * 0.03];
+      if (tallScreen.matches) return [pointer.x * 0.2, -0.05];
+      return [(i % 2 ? -0.3 : 0.3) + pointer.x * 0.09, -pointer.y * 0.07 + 0.03];
+    };
+    const litOf = (i: number) => {
+      if (i === 0) return clamp((current - 0.15) * 2.4, 0, 1) * 0.8;
+      return i === last ? 1 : UNLIT;
+    };
+    const boxes: [Box, Box] = [boxOf(a), boxOf(b)];
+    const turns: [Pair, Pair] = [turnOf(a), turnOf(b)];
+    const leaving = 1 - clamp(flight / 0.2, 0, 1);
+    const landing = clamp((flight - 0.86) / 0.14, 0, 1);
+
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    withShadows(() => {
+      if (!isBare(a)) drawShadow(boxes[0], turns[0], -0.12, 0.34 * leaving);
+      if (!isBare(b)) drawShadow(boxes[1], turns[1], -0.12, 0.34 * landing);
+    });
+
+    const age = (now - blast.at) / 1000;
+    gl.uniform1f(shards.at("uAspect"), aspect);
+    gl.uniform1f(shards.at("uT"), flight);
+    gl.uniform1f(shards.at("uAmp"), still ? 0 : 1);
+    gl.uniform1f(shards.at("uTime"), time);
+    gl.uniform1f(shards.at("uMode"), a === b ? 0 : a % SHAPES);
+    gl.uniform1f(shards.at("uPush"), current < 0.2 ? 0 : pointer.push);
+    gl.uniform1f(shards.at("uHold"), hold.charge < 0.002 ? 0 : hold.charge);
+    gl.uniform2f(shards.at("uPointer"), pointer.x, pointer.y);
+    gl.uniform4f(shards.at("uHit"), blast.x, blast.y, clamp(age, 0, 9), age < BLAST_MS / 1000 ? blast.power : 0);
+    gl.uniform3f(shards.at("uLight"), pointer.x, pointer.y, 0.62);
+    gl.uniform1f(shards.at("uPower"), still ? 1 : clamp((now - born) / LIGHT_MS, 0, 1));
+
+    const framed = (value: number): Pair => [a === stack ? 0 : value, b === stack ? 0 : value];
+    drawSwarm({
+      boxes,
+      turns,
+      textures: [item(screens, a), item(screens, b)],
+      lit: [litOf(a), litOf(b)],
+      depth: [0, 0],
+      grid: tallScreen.matches ? [64, 104] : [132, 78],
+      radius: framed(tallScreen.matches ? 0.07 : 0.04),
+      bezel: framed(tallScreen.matches ? 0.014 : 0),
+      satellite: false,
+    });
+
+    const miniA = minis[a] ?? minis[b];
+    const miniB = minis[b] ?? minis[a];
+    const ready = (isBare(a) || minis[a]) && (isBare(b) || minis[b]);
+    if (!tallScreen.matches && a !== b && ready && miniA && miniB) {
+      const small: [Box, Box] = [miniOf(a, b), miniOf(b, a)];
+      withShadows(() => {
+        if (!isBare(a)) drawShadow(small[0], turns[0], 0.16, 0.3 * leaving);
+        if (!isBare(b)) drawShadow(small[1], turns[1], 0.16, 0.3 * landing);
+      });
+      drawSwarm({
+        boxes: small,
+        turns,
+        textures: [miniA, miniB],
+        lit: [UNLIT, UNLIT],
+        depth: [isBare(a) ? -0.1 : 0.3, isBare(b) ? -0.1 : 0.3],
+        grid: [34, 72],
+        radius: [0.075, 0.075],
+        bezel: [0.016, 0.016],
+        satellite: true,
+      });
+    }
+
+    paintPage(index, travel, boxes[1], still);
+    requestAnimationFrame(frame);
+  };
+
+  requestAnimationFrame(frame);
+}

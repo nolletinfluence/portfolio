@@ -10,11 +10,12 @@ interface Props {
   title: string;
   description: string;
   ogAlt: string;
+  page?: string;
   skipLabel?: string;
   noindex?: boolean;
 }
 
-const { locale, title, description, ogAlt, skipLabel, noindex = false } = Astro.props;
+const { locale, title, description, ogAlt, page, skipLabel, noindex = false } = Astro.props;
 const BOOT_TIMEOUT_MS = 4000;
 ---
 
@@ -30,7 +31,14 @@ const BOOT_TIMEOUT_MS = 4000;
         if (!root.dataset.ready) root.classList.remove("js");
       }, bootTimeout);
     </script>
-    <Seo locale={locale} title={title} description={description} ogAlt={ogAlt} noindex={noindex} />
+    <Seo
+      locale={locale}
+      title={title}
+      description={description}
+      ogAlt={ogAlt}
+      {...(page && { page })}
+      noindex={noindex}
+    />
     <meta name="theme-color" content="#000000" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />

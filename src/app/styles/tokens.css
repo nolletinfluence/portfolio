@@ -21,7 +21,6 @@
   --fs-md: 17px;
   --fs-lg: 20px;
   --fs-xl: 28px;
-  --fs-h1: clamp(32px, 3.9vw, 58px);
   --fs-h2: clamp(44px, 7.2vw, 112px);
   --fs-name: clamp(52px, 7.6vw, 120px);
 

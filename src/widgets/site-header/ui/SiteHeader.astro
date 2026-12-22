@@ -1,13 +1,15 @@
 ---
 import { LocaleSwitch } from "@features/switch-locale";
-import { pick, type Locale } from "@shared/i18n";
+import { localePath, pick, type Locale } from "@shared/i18n";
 import { Button, PixelMark, RollText } from "@shared/ui";
 
 interface Props {
   locale: Locale;
+  page: string;
 }
 
-const { locale } = Astro.props;
+const { locale, page } = Astro.props;
+const home = localePath(locale);
 
 const LINKS = [
   { href: "#works", label: { ru: "Продукты", en: "Products" } },
@@ -21,7 +23,7 @@ const cta = { ru: "Написать", en: "Get in touch" } as const;
 
 <header class="header" data-header>
   <div class="wrap bar">
-    <a class="brand" href="#top" aria-label="NOLLET">
+    <a class="brand" href={home} aria-label="NOLLET">
       <PixelMark cell={2} />
     </a>
     <nav class="links" aria-label={pick(sections, locale)}>
@@ -32,8 +34,8 @@ const cta = { ru: "Написать", en: "Get in touch" } as const;
       ))}
     </nav>
     <div class="end">
-      <LocaleSwitch locale={locale} />
-      <Button href="#contact" class="cta">
+      <LocaleSwitch locale={locale} page={page} />
+      <Button href={`${home}#contact`} class="cta">
         {pick(cta, locale)}
       </Button>
     </div>

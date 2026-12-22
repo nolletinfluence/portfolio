@@ -14,14 +14,11 @@ export function pick<T>(value: Localized<T>, locale: Locale): T {
   return value[locale];
 }
 
-export function localePath(locale: Locale): string {
-  return locale === DEFAULT_LOCALE ? "/" : `/${locale}/`;
+export function localePath(locale: Locale, page = ""): string {
+  const home = locale === DEFAULT_LOCALE ? "/" : `/${locale}/`;
+  return page ? `${home}${page}/` : home;
 }
 
 export function toLocale(value: string | undefined): Locale {
   return value === "en" ? "en" : DEFAULT_LOCALE;
-}
-
-export function formatNumber(value: number, locale: Locale): string {
-  return new Intl.NumberFormat(locale === "ru" ? "ru-RU" : "en-US").format(value);
 }

@@ -4,6 +4,6 @@ export const SITE = {
   email: "borkoev65@gmail.com",
   telegram: { label: "@nolletinfluence", url: "https://t.me/nolletinfluence" },
   github: { label: "nolletinfluence", url: "https://github.com/nolletinfluence" },
-  modified: "2026-12-20",
+  modified: "2026-12-22",
   year: 2026,
 } as const;

@@ -1,4 +1,4 @@
-<a href="https://nollet.dev"><img src="public/og-en.png" alt="NOLLET. Azim Borkoev, I take products from idea to the last deploy" width="100%"></a>
+<a href="https://nollet.dev"><img src="public/og-en.png" alt="NOLLET. Azim Borkoev, full-stack developer" width="100%"></a>
 
 <p align="center">
   <a href="https://nollet.dev"><b>nollet.dev</b></a> ·
@@ -6,59 +6,64 @@
   <a href="https://github.com/nolletinfluence">GitHub</a>
 </p>
 
-Personal site of Azim Borkoev, a software engineer who takes products from idea to the last deploy: architecture, Go backends, web and mobile apps, servers. It is a static Astro site in TypeScript, organised with [Feature-Sliced Design](https://feature-sliced.design), and ships almost no JavaScript beyond its motion.
+Personal site of Azim Borkoev, a software engineer who takes products from idea to the last deploy: architecture, Go backends, web and mobile apps, servers. It is a static Astro site in TypeScript, organised with [Feature-Sliced Design](https://feature-sliced.design), and draws its home page in raw WebGL 2 with no runtime dependencies.
 
 ## Stack
 
-| Area         | Choice                                                        |
-| ------------ | ------------------------------------------------------------- |
-| Framework    | [Astro 7](https://astro.build), static output                 |
-| Language     | TypeScript, `strictest` preset                                |
-| Architecture | Feature-Sliced Design                                         |
-| Styling      | Plain CSS with design tokens, scoped component styles         |
-| Motion       | Vanilla TS: IntersectionObserver, Web Animations, canvas, SVG |
-| Quality      | `astro check`, Prettier                                       |
-| Hosting      | Vercel                                                        |
+| Area         | Choice                                                |
+| ------------ | ----------------------------------------------------- |
+| Framework    | [Astro 7](https://astro.build), static output         |
+| Language     | TypeScript, `strictest` preset                        |
+| Architecture | Feature-Sliced Design                                 |
+| Styling      | Plain CSS with design tokens, scoped component styles |
+| Motion       | WebGL 2 with GLSL shaders, IntersectionObserver, SVG  |
+| Quality      | `astro check`, Prettier                               |
+| Hosting      | Vercel                                                |
 
 ## Architecture
 
 ```
 src/
 ├── app/        layout, global styles and motion system, client entry
-├── pages/      Astro routes only: /, /en/, 404, robots.txt, sitemap.xml
-├── views/      page compositions (FSD pages layer)
-├── widgets/    site-header, hero, approach, works, systems-map, experience,
-│               stack, contact, site-footer
-├── features/   switch-locale, copy-email
+├── pages/      Astro routes only: /, /en/, /details/, /en/details/, 404, robots.txt, sitemap.xml
+├── views/      page compositions (FSD pages layer): home, details, not-found
+├── widgets/    showcase, works, systems-map, experience, stack, site-header, site-footer
+├── features/   switch-locale
 ├── entities/   project, job, skill, system-node
 └── shared/     config, i18n, seo, lib (motion helpers, pixel font), ui kit
 ```
 
 Each layer imports only from the layers below it, and each slice exposes a public API through its `index.ts`. Browser-only code lives in each slice's `model/` and is started from the component's `<script>`, so client bundles never pull in `.astro` components.
 
-Scroll-driven effects (header progress, the experience rail) share one passive scroll listener and one animation frame (`onScrollFrame`), which reads layout for every effect before any of them writes, so there is no layout thrashing.
+On the details page, scroll-driven effects (header progress, the experience rail) share one passive scroll listener and one animation frame (`onScrollFrame`), which reads layout for every effect before any of them writes, so there is no layout thrashing.
 
 The FSD pages layer lives in `views/` because Astro reserves `src/pages/` for routing. Route files stay one line long and render a view.
 
 Content is typed data in the entities (`Localized<T>` holds the `ru` and `en` copy side by side), so both locales are rendered at build time as real HTML. Search engines index each language separately through canonical and hreflang links.
 
-## Motion
+## Home page
 
-Motion is kept to a few moments that answer an action or explain something; the systems map is the one rich piece.
+The home page is one sticky stage driven by scroll (`widgets/showcase`). Every picture on it is cut into about ten thousand shards, instanced quads that each carry their own piece of the texture, so a settled picture is sharp and a moving one is a swarm.
 
-- **Hero.** A huge pixel NOLLET wordmark runs across the top, assembled from pixels on a canvas and scattering away from the cursor. Azim's cut-out portrait stands in front of it and breaks it. A canvas runs a scan over the portrait about every ten seconds: a yellow line sweeps down over the solid black-and-white photo and detection boxes open behind it with labels and confidences — person, a yellow face box, eye, lips. The portrait is opaque, so it covers the wordmark where they overlap. The person and face boxes and confidences come from Apple Vision run once on the photo (`hero-scene/analyze.swift`, stored in `scan-data.ts`). The right edge of the silhouette breaks into grey pixel blocks that drift off and move away from the cursor. The loop pauses off screen. Reduced motion gets one still frame with the boxes. Without JS the plain portrait shows. Phones stack the wordmark, the portrait, the copy and a 2×2 grid of figures. The headline rises word by word once, and the figures roll digit by digit into place like a mechanical counter.
-- **Contact finale.** Behind "Get in touch" a looping Blender scene plays: a black keyboard at night under one lamp types `deploy`, presses its yellow Enter key, and a square status LED lights up. It sits to the right of the text and fades into the background from the left. It is a muted, silent video that starts from its poster frame and only plays while the section is on screen. Reduced motion and Save-Data keep the poster. Phones get a separate 4:5 render above the heading. The scene is built and rendered with `hero-scene/build.py`, `contact.py` and `encode.sh`.
-- **Workbench.** Three deploy cards (P2PChat in Go, Send in Flutter, Mervey in Next.js): project and language, the test and deploy commands appearing line by line, then the live product screen. A row on desktop, a swipe rail on phones.
-- **Phone rails.** On phones ≤820 px the projects, experience, stack groups and deploy cards are horizontal swipe rails with scroll snap, so the page stays short.
+- **Face.** The portrait sits in the dark and the pointer is the light. Normals are built in the browser from a simple head shape plus the brightness of the photo (`model/relief.ts`), and the fragment shader relights the photo with them.
+- **Flights.** Each scroll step has its own shape: burst, tornado, ribbon, planet with a ring, tunnel, confetti, galaxy. The new background colour opens as a circle behind the shards. If scrolling stops halfway, the nearest scene assembles itself.
+- **Products.** The desktop screen and the phone are two separate swarms at different depths. Phones show only the mobile screen, sized to the space left by the text.
+- **Stack.** Technology names are drawn to a 2D canvas (`model/wall.ts`), used as a texture and assembled from shards. The same list is in the HTML for search engines and screen readers.
+- **Touch and mouse.** A tap or a click sends a shock wave through the shards. Holding the mouse pulls them into the pointer, and releasing it throws them back harder.
+- **Fallbacks.** Reduced motion swaps scenes without flights. Without WebGL 2 or JavaScript, or when the browser drops the WebGL context, the page is a plain vertical list with images. A settled scene stops redrawing. `#works`, `#stack` and `#contact` open the matching scene.
+
+Scene colours and copy live in `model/scenes.ts`, the shaders in `shaders/`.
+
+## Motion on the details page
+
+- **Phone rails.** On phones ≤820 px the projects, experience and stack groups are horizontal swipe rails with scroll snap, so the page stays short.
 - **Reveal.** Section headings, project cards and timeline entries fade in and rise 16 px as they come into view. Anything already above the viewport when the page opens at an anchor is shown at once.
 - **Project mockups.** Real desktop screens sit on a MacBook drawn in CSS (lid, notch, base), with the phone screen beside it; the phone lifts on hover.
 - **Systems map.** Edges draw column by column, then packets run along them. Selecting or hovering a node lights its whole request path and dims the rest, with light pulses running along that path; Kafka shows a scrolling event log; the panel lists the node's neighbours as links and has previous/next controls; while untouched, the map tours the services on its own and pauses on hover or focus. On phones the map becomes a vertical list of layers (clients, edge, services, bus, storage) with a chip per node; tapping a chip lights its path and fills the same panel, so nothing has to be panned.
 - **Expand cards.** Smaller project cards open their details, store links and stack in place; without JavaScript everything is shown.
 - **Stack sheet.** Each tool has a line on what it is used for and the products it shipped in, derived from project tags.
 - **Magnetic buttons.** Buttons lean toward the cursor as it approaches, with the label moving further than the body; only the nearest one reacts.
-- **Roll links.** Navigation, contact, store and footer links roll their letters up on hover.
-- **Copy burst.** Copying the email pops the button and throws a short burst of dots and rays from its outline.
-- **Scroll progress.** The header bar tracks the whole page, and the navigation link of the section in view underlines itself as you read through it and is marked as current. The experience rail fills as you read. On phones the header hides while scrolling down.
+- **Roll links.** Navigation, store and footer links roll their letters up on hover.
 - **Page transition.** Moving between pages (RU ⇄ EN, the 404 page) uses native cross-document View Transitions: the old page drifts up and dims while the new one rises from the bottom; the fixed header stays put. Browsers without support, and reduced motion, get a normal page load.
 
 With `prefers-reduced-motion` every effect resolves to its final frame. Without JavaScript, all content stays visible; if scripts never start, the page falls back to its static state after 4 s.

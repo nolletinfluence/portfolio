@@ -1,0 +1,60 @@
+---
+import { pick, type Locale } from "@shared/i18n";
+import { Experience } from "@widgets/experience";
+import { SiteFooter } from "@widgets/site-footer";
+import { SiteHeader } from "@widgets/site-header";
+import { Stack } from "@widgets/stack";
+import { SystemsMap } from "@widgets/systems-map";
+import { Works } from "@widgets/works";
+import { DETAILS_PAGE } from "../model/meta";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+
+const TITLE = { ru: "Как я работаю, подробно", en: "How I work, in detail" } as const;
+const LEAD = {
+  ru: "Беру продукт целиком: продумываю архитектуру, пишу бэкенд на Go, собираю веб и мобильные приложения, настраиваю серверы и CI/CD.",
+  en: "I take a product end to end: I design the architecture, write the Go backend, build the web and mobile apps, and set up servers and CI/CD.",
+} as const;
+---
+
+<SiteHeader locale={locale} page={DETAILS_PAGE} />
+<main id="top">
+  <div class="wrap intro">
+    <h1>{pick(TITLE, locale)}</h1>
+    <p>{pick(LEAD, locale)}</p>
+  </div>
+  <Works locale={locale} />
+  <SystemsMap locale={locale} />
+  <Experience locale={locale} />
+  <Stack locale={locale} />
+</main>
+<SiteFooter locale={locale} />
+
+<style>
+  .intro {
+    display: grid;
+    gap: 32px;
+    padding-top: calc(var(--header) + clamp(64px, 9vw, 128px));
+    padding-bottom: clamp(64px, 8vw, 112px);
+  }
+
+  h1 {
+    max-width: 10em;
+    font-size: clamp(48px, 8.4vw, 136px);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+
+  p {
+    max-width: 34em;
+    font-size: clamp(18px, 1.6vw, 24px);
+    line-height: 1.4;
+    color: var(--text2);
+  }
+</style>

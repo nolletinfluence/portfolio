@@ -3,15 +3,16 @@ import { LOCALES, LOCALE_LABEL, localePath, pick, type Locale } from "@shared/i1
 
 interface Props {
   locale: Locale;
+  page?: string;
 }
 
-const { locale } = Astro.props;
+const { locale, page = "" } = Astro.props;
 const label = { ru: "Язык", en: "Language" } as const;
 ---
 
 <nav class="locale" aria-label={pick(label, locale)}>
   {LOCALES.map((l) => (
-    <a href={localePath(l)} hreflang={l} lang={l} aria-current={l === locale ? "page" : undefined}>
+    <a href={localePath(l, page)} hreflang={l} lang={l} aria-current={l === locale ? "page" : undefined}>
       {pick(LOCALE_LABEL, l)}
     </a>
   ))}
