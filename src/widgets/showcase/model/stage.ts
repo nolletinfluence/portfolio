@@ -64,6 +64,7 @@ const MINI_BEZEL = 0.016;
 const BAR_BOTTOM = 66;
 const PHONE_GAP = 14;
 const MARK_GAP = 32;
+const NARROW = 0.7;
 const MINI_LIFT = 0.17;
 const PUSH = 0.45;
 
@@ -261,6 +262,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
 
   let aspect = 1;
   let plateReset = false;
+  let roleTop = -1;
   let measured: Pair = [0, 0];
   let sharpness = MAX_DPR;
   let room: { height: number; y: number }[] = [];
@@ -275,6 +277,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     dirty = true;
     if (width !== measured[0] || height !== measured[1]) plateReset = true;
     measured = [width, height];
+    roleTop = 1 - ((root.querySelector<HTMLElement>(".role")?.offsetTop ?? height) / height) * 2;
     room = scenes.map((scene, i) => {
       const title = scene.querySelector<HTMLElement>("h1, h2");
       const text = scene.querySelector<HTMLElement>("p");
@@ -299,7 +302,8 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     const tall = tallScreen.matches;
     if (i === 0) {
       if (tall) {
-        const size = Math.min(3.1 * aspect, 1.9);
+        const collar = aspect < NARROW ? (0.725 - roleTop) / 0.53 : Infinity;
+        const size = Math.min(3.1 * aspect, 1.9, collar);
         return [0, 0.745 - size * 0.33, size, size];
       }
       const size = Math.min(2.25, aspect * 1.95);

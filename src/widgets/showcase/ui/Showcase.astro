@@ -23,14 +23,11 @@ const COPY = {
   details: { ru: "Подробнее", en: "Details" },
   write: { ru: "Написать", en: "Contact" },
   role: { ru: "Fullstack-разработчик", en: "Full-stack developer" },
-  lead: {
-    ru: "Пишу бэкенд на Go, сайты на Next.js и приложения на Flutter",
-    en: "I write Go backends, Next.js websites and Flutter apps",
+  claim: {
+    ru: "Люди пишут, звонят и платят через мой код",
+    en: "People chat, call and pay through my code",
   },
-  proof: {
-    ru: "Шесть продуктов в продакшене, больше трёх лет опыта. Открыт к работе",
-    en: "Six products in production, over three years of experience. Open to work",
-  },
+  skills: { ru: "Go, Next.js, Flutter. Открыт к работе", en: "Go, Next.js, Flutter. Open to work" },
   open: { ru: "Открыть", en: "Open" },
   stackLead: {
     ru: "С чем работаю каждый день, от базы данных до экрана в телефоне",
@@ -89,8 +86,8 @@ const count = products.length + 3;
         <p class="role">{pick(COPY.role, locale)}</p>
         <h1>{pick(PERSON.name, locale)}</h1>
         <div class="row">
-          <p>{pick(COPY.lead, locale)}</p>
-          <p>{pick(COPY.proof, locale)}</p>
+          <p class="claim">{pick(COPY.claim, locale)}</p>
+          <p>{pick(COPY.skills, locale)}</p>
         </div>
       </section>
 
@@ -273,6 +270,14 @@ const count = products.length + 3;
     font-size: clamp(26px, 3.2vw, 54px);
     font-weight: 500;
     letter-spacing: -0.03em;
+  }
+
+  .scene .claim {
+    max-width: none;
+    font-size: clamp(25px, 2.7vw, 44px);
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
   }
 
   .scene .note {
