@@ -165,8 +165,8 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     const tall = tallScreen.matches;
     if (isFace(i)) {
       if (tall) {
-        const size = Math.min(2.7 * aspect, 1.75);
-        return [0, i ? -1.02 + size / 2 : 0.12, size, size];
+        const size = Math.min((i ? 2.7 : 3.1) * aspect, i ? 1.75 : 1.9);
+        return [0, i ? -1.02 + size / 2 : 0.745 - size * 0.33, size, size];
       }
       const size = Math.min(2.25, aspect * 1.95);
       return [aspect * (i ? 0.5 : 0.1), -1.03 + size / 2, size, size];

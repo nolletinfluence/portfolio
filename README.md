@@ -28,9 +28,8 @@ src/
 ├── pages/      Astro routes only: /, /en/, /details/, /en/details/, 404, robots.txt, sitemap.xml
 ├── views/      page compositions (FSD pages layer): home, details, not-found
 ├── widgets/    showcase, works, systems-map, experience, stack, site-header, site-footer
-├── features/   switch-locale
 ├── entities/   project, job, skill, system-node
-└── shared/     config, i18n, seo, lib (motion helpers, pixel font), ui kit
+└── shared/     config, i18n, seo, lib (motion helpers), ui kit
 ```
 
 Each layer imports only from the layers below it, and each slice exposes a public API through its `index.ts`. Browser-only code lives in each slice's `model/` and is started from the component's `<script>`, so client bundles never pull in `.astro` components.

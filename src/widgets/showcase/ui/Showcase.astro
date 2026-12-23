@@ -3,6 +3,7 @@ import { PROJECTS, SHOTS } from "@entities/project";
 import { SITE } from "@shared/config/site";
 import { LOCALES, LOCALE_LABEL, localePath, pick, type Locale } from "@shared/i18n";
 import { PERSON } from "@shared/seo";
+import { GlassBar } from "@shared/ui";
 import portrait from "../assets/portrait.webp";
 import { CONTACT_TONE, FACE_TONE, PRODUCT_SCENES, STACK_GROUPS, STACK_TONE } from "../model/scenes";
 import ShardText from "./ShardText.astro";
@@ -25,8 +26,8 @@ const COPY = {
     en: "I write Go backends, Next.js websites and Flutter apps",
   },
   proof: {
-    ru: "Шесть продуктов в продакшене, больше трёх лет опыта",
-    en: "Six products in production, over three years of experience",
+    ru: "Шесть продуктов в продакшене, больше трёх лет опыта. Открыт к работе",
+    en: "Six products in production, over three years of experience. Open to work",
   },
   open: { ru: "Открыть", en: "Open" },
   stackLead: {
@@ -59,28 +60,23 @@ const count = products.length + 3;
     <div class="wipe" data-wipe></div>
     <canvas data-canvas aria-hidden="true"></canvas>
 
-    <header class="bar">
-      <a class="brand" href="#top">
-        Nollet
+    <GlassBar home="#top" label={pick(COPY.menu, locale)} class="bar">
+      <a class="wide" href="#works">
+        {pick(COPY.works, locale)}
       </a>
-      <nav aria-label={pick(COPY.menu, locale)}>
-        <a class="wide" href="#works">
-          {pick(COPY.works, locale)}
-        </a>
-        <a class="wide" href="#stack">
-          {pick(COPY.stack, locale)}
-        </a>
-        <a class="more" href={details}>
-          {pick(COPY.details, locale)}
-        </a>
-        <a href={localePath(other)} hreflang={other} lang={other}>
-          {pick(LOCALE_LABEL, other)}
-        </a>
-        <a class="cta" href="#contact">
-          {pick(COPY.write, locale)}
-        </a>
-      </nav>
-    </header>
+      <a class="wide" href="#stack">
+        {pick(COPY.stack, locale)}
+      </a>
+      <a class="more" href={details}>
+        {pick(COPY.details, locale)}
+      </a>
+      <a href={localePath(other)} hreflang={other} lang={other}>
+        {pick(LOCALE_LABEL, other)}
+      </a>
+      <a class="cta" href="#contact">
+        {pick(COPY.write, locale)}
+      </a>
+    </GlassBar>
 
     <main>
       <section
@@ -226,60 +222,12 @@ const count = products.length + 3;
     display: none;
   }
 
-  .bar {
+  .show :global(.bar) {
     --inset: max(10px, var(--edge) - 20px);
     position: sticky;
     top: 10px;
     z-index: 3;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    height: 56px;
     margin: 10px var(--inset) 0;
-    padding: 0 6px 0 20px;
-    border-radius: 28px;
-    background: color-mix(in srgb, var(--scene-bg), #fff 16%);
-    color: var(--scene-ink);
-    font-size: 16px;
-    font-weight: 500;
-  }
-
-  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    .bar {
-      background: color-mix(in srgb, color-mix(in srgb, var(--scene-bg), #fff 16%) 50%, transparent);
-      -webkit-backdrop-filter: blur(18px) saturate(1.35);
-      backdrop-filter: blur(18px) saturate(1.35);
-      box-shadow:
-        inset 0 0 0 1px rgb(255 255 255 / 0.16),
-        inset 0 1px 0 rgb(255 255 255 / 0.4),
-        0 10px 30px rgb(0 0 0 / 0.12);
-    }
-  }
-
-  .bar nav {
-    display: flex;
-    align-items: center;
-    gap: 28px;
-  }
-
-  .bar a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-  }
-
-  .bar .cta {
-    padding: 0 18px;
-    border-radius: 22px;
-    background: var(--scene-ink);
-    color: var(--scene-bg);
-  }
-
-  .brand {
-    font-size: 21px;
-    font-weight: 600;
-    letter-spacing: -0.03em;
   }
 
   .scene {
@@ -446,7 +394,7 @@ const count = products.length + 3;
     clip-path: circle(0);
   }
 
-  .is-live .bar {
+  .is-live :global(.bar) {
     position: absolute;
     inset: 10px var(--inset) auto;
     margin: 0;
@@ -500,26 +448,6 @@ const count = products.length + 3;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
-  }
-
-  @media (max-width: 820px) {
-    .bar {
-      font-size: 15px;
-    }
-
-    .bar nav {
-      gap: 16px;
-    }
-
-    .bar .wide {
-      display: none;
-    }
-  }
-
-  @media (max-width: 359px) {
-    .bar .more {
-      display: none;
-    }
   }
 
   @media (max-aspect-ratio: 1/1) {
@@ -578,13 +506,13 @@ const count = products.length + 3;
   }
 
   @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
-    .is-live .bar {
+    .is-live :global(.bar) {
       top: 6px;
       height: 48px;
       padding-right: 4px;
     }
 
-    .bar .cta {
+    .show :global(.bar .cta) {
       min-height: 40px;
     }
 

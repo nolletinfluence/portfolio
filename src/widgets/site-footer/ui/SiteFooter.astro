@@ -2,7 +2,7 @@
 import { SITE } from "@shared/config/site";
 import { pick, type Locale } from "@shared/i18n";
 import { PERSON } from "@shared/seo";
-import { PixelMark, RollText } from "@shared/ui";
+import { RollText } from "@shared/ui";
 
 interface Props {
   locale: Locale;
@@ -14,7 +14,7 @@ const source = { ru: "Исходники сайта", en: "Site source" } as con
 
 <footer class="footer">
   <div class="wrap row">
-    <PixelMark cell={2} class="mark" />
+    <span class="mark">Nollet</span>
     <span>
       © {SITE.year} {pick(PERSON.name, locale)}
     </span>
@@ -39,9 +39,11 @@ const source = { ru: "Исходники сайта", en: "Site source" } as con
     gap: 12px 28px;
   }
 
-  .row :global(.mark) {
-    width: 72px;
-    height: auto;
+  .mark {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--text);
   }
 
   a {

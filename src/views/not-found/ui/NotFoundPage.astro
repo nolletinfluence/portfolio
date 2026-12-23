@@ -1,11 +1,11 @@
 ---
-import { Button, PixelMark } from "@shared/ui";
+import { Button } from "@shared/ui";
 ---
 
 <main class="lost">
   <div class="wrap inner">
-    <a href="/" aria-label="NOLLET">
-      <PixelMark cell={2} class="mark" />
+    <a class="mark" href="/">
+      Nollet
     </a>
     <h1 class="code mono">404</h1>
     <p>Такой страницы нет. Всё, что я делаю, на главной.</p>
@@ -33,9 +33,11 @@ import { Button, PixelMark } from "@shared/ui";
     max-width: 720px;
   }
 
-  .inner :global(.mark) {
-    width: 96px;
-    height: auto;
+  .mark {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: var(--text);
   }
 
   .code {

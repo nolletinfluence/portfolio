@@ -1,6 +1,5 @@
 import { clamp, onScrollFrame } from "@shared/lib";
 
-const SOLID_AFTER = 8;
 const HIDE_AFTER = 0.6;
 const COMPACT = "(max-width: 860px)";
 
@@ -12,7 +11,7 @@ interface Section {
 
 export function initHeader(header: HTMLElement): void {
   const compact = matchMedia(COMPACT);
-  const sections: Section[] = [...header.querySelectorAll<HTMLAnchorElement>(".links a[href^='#']")].flatMap((link) => {
+  const sections: Section[] = [...header.querySelectorAll<HTMLAnchorElement>("[data-section]")].flatMap((link) => {
     const el = document.getElementById(link.hash.slice(1));
     return el ? [{ link, el, fill: 0 }] : [];
   });
@@ -32,7 +31,6 @@ export function initHeader(header: HTMLElement): void {
       });
     },
     write: () => {
-      header.classList.toggle("is-solid", y > SOLID_AFTER);
       header.classList.toggle("is-hidden", compact.matches && y > lastY && y > innerHeight * HIDE_AFTER);
       lastY = y;
       sections.forEach((section, i) => {

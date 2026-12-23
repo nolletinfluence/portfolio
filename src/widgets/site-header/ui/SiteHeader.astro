@@ -1,7 +1,6 @@
 ---
-import { LocaleSwitch } from "@features/switch-locale";
-import { localePath, pick, type Locale } from "@shared/i18n";
-import { Button, PixelMark, RollText } from "@shared/ui";
+import { LOCALES, LOCALE_LABEL, localePath, pick, type Locale } from "@shared/i18n";
+import { GlassBar } from "@shared/ui";
 
 interface Props {
   locale: Locale;
@@ -10,6 +9,7 @@ interface Props {
 
 const { locale, page } = Astro.props;
 const home = localePath(locale);
+const other = LOCALES.find((l) => l !== locale) ?? locale;
 
 const LINKS = [
   { href: "#works", label: { ru: "Продукты", en: "Products" } },
@@ -18,29 +18,22 @@ const LINKS = [
   { href: "#stack", label: { ru: "Стек", en: "Stack" } },
 ] as const;
 const sections = { ru: "Разделы", en: "Sections" } as const;
-const cta = { ru: "Написать", en: "Get in touch" } as const;
+const cta = { ru: "Написать", en: "Contact" } as const;
 ---
 
-<header class="header" data-header>
-  <div class="wrap bar">
-    <a class="brand" href={home} aria-label="NOLLET">
-      <PixelMark cell={2} />
+<GlassBar home={home} label={pick(sections, locale)} class="site-bar">
+  {LINKS.map((link) => (
+    <a class="wide" href={link.href} data-section>
+      {pick(link.label, locale)}
     </a>
-    <nav class="links" aria-label={pick(sections, locale)}>
-      {LINKS.map((link) => (
-        <a href={link.href}>
-          <RollText text={pick(link.label, locale)} />
-        </a>
-      ))}
-    </nav>
-    <div class="end">
-      <LocaleSwitch locale={locale} page={page} />
-      <Button href={`${home}#contact`} class="cta">
-        {pick(cta, locale)}
-      </Button>
-    </div>
-  </div>
-</header>
+  ))}
+  <a href={localePath(other, page)} hreflang={other} lang={other}>
+    {pick(LOCALE_LABEL, other)}
+  </a>
+  <a class="cta" href={`${home}#contact`}>
+    {pick(cta, locale)}
+  </a>
+</GlassBar>
 
 <script>
   import { initHeader } from "../model/header";
@@ -50,106 +43,29 @@ const cta = { ru: "Написать", en: "Get in touch" } as const;
 </script>
 
 <style>
-  .header {
+  :global(.site-bar) {
     position: fixed;
-    inset: 0 0 auto;
+    inset: 10px max(10px, 4vw - 20px, (100vw - var(--wrap)) / 2 + 28px) auto;
     z-index: 50;
-    height: var(--header);
-    view-transition-name: site-header;
-    transition:
-      translate var(--t-base) var(--ease),
-      background-color var(--t-base) var(--ease);
+    transition: translate var(--t-base) var(--ease);
   }
 
-  .header.is-solid {
-    background: var(--veil);
-    box-shadow: inset 0 -1px 0 var(--line);
+  :global(.site-bar.is-hidden) {
+    translate: 0 -80px;
   }
 
-  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    .header.is-solid {
-      background: rgb(20 20 20 / 0.55);
-      -webkit-backdrop-filter: blur(18px) saturate(1.35);
-      backdrop-filter: blur(18px) saturate(1.35);
-    }
-  }
-
-  .header.is-hidden {
-    translate: 0 -100%;
-  }
-
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: 32px;
-    height: 100%;
-  }
-
-  .brand :global(.pixel-mark) {
-    width: 104px;
-    height: auto;
-  }
-
-  .links {
-    display: flex;
-    gap: 28px;
-    margin-inline: auto;
-    font-size: var(--fs-sm);
-    color: var(--text2);
-  }
-
-  .links a {
+  :global(.site-bar [data-section]) {
     --fill: 0;
     position: relative;
-    padding-block: 6px;
-    transition: color var(--t-fast) var(--ease);
   }
 
-  .links a::after {
+  :global(.site-bar [data-section])::after {
     content: "";
     position: absolute;
-    inset: auto 0 0;
+    inset: auto 0 8px;
     height: 1px;
     background: var(--accent);
     scale: var(--fill) 1;
     transform-origin: left;
-  }
-
-  .links a:hover,
-  .links a:focus-visible,
-  .links a[aria-current] {
-    color: var(--text);
-  }
-
-  .end {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .end :global(.cta) {
-    height: 40px;
-    padding-inline: 16px;
-    font-size: var(--fs-sm);
-  }
-
-  @media (max-width: 860px) {
-    .links {
-      display: none;
-    }
-
-    .end {
-      margin-left: auto;
-    }
-
-    .brand :global(.pixel-mark) {
-      width: 84px;
-    }
-  }
-
-  @media (max-width: 420px) {
-    .end :global(.cta) {
-      display: none;
-    }
   }
 </style>

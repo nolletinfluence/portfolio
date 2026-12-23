@@ -1,0 +1,96 @@
+---
+interface Props {
+  home: string;
+  label: string;
+  class?: string;
+}
+
+const { home, label, class: className } = Astro.props;
+---
+
+<header class:list={["glass-bar", className]} data-header>
+  <a class="brand" href={home}>
+    Nollet
+  </a>
+  <nav aria-label={label}>
+    <slot />
+  </nav>
+</header>
+
+<style>
+  .glass-bar {
+    --bar-bg: var(--scene-bg, var(--bg));
+    --bar-ink: var(--scene-ink, var(--text));
+    --bar-tint: color-mix(in srgb, var(--bar-bg), #fff 16%);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: 56px;
+    padding: 0 6px 0 20px;
+    border-radius: 28px;
+    background: var(--bar-tint);
+    color: var(--bar-ink);
+    font-size: 16px;
+    line-height: 1.4;
+    font-weight: 500;
+    view-transition-name: site-header;
+  }
+
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .glass-bar {
+      background: color-mix(in srgb, var(--bar-tint) 50%, transparent);
+      -webkit-backdrop-filter: blur(18px) saturate(1.35);
+      backdrop-filter: blur(18px) saturate(1.35);
+      box-shadow:
+        inset 0 0 0 1px rgb(255 255 255 / 0.16),
+        inset 0 1px 0 rgb(255 255 255 / 0.4),
+        0 10px 30px rgb(0 0 0 / 0.12);
+    }
+  }
+
+  nav {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .glass-bar :global(a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .glass-bar :global(.cta) {
+    padding: 0 18px;
+    border-radius: 22px;
+    background: var(--bar-ink);
+    color: var(--bar-bg);
+  }
+
+  .brand {
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+
+  @media (max-width: 860px) {
+    .glass-bar {
+      font-size: 15px;
+    }
+
+    nav {
+      gap: 16px;
+    }
+
+    .glass-bar :global(.wide) {
+      display: none;
+    }
+  }
+
+  @media (max-width: 359px) {
+    .glass-bar :global(.more) {
+      display: none;
+    }
+  }
+</style>
