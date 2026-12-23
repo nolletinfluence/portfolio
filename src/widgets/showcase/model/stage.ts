@@ -31,6 +31,12 @@ const LIGHT_MS = 2200;
 const BLAST_MS = 4000;
 const SHAPES = 7;
 const UNLIT = -1;
+const IDLE_MS = 15000;
+const TEASE_DELAY_MS = 1600;
+const TEASE_MS = 2800;
+const TEASE_EVERY_MS = 7000;
+const TEASE_TIMES = 3;
+const TEASE_PEAK = 0.17;
 const SLOW_MS = 38;
 const SLOW_SAMPLE = 45;
 const GAP_MS = 250;
@@ -249,6 +255,10 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   });
 
   let scrolledAt = 0;
+  let activeAt = performance.now();
+  const wake = () => (activeAt = performance.now());
+  for (const type of ["scroll", "pointermove", "pointerdown", "touchstart"])
+    addEventListener(type, wake, { passive: true });
   addEventListener("scroll", () => (scrolledAt = performance.now()), { passive: true });
   const progress = () =>
     clamp((scrollY - root.offsetTop) / Math.max(root.offsetHeight - canvas.clientHeight, 1), 0, 1) * last;
@@ -256,6 +266,9 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   let current = progress();
   let before = performance.now();
   const born = before;
+  let drift = 0;
+  let left = current > 0;
+  let teased = 0;
   let shownScene = -1;
   let shownTone = -1;
   const page = document.documentElement.style;
@@ -345,6 +358,13 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     }
   };
 
+  const teaseAt = (now: number): number => {
+    const since = now - born - INTRO_MS - TEASE_DELAY_MS;
+    if (left || since < 0 || since > TEASE_EVERY_MS * TEASE_TIMES) return 0;
+    const t = (since % TEASE_EVERY_MS) / TEASE_MS;
+    return t < 1 ? TEASE_PEAK * Math.sin(Math.PI * t) ** 2 : 0;
+  };
+
   const pace = { total: 0, frames: 0 };
   const lighten = () => {
     const dpr = Math.min(devicePixelRatio || 1, sharpness);
@@ -380,8 +400,13 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     const wanted = resting ? Math.round(raw) : raw;
     const gap = wanted - current;
     current = Math.abs(gap) < 0.0005 ? wanted : current + gap * (still ? 1 : 1 - Math.exp(-dt * (resting ? 3.2 : 7)));
+    left ||= current > 0;
+    const tease = still ? 0 : teaseAt(now);
+    if (tease !== teased) dirty = true;
+    teased = tease;
     const { x, y } = pointer;
-    movePointer(time, dt, still);
+    if (now - activeAt < IDLE_MS) drift += dt;
+    movePointer(drift, dt, still);
 
     const quiet =
       gap === 0 &&
@@ -405,6 +430,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     const b = arriving ? 0 : index + 1;
     let flight = still ? Number(travel >= 0.5) : travel;
     if (arriving) flight = 0.42 + 0.58 * (1 - (1 - intro) ** 2.4);
+    else if (tease > 0) flight = tease;
 
     const turnOf = (i: number): Pair => {
       if (i === stack) return [pointer.x * 0.07 - (tallScreen.matches ? 0 : 0.12), -pointer.y * 0.05];

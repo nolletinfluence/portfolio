@@ -51,6 +51,7 @@ const products = PRODUCT_SCENES.flatMap((scene) => {
 const count = products.length + 3;
 ---
 
+<link rel="preload" as="fetch" href={portrait.src} crossorigin="anonymous" />
 <div class="show" data-showcase style={`--scenes:${count}`}>
   <div class="stage" data-stage>
     <div class="wipe" data-wipe></div>
@@ -417,7 +418,7 @@ const count = products.length + 3;
     pointer-events: auto;
   }
 
-  .is-live .flat-shot {
+  :global(.js) .show:not(.is-flat) .flat-shot {
     display: none;
   }
 
