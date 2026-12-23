@@ -1,12 +1,7 @@
-import type { ProjectId } from "@entities/project";
+import type { ProjectId, Tone } from "@entities/project";
 import type { Localized } from "@shared/i18n";
 
-export interface Tone {
-  readonly bg: string;
-  readonly ink: string;
-}
-
-export interface ProductScene extends Tone {
+export interface ProductScene {
   readonly id: ProjectId;
   readonly what: Localized;
   readonly did: Localized;
@@ -19,8 +14,6 @@ export const CONTACT_TONE: Tone = { bg: "#ffd23f", ink: "#0a0a0a" };
 export const PRODUCT_SCENES: readonly ProductScene[] = [
   {
     id: "p2p",
-    bg: "#ffd23f",
-    ink: "#0a0a0a",
     what: {
       ru: "Переписка, звонки и криптокошелёк в одном приложении",
       en: "Chats, calls and a crypto wallet in one app",
@@ -32,8 +25,6 @@ export const PRODUCT_SCENES: readonly ProductScene[] = [
   },
   {
     id: "send",
-    bg: "#2f55d4",
-    ink: "#ffffff",
     what: {
       ru: "Мессенджер с каналами, историями и созвонами",
       en: "A messenger with channels, stories and meetings",
@@ -45,8 +36,6 @@ export const PRODUCT_SCENES: readonly ProductScene[] = [
   },
   {
     id: "mervey",
-    bg: "#ff4d1f",
-    ink: "#0a0a0a",
     what: {
       ru: "Сайт технологической студии с живой 3D-планетой",
       en: "A technology studio's website with a live 3D planet",
@@ -55,8 +44,6 @@ export const PRODUCT_SCENES: readonly ProductScene[] = [
   },
   {
     id: "bd",
-    bg: "#dfe4ec",
-    ink: "#0d1b33",
     what: { ru: "Платформа, где учатся работать с AI", en: "A platform where people learn to work with AI" },
     did: {
       ru: "Сделал кабинет студента и связку с LMS. Go, Next.js, PostgreSQL",
@@ -65,8 +52,6 @@ export const PRODUCT_SCENES: readonly ProductScene[] = [
   },
   {
     id: "carpal",
-    bg: "#a80f1c",
-    ink: "#ffffff",
     what: { ru: "Аренда машин в Кыргызстане", en: "Car rental in Kyrgyzstan" },
     did: {
       ru: "Сделал каталог и бронирование. Next.js, Fastify, PostgreSQL",
@@ -75,8 +60,6 @@ export const PRODUCT_SCENES: readonly ProductScene[] = [
   },
   {
     id: "younee",
-    bg: "#ffb3c1",
-    ink: "#3d0714",
     what: { ru: "Билеты на концерты, спектакли и спорт", en: "Tickets to concerts, theatre and sports" },
     did: { ru: "Сделал фронтенд сайта на трёх языках", en: "Built the website frontend in three languages" },
   },

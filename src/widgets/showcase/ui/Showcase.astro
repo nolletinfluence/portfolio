@@ -1,5 +1,6 @@
 ---
-import { PROJECTS, SHOTS } from "@entities/project";
+import { PROJECTS, PROJECT_TONES, SHOTS } from "@entities/project";
+import { CONTACT_COPY } from "@shared/config/contact";
 import { SITE } from "@shared/config/site";
 import { LOCALES, LOCALE_LABEL, localePath, pick, type Locale } from "@shared/i18n";
 import { PERSON } from "@shared/seo";
@@ -39,18 +40,13 @@ const COPY = {
     en: "Now at Mervey, before that Jaryq Lab and Oracle Digital",
   },
   more: { ru: "Опыт и архитектура", en: "Experience and architecture" },
-  contact: { ru: "Напишите мне", en: "Get in touch" },
-  hire: {
-    ru: "Открыт к работе в штате и по контракту, удалённо или с релокацией",
-    en: "Open to full-time and contract work, remote or with relocation",
-  },
 } as const;
 
 const other = LOCALES.find((l) => l !== locale) ?? locale;
 const details = localePath(locale, "details");
 const products = PRODUCT_SCENES.flatMap((scene) => {
   const project = PROJECTS.find((p) => p.id === scene.id);
-  return project ? [{ ...scene, project, shots: SHOTS[scene.id] }] : [];
+  return project ? [{ ...scene, ...PROJECT_TONES[scene.id], project, shots: SHOTS[scene.id] }] : [];
 });
 const count = products.length + 3;
 ---
@@ -170,9 +166,9 @@ const count = products.length + 3;
         data-ink={CONTACT_TONE.ink}
       >
         <h2>
-          <ShardText text={pick(COPY.contact, locale)} />
+          <ShardText text={pick(CONTACT_COPY.title, locale)} />
         </h2>
-        <p>{pick(COPY.hire, locale)}</p>
+        <p>{pick(CONTACT_COPY.hire, locale)}</p>
         <div class="ways">
           <a class="go" href={SITE.telegram.url} target="_blank" rel="noopener">
             Telegram {SITE.telegram.label}

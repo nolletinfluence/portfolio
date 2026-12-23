@@ -31,6 +31,10 @@ const LIGHT_MS = 2200;
 const BLAST_MS = 4000;
 const SHAPES = 7;
 const UNLIT = -1;
+const SLOW_MS = 38;
+const SLOW_SAMPLE = 45;
+const GAP_MS = 250;
+const MIN_DPR = 1.25;
 const PHONE_BEZEL = 0.014;
 const MINI_BEZEL = 0.016;
 const BAR_BOTTOM = 66;
@@ -137,9 +141,10 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   gl.uniform1i(shards.at("uRelief"), 2);
 
   let aspect = 1;
+  let sharpness = MAX_DPR;
   let room: { height: number; y: number }[] = [];
   const resize = () => {
-    const dpr = Math.min(devicePixelRatio || 1, MAX_DPR);
+    const dpr = Math.min(devicePixelRatio || 1, sharpness);
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     canvas.width = width * dpr;
@@ -340,9 +345,32 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     }
   };
 
+  const pace = { total: 0, frames: 0 };
+  const lighten = () => {
+    const dpr = Math.min(devicePixelRatio || 1, sharpness);
+    if (dpr <= MIN_DPR) {
+      document.documentElement.classList.add("is-light");
+      return;
+    }
+    sharpness = Math.max(MIN_DPR, dpr - 0.5);
+    resize();
+  };
+  const watchPace = (span: number) => {
+    if (span > GAP_MS) {
+      pace.total = pace.frames = 0;
+      return;
+    }
+    pace.total += span;
+    pace.frames += 1;
+    if (pace.frames < SLOW_SAMPLE) return;
+    if (pace.total / pace.frames > SLOW_MS) lighten();
+    pace.total = pace.frames = 0;
+  };
+
   const frame = (now: number) => {
     if (stopped) return;
-    const dt = Math.min(0.1, (now - before) / 1000);
+    const span = now - before;
+    const dt = Math.min(0.1, span / 1000);
     before = now;
     const time = now / 1000;
     const still = calm.matches;
@@ -367,6 +395,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
       return;
     }
     dirty = false;
+    if (now - born > INTRO_MS) watchPace(span);
 
     const index = clamp(Math.floor(current), 0, last - 1);
     const travel = clamp((current - index - 0.18) / 0.64, 0, 1);

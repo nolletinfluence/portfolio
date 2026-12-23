@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import type { Locale } from "@shared/i18n";
 import { SHOTS } from "../lib/shots";
+import { PROJECT_TONES } from "../model/tones";
 import type { Project } from "../model/types";
 
 interface Props {
@@ -12,6 +13,7 @@ interface Props {
 
 const { project, locale, size } = Astro.props;
 const shots = SHOTS[project.id];
+const tone = PROJECT_TONES[project.id];
 const alt = {
   desktop: locale === "ru" ? `Главная страница ${project.domain}` : `${project.domain} home page`,
   mobile: locale === "ru" ? `${project.domain} на телефоне` : `${project.domain} on a phone`,
@@ -20,22 +22,16 @@ const desktopSizes = size === "major" ? "(max-width: 900px) 86vw, 50vw" : "(max-
 const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-width: 900px) 28vw, 8vw";
 ---
 
-<div class:list={["stage", size]}>
-  <div class="mac">
-    <div class="lid">
-      <span class="notch" aria-hidden="true"></span>
-      <Image
-        class="screen"
-        src={shots.desktop}
-        alt={alt.desktop}
-        widths={[640, 960, 1280, 1600]}
-        sizes={desktopSizes}
-        loading="lazy"
-        decoding="async"
-      />
-    </div>
-    <span class="base" aria-hidden="true"></span>
-  </div>
+<div class:list={["plate", size]} style={`--tone:${tone.bg};--tone-ink:${tone.ink}`}>
+  <Image
+    class="desk"
+    src={shots.desktop}
+    alt={alt.desktop}
+    widths={[640, 960, 1280, 1600]}
+    sizes={desktopSizes}
+    loading="lazy"
+    decoding="async"
+  />
   <div class="phone">
     <Image
       class="screen"
@@ -47,155 +43,86 @@ const mobileSizes = size === "major" ? "(max-width: 900px) 28vw, 14vw" : "(max-w
       decoding="async"
     />
   </div>
+  <span class="open">
+    <slot />
+  </span>
 </div>
 
 <style>
-  .stage {
+  .plate {
     position: relative;
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 5 / 4;
     overflow: hidden;
-    background:
-      radial-gradient(var(--dot) 1px, transparent 1.4px) 0 0 / 24px 24px,
-      linear-gradient(180deg, var(--s2), var(--s1) 72%);
+    perspective: 1400px;
+    background: var(--tone);
+    color: var(--tone-ink);
   }
 
-  .stage::after {
-    content: "";
+  .desk {
     position: absolute;
-    inset: auto 0 0;
-    height: 1px;
-    background: var(--line);
-  }
-
-  .mac {
-    position: absolute;
-    top: 12%;
-    left: 4%;
+    top: 9%;
+    left: 6%;
     width: 80%;
-  }
-
-  .lid {
-    position: relative;
-    width: 88%;
-    margin-inline: auto;
-    padding: 1.4% 1.4% 2.6%;
-    border: 1px solid var(--line2);
-    border-bottom: 0;
-    border-radius: 14px 14px 0 0;
-    background: #0b0c0e;
-  }
-
-  .notch {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    z-index: 1;
-    width: 11%;
-    height: 3.2%;
-    min-height: 6px;
-    translate: -50% 0;
-    border-radius: 0 0 6px 6px;
-    background: #0b0c0e;
-  }
-
-  .lid .screen {
-    display: block;
-    width: 100%;
     height: auto;
-    border-radius: 4px;
-  }
-
-  .base {
-    position: relative;
-    display: block;
-    height: 0;
-    padding-bottom: 3.4%;
-    border-radius: 2px 2px 40% 40% / 2px 2px 100% 100%;
-    background: linear-gradient(180deg, #3a3b40, #1c1d21 55%, #0e0f11);
-    box-shadow:
-      0 1px 0 rgba(237, 235, 230, 0.14) inset,
-      var(--shadow);
-  }
-
-  .base::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 50%;
-    width: 14%;
-    height: 38%;
-    translate: -50% 0;
-    border-radius: 0 0 8px 8px;
-    background: #0c0d0f;
+    border-radius: clamp(8px, 1vw, 14px);
+    box-shadow: 0 28px 56px rgb(0 0 0 / 0.28);
+    transform: rotateY(12deg) rotateX(2deg);
+    transform-origin: 0 50%;
+    transition: transform var(--t-slow) var(--ease);
   }
 
   .phone {
+    --r: clamp(14px, 2.2vw, 32px);
+    --bezel: clamp(3px, 0.4vw, 6px);
     position: absolute;
-    --r: clamp(16px, 2.4vw, 34px);
-    --bezel: max(3px, 0.55%);
-    top: 22%;
-    right: 6%;
-    width: 21%;
+    right: 7%;
+    bottom: 7%;
+    width: 27%;
     padding: var(--bezel);
-    border: 1px solid var(--line2);
     border-radius: var(--r);
-    background: var(--ink);
+    background: #08080a;
     box-shadow:
-      0 0 0 1px var(--bg),
-      var(--shadow);
-    transition: translate var(--t-slow) var(--ease);
+      0 0 0 1px rgb(255 255 255 / 0.28),
+      0 28px 56px rgb(0 0 0 / 0.4);
+    transform: rotateY(-8deg);
+    transition: transform var(--t-slow) var(--ease);
   }
 
   .phone .screen {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 390 / 844;
-    object-fit: cover;
-    object-position: top;
-    border-radius: calc(var(--r) - var(--bezel) - 1px);
-  }
-
-  @media (min-width: 901px) {
-    .major {
-      aspect-ratio: 5 / 4;
-    }
-
-    .major .mac {
-      top: 14%;
-      width: 82%;
-    }
-
-    .major .phone {
-      --r: clamp(20px, 2.8vw, 40px);
-      top: 30%;
-      right: 5%;
-      width: 27%;
-    }
-  }
-
-  .minor .lid {
-    border-radius: 10px 10px 0 0;
+    border-radius: calc(var(--r) - var(--bezel));
   }
 
   .minor .phone {
-    --r: clamp(14px, 1.8vw, 22px);
-    --bezel: max(2px, 0.5%);
-    width: 23%;
+    --r: clamp(14px, 1.3vw, 20px);
+    --bezel: 3px;
   }
 
-  :global(a:hover) > .stage .phone,
-  :global(a:focus-visible) > .stage .phone {
-    translate: 0 -6px;
+  .open {
+    position: absolute;
+    left: 6%;
+    bottom: 7%;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--fs-sm);
+    font-weight: 500;
   }
 
-  @media (max-width: 900px) {
-    .phone {
-      width: 25%;
-    }
+  :global(a:hover) > .plate .desk,
+  :global(a:focus-visible) > .plate .desk {
+    transform: rotateY(4deg) rotateX(0deg);
+  }
+
+  :global(a:hover) > .plate .phone,
+  :global(a:focus-visible) > .plate .phone {
+    transform: rotateY(0deg) translateY(-8px);
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .desk,
     .phone {
       transition: none;
     }

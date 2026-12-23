@@ -30,7 +30,7 @@ const cta = { ru: "Написать", en: "Contact" } as const;
   <a href={localePath(other, page)} hreflang={other} lang={other}>
     {pick(LOCALE_LABEL, other)}
   </a>
-  <a class="cta" href={`${home}#contact`}>
+  <a class="cta" href="#contact">
     {pick(cta, locale)}
   </a>
 </GlassBar>
@@ -44,6 +44,7 @@ const cta = { ru: "Написать", en: "Contact" } as const;
 
 <style>
   :global(.site-bar) {
+    --bar-density: 74%;
     position: fixed;
     inset: 10px max(10px, 4vw - 20px, (100vw - var(--wrap)) / 2 + 28px) auto;
     z-index: 50;

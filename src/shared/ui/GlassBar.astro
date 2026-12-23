@@ -39,7 +39,7 @@ const { home, label, class: className } = Astro.props;
 
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     .glass-bar {
-      background: color-mix(in srgb, var(--bar-tint) 50%, transparent);
+      background: color-mix(in srgb, var(--bar-tint) var(--bar-density, 50%), transparent);
       -webkit-backdrop-filter: blur(18px) saturate(1.35);
       backdrop-filter: blur(18px) saturate(1.35);
       box-shadow:
@@ -72,6 +72,12 @@ const { home, label, class: className } = Astro.props;
     font-size: 21px;
     font-weight: 600;
     letter-spacing: -0.03em;
+  }
+
+  :global(.is-light) .glass-bar {
+    background: var(--bar-tint);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   @media (max-width: 860px) {

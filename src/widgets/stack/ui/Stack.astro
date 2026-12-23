@@ -49,19 +49,15 @@ const rows = STACK.map((row) => {
       {rows.map((row, r) => (
         <div class="group" data-reveal="up" style={`--r:${r}`}>
           <header class="group-head">
-            <span class="group-led" aria-hidden="true" />
             <h3>{pick(row.title, locale)}</h3>
-            <span class="count mono">{countLabel(row.items.length)}</span>
+            <span class="count">{countLabel(row.items.length)}</span>
           </header>
           <ul class:list={["cells", { odd: row.odd }]} style={`--cols:${row.cols};--span:${row.span}`}>
             {row.items.map((item, i) => (
               <li class="cell" style={`--i:${i}`}>
-                <span class="cell-top">
-                  <span class="name">{item.name}</span>
-                  <span class="tick" aria-hidden="true" />
-                </span>
+                <span class="name">{item.name}</span>
                 <span class="note">{pick(item.note, locale)}</span>
-                {item.used.length > 0 && <span class="used mono">{item.used.join(" / ")}</span>}
+                {item.used.length > 0 && <span class="used">{item.used.join(", ")}</span>}
               </li>
             ))}
           </ul>
@@ -86,24 +82,11 @@ const rows = STACK.map((row) => {
 
   .group-head {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 12px;
     padding: 24px 28px;
     border-bottom: 1px solid var(--line);
-  }
-
-  .group-led {
-    width: 8px;
-    height: 8px;
-    background: var(--line2);
-    transition: background-color var(--t-base) var(--ease);
-    transition-delay: 500ms;
-  }
-
-  .group:global(.is-in) .group-led,
-  :global(html:not(.js)) .group-led {
-    background: var(--accent);
   }
 
   h3 {
@@ -147,28 +130,10 @@ const rows = STACK.map((row) => {
     background: var(--s2);
   }
 
-  .cell-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-
   .name {
     font-size: var(--fs-lg);
     font-weight: 500;
     letter-spacing: -0.01em;
-  }
-
-  .tick {
-    width: 6px;
-    height: 6px;
-    background: var(--line2);
-    transition: background-color var(--t-fast) var(--ease);
-  }
-
-  .cell:hover .tick {
-    background: var(--accent);
   }
 
   .note {
@@ -180,8 +145,8 @@ const rows = STACK.map((row) => {
   .used {
     margin-top: auto;
     padding-top: 8px;
-    font-size: var(--fs-xs);
-    color: var(--accent);
+    font-size: var(--fs-sm);
+    color: var(--muted);
   }
 
   :global(.js) .group .cell {
@@ -223,13 +188,7 @@ const rows = STACK.map((row) => {
     }
 
     .group-head {
-      grid-template-columns: auto minmax(0, 1fr);
-      gap: 8px 16px;
       padding: 20px;
-    }
-
-    .count {
-      grid-column: 2;
     }
 
     .cell {

@@ -1,7 +1,6 @@
 ---
 import { JOBS } from "@entities/job";
 import { pick, type Locale } from "@shared/i18n";
-import { Led } from "@shared/ui";
 
 interface Props {
   locale: Locale;
@@ -26,8 +25,7 @@ const COPY = {
       {JOBS.map((job) => (
         <li class:list={["job", { current: job.current }]} data-reveal="up">
           <span class="dot" aria-hidden="true" />
-          <p class="when mono">
-            {job.current && <Led live />}
+          <p class="when">
             <span>{pick(job.when, locale)}</span>
           </p>
           <h3 class="company">{job.company}</h3>
@@ -114,6 +112,7 @@ const COPY = {
     top: 7px;
     width: 7px;
     height: 7px;
+    border-radius: 50%;
     background: var(--bg);
     border: 1px solid var(--line2);
   }
@@ -127,7 +126,7 @@ const COPY = {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: var(--fs-xs);
+    font-size: var(--fs-sm);
     color: var(--muted);
   }
 
@@ -139,9 +138,8 @@ const COPY = {
   }
 
   .title {
-    font-family: var(--mono);
-    font-size: var(--fs-sm);
-    color: var(--accent);
+    font-size: var(--fs-md);
+    color: var(--text);
   }
 
   .role {

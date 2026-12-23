@@ -27,7 +27,7 @@ src/
 ├── app/        layout, global styles and motion system, client entry
 ├── pages/      Astro routes only: /, /en/, /details/, /en/details/, 404, robots.txt, sitemap.xml
 ├── views/      page compositions (FSD pages layer): home, details, not-found
-├── widgets/    showcase, works, systems-map, experience, stack, site-header, site-footer
+├── widgets/    showcase, works, systems-map, experience, stack, contact, site-header, site-footer
 ├── entities/   project, job, skill, system-node
 └── shared/     config, i18n, seo, lib (motion helpers), ui kit
 ```

@@ -1,7 +1,7 @@
 ---
 import { ProjectMockup, type Project } from "@entities/project";
 import type { Locale } from "@shared/i18n";
-import { ArrowUpRight, Led } from "@shared/ui";
+import { ArrowUpRight } from "@shared/ui";
 
 interface Props {
   project: Project;
@@ -13,50 +13,16 @@ const { project, locale, size } = Astro.props;
 ---
 
 <a class="shot" href={project.url} target="_blank" rel="noopener" data-reveal="up">
-  <span class="shot-bar mono">
-    <Led />
-    <span>{project.domain}</span>
+  <ProjectMockup project={project} locale={locale} size={size}>
+    {project.domain}
     <ArrowUpRight />
-  </span>
-  <ProjectMockup project={project} locale={locale} size={size} />
+  </ProjectMockup>
 </a>
 
 <style>
   .shot {
     display: block;
-    border: 1px solid var(--line);
-    border-radius: 20px;
     overflow: hidden;
-    background: var(--s1);
-    transition: border-color var(--t-base) var(--ease);
-  }
-
-  .shot:hover {
-    border-color: var(--line2);
-  }
-
-  .shot-bar {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    height: 44px;
-    padding-inline: 16px;
-    border-bottom: 1px solid var(--line);
-    font-size: var(--fs-xs);
-    color: var(--muted);
-    transition: color var(--t-fast) var(--ease);
-  }
-
-  .shot-bar :global(.arrow) {
-    margin-left: auto;
-    transition: translate var(--t-base) var(--ease);
-  }
-
-  .shot:hover .shot-bar {
-    color: var(--text);
-  }
-
-  .shot:hover .shot-bar :global(.arrow) {
-    translate: 2px -2px;
+    border-radius: 24px;
   }
 </style>

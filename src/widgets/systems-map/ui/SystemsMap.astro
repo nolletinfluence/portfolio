@@ -101,7 +101,7 @@ const layers = COLUMNS.map((c, col) => ({
           ))}
           {edges.map((e, i) => (
             <circle class="pkt" r="2.5" data-a={e.a} data-b={e.b}>
-              <animateMotion dur={`${e.dur}s`} begin={`${e.begin}s`} repeatCount="indefinite">
+              <animateMotion dur={`${e.dur}s`} begin={`-${e.begin}s`} repeatCount="indefinite">
                 <mpath href={`#edge-${i}`} />
               </animateMotion>
             </circle>
@@ -117,7 +117,6 @@ const layers = COLUMNS.map((c, col) => ({
               style={`--delay:${120 + n.col * 160}ms`}
             >
               <rect class="box" x={n.box.x} y={n.box.y} width={n.box.w} height={n.box.h} rx="10" />
-              <rect class="led" x={n.box.x + n.box.w - 20} y={n.box.y + 14} width="6" height="6" />
               <text x={n.box.x + 16} y={n.box.y + (n.h ? 30 : 25)}>
                 {n.title}
               </text>
@@ -155,7 +154,6 @@ const layers = COLUMNS.map((c, col) => ({
                   data-chip={n.id}
                   aria-pressed={n.id === DEFAULT_NODE ? "true" : "false"}
                 >
-                  <span class="chip-led" aria-hidden="true"></span>
                   {n.title}
                 </button>
               ))}
@@ -359,26 +357,6 @@ const layers = COLUMNS.map((c, col) => ({
     fill: var(--muted);
   }
 
-  .led {
-    fill: var(--line2);
-    transition: fill var(--t-base) var(--ease);
-  }
-
-  .node.lit .led {
-    fill: var(--accent);
-    animation: blink 2.4s steps(1) infinite;
-  }
-
-  @keyframes blink {
-    0%,
-    86% {
-      opacity: 1;
-    }
-    90% {
-      opacity: 0.2;
-    }
-  }
-
   .node:hover .box {
     stroke: var(--text2);
   }
@@ -390,10 +368,6 @@ const layers = COLUMNS.map((c, col) => ({
 
   .node.on text,
   .node.on .sub {
-    fill: var(--ink);
-  }
-
-  .node.on .led {
     fill: var(--ink);
   }
 
@@ -687,6 +661,7 @@ const layers = COLUMNS.map((c, col) => ({
       top: 19px;
       width: 7px;
       height: 7px;
+      border-radius: 50%;
       border: 1px solid var(--line2);
       background: var(--bg);
     }
@@ -719,37 +694,21 @@ const layers = COLUMNS.map((c, col) => ({
         border-color var(--t-fast) var(--ease);
     }
 
-    .chip-led {
-      width: 6px;
-      height: 6px;
-      background: var(--line2);
-      transition: background-color var(--t-fast) var(--ease);
-    }
-
     .chip.lit {
       color: var(--text);
       border-color: var(--line2);
-    }
-
-    .chip.lit .chip-led {
-      background: var(--text2);
     }
 
     .chip.on {
       color: var(--text);
       border-color: var(--accent);
     }
-
-    .chip.on .chip-led {
-      background: var(--accent);
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .panel.swap .panel-body > *,
     .flow,
-    .log-rows,
-    .node.lit .led {
+    .log-rows {
       animation: none;
     }
 

@@ -72,7 +72,7 @@ dd {
 }
 
 .sec {
-  padding-block: clamp(96px, 14vw, 200px);
+  padding-block: clamp(80px, 10vw, 144px);
   border-top: 1px solid var(--line);
 }
 

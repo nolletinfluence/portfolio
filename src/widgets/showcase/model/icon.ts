@@ -1,4 +1,4 @@
-import type { Tone } from "./scenes";
+import type { Tone } from "@entities/project";
 
 const STEMS = "M11 53V19l13 9v25zM40 26V11h13v35z";
 const BLADE = "M11 11h13l29 42H40z";
