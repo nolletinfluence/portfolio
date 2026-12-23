@@ -4,6 +4,7 @@ import shadowVertex from "../shaders/shadow.vert.glsl?raw";
 import shardsFragment from "../shaders/shards.frag.glsl?raw";
 import shardsVertex from "../shaders/shards.vert.glsl?raw";
 import { createProgram, createTexture, imageTexture, loadBitmap, type Texture } from "./gl";
+import { paintIcon } from "./icon";
 import { buildRelief, RELIEF_SIZE } from "./relief";
 import { drawWall } from "./wall";
 
@@ -30,9 +31,14 @@ const LIGHT_MS = 2200;
 const BLAST_MS = 4000;
 const SHAPES = 7;
 const UNLIT = -1;
+const PHONE_BEZEL = 0.014;
+const MINI_BEZEL = 0.016;
+const BAR_BOTTOM = 66;
+const PHONE_GAP = 14;
 
 const item = <T>(list: readonly T[], index: number): T => list[index] as T;
 const smooth = (t: number) => t * t * (3 - 2 * t);
+const phoneRatio = (screen: number, bezel: number) => screen * (1 - 2 * bezel) + 2 * bezel;
 
 export async function runStage(root: HTMLElement, onLost: () => void): Promise<void> {
   const canvas = root.querySelector<HTMLCanvasElement>("[data-canvas]");
@@ -143,7 +149,10 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     dirty = true;
     room = scenes.map((scene) => {
       const top = scene.querySelector<HTMLElement>("h1, h2")?.offsetTop ?? height / 2;
-      return { height: Math.max(((top - 104) / height) * 2, 0.2), y: 1 - (top + 72) / height };
+      return {
+        height: Math.max(((top - BAR_BOTTOM - 2 * PHONE_GAP) / height) * 2, 0.2),
+        y: 1 - (top + BAR_BOTTOM) / height,
+      };
     });
   };
   new ResizeObserver(resize).observe(canvas);
@@ -172,8 +181,9 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
       return [aspect * 0.37, 0, width, width / ratio];
     }
     if (tall) {
-      const width = Math.min(free.height * ratio, aspect * 1.7);
-      return [0, free.y, width, width / ratio];
+      const outer = phoneRatio(ratio, PHONE_BEZEL);
+      const width = Math.min(free.height * outer, aspect * 1.7);
+      return [0, free.y, width, width / outer];
     }
     const width = Math.min(aspect * 1.02, 1.45 * ratio);
     return [(i % 2 ? 1 : -1) * aspect * 0.36, 0.05, width, width / ratio];
@@ -187,7 +197,12 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     }
     const [x, , width, height] = boxOf(owner);
     const tall = Math.min(1.02, height * 1.12);
-    return [x + (owner % 2 ? 1 : -1) * width * 0.35, -0.19, tall * (minis[owner]?.ratio ?? 0.46), tall];
+    return [
+      x + (owner % 2 ? 1 : -1) * width * 0.35,
+      -0.19,
+      tall * phoneRatio(minis[owner]?.ratio ?? 0.46, MINI_BEZEL),
+      tall,
+    ];
   };
 
   const pointer = { x: 0, y: 0, tx: 0, ty: 0, live: false, push: 0 };
@@ -308,6 +323,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
       page.setProperty("--page", item(tones, near).bg);
       root.style.setProperty("--scene-bg", item(tones, near).bg);
       root.style.setProperty("--scene-ink", item(tones, near).ink);
+      paintIcon(near === 0 || near === stack ? null : item(tones, near));
     }
     scenes.forEach((scene, i) => {
       const offset = current - i;
@@ -404,8 +420,8 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
       lit: [litOf(a), litOf(b)],
       depth: [0, 0],
       grid: tallScreen.matches ? [64, 104] : [132, 78],
-      radius: framed(tallScreen.matches ? 0.07 : 0.04),
-      bezel: framed(tallScreen.matches ? 0.014 : 0),
+      radius: framed(tallScreen.matches ? 0.078 : 0.04),
+      bezel: framed(tallScreen.matches ? PHONE_BEZEL : 0),
       satellite: false,
     });
 
@@ -425,8 +441,8 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
         lit: [UNLIT, UNLIT],
         depth: [isBare(a) ? -0.1 : 0.3, isBare(b) ? -0.1 : 0.3],
         grid: [34, 72],
-        radius: [0.075, 0.075],
-        bezel: [0.016, 0.016],
+        radius: [0.08, 0.08],
+        bezel: [MINI_BEZEL, MINI_BEZEL],
         satellite: true,
       });
     }

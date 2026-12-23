@@ -11,7 +11,8 @@ uniform float uPower;
 uniform vec2 uRadius,uBezel;
 out vec4 o;
 vec4 screen(sampler2D t,vec2 uv,vec4 box,float uR,float uB){
-vec4 c=texture(t,uv);
+vec2 rim=uB*box.w/box.zw;
+vec4 c=texture(t,clamp((uv-.5)/(1.-2.*rim)+.5,0.,1.));
 float rad=uR*box.w;
 vec2 q=abs(uv-.5)*box.zw-box.zw*.5+rad;
 float d=length(max(q,0.))+min(max(q.x,q.y),0.)-rad;

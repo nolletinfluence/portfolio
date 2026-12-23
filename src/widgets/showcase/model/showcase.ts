@@ -1,4 +1,5 @@
 import { prefersReducedMotion } from "@shared/lib";
+import { paintIcon } from "./icon";
 import { runStage } from "./stage";
 
 const SCENE_STYLES = ["opacity", "transform", "--off"];
@@ -29,6 +30,7 @@ export function initShowcase(root: HTMLElement): void {
     for (const name of ROOT_STYLES) root.style.removeProperty(name);
     for (const name of PAGE_STYLES) document.documentElement.style.removeProperty(name);
     for (const scene of scenes) for (const name of SCENE_STYLES) scene.style.removeProperty(name);
+    paintIcon(null);
     if (at > 0) goTo(at, "instant");
   };
 
