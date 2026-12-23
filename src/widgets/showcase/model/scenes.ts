@@ -1,10 +1,16 @@
 import type { ProjectId, Tone } from "@entities/project";
 import type { Localized } from "@shared/i18n";
 
+export interface Ping {
+  readonly from: Localized;
+  readonly text: Localized;
+}
+
 export interface ProductScene {
   readonly id: ProjectId;
   readonly what: Localized;
   readonly did: Localized;
+  readonly ping?: Ping;
 }
 
 export const FACE_TONE: Tone = { bg: "#050505", ink: "#f4f1ea" };
@@ -14,6 +20,10 @@ export const CONTACT_TONE: Tone = { bg: "#ffd23f", ink: "#0a0a0a" };
 export const PRODUCT_SCENES: readonly ProductScene[] = [
   {
     id: "p2p",
+    ping: {
+      from: { ru: "P2PChat", en: "P2PChat" },
+      text: { ru: "Алтынбек перевёл вам 50 USDT", en: "Altynbek sent you 50 USDT" },
+    },
     what: {
       ru: "Переписка, звонки и криптокошелёк в одном приложении",
       en: "Chats, calls and a crypto wallet in one app",
@@ -25,6 +35,10 @@ export const PRODUCT_SCENES: readonly ProductScene[] = [
   },
   {
     id: "send",
+    ping: {
+      from: { ru: "Айгерим", en: "Aigerim" },
+      text: { ru: "Созвон через пять минут, подключайся", en: "Call in five minutes, join in" },
+    },
     what: {
       ru: "Мессенджер с каналами, историями и созвонами",
       en: "A messenger with channels, stories and meetings",
@@ -60,6 +74,10 @@ export const PRODUCT_SCENES: readonly ProductScene[] = [
   },
   {
     id: "younee",
+    ping: {
+      from: { ru: "Younee", en: "Younee" },
+      text: { ru: "Билет готов: 17 мая, филармония", en: "Your ticket is ready: 17 May, philharmonic" },
+    },
     what: { ru: "Билеты на концерты, спектакли и спорт", en: "Tickets to concerts, theatre and sports" },
     did: { ru: "Сделал фронтенд сайта на трёх языках", en: "Built the website frontend in three languages" },
   },

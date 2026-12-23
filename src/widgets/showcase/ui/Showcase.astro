@@ -94,7 +94,7 @@ const count = products.length + 3;
         </div>
       </section>
 
-      {products.map(({ id, bg, ink, what, did, project, shots }, i) => (
+      {products.map(({ id, bg, ink, what, did, ping, project, shots }, i) => (
         <section
           class:list={["scene", "work", { right: i % 2 }]}
           id={i === 0 ? "works" : id}
@@ -102,6 +102,9 @@ const count = products.length + 3;
           data-scene="product"
           data-desktop={shots.desktop.src}
           data-mobile={shots.mobile.src}
+          data-scroll={shots.scroll?.src}
+          data-ping-from={ping && pick(ping.from, locale)}
+          data-ping-text={ping && pick(ping.text, locale)}
           data-bg={bg}
           data-ink={ink}
         >

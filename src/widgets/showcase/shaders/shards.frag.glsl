@@ -7,14 +7,29 @@ in vec4 vPaint;
 uniform sampler2D uA,uB,uRelief;
 uniform vec2 uFace;
 uniform float uGloss;
+uniform sampler2D uStrip;
+uniform vec4 uLive;
 uniform vec4 uBoxA,uBoxB;
 uniform vec3 uLight;
 uniform float uPower;
 uniform vec2 uRadius,uBezel;
 out vec4 o;
-vec4 screen(sampler2D t,vec2 uv,vec4 box,float uR,float uB){
+vec4 alive(vec4 c,vec2 p){
+vec2 gx=dFdx(p),gy=dFdy(p);
+if(uLive.y<1.5){
+bool bar=abs(p.x-.5)<.172&&p.y>.984&&p.y<.991;
+return p.y<54./844.||bar?c:textureGrad(uStrip,vec2(p.x,(p.y*844.-54.+uLive.z)/2370.),gx*vec2(1.,844./2370.),gy*vec2(1.,844./2370.));
+}
+float tall=216./1688.,y=(p.y-mix(-tall,.052,uLive.z))/tall;
+if(y<0.||y>1.)return c;
+vec4 card=textureGrad(uStrip,vec2(p.x,y),gx/vec2(1.,tall),gy/vec2(1.,tall));
+return card+c*(1.-card.a);
+}
+vec4 screen(sampler2D t,vec2 uv,vec4 box,float uR,float uB,float side){
 vec2 rim=uB*box.w/max(box.zw,vec2(1e-5));
-vec4 c=texture(t,clamp((uv-.5)/(1.-2.*rim)+.5,0.,1.));
+vec2 p=clamp((uv-.5)/(1.-2.*rim)+.5,0.,1.);
+vec4 c=texture(t,p);
+if(uLive.x==side)c=alive(c,p);
 float rad=uR*box.w;
 vec2 q=abs(uv-.5)*box.zw-box.zw*.5+rad;
 float d=length(max(q,0.))+min(max(q.x,q.y),0.)-rad;
@@ -47,8 +62,8 @@ r=r/(1.+r*.18);
 return vec4(pow(r,vec3(1./2.2)),1)*edge*mix(smoothstep(1.,.78,uv.y),1.,lit);
 }
 void main(){
-vec4 a=uFace.x<0.?screen(uA,vUv,uBoxA,uRadius.x,uBezel.x):face(uA,vUv,uFace.x);
-vec4 b=uFace.y<0.?screen(uB,vUv,uBoxB,uRadius.y,uBezel.y):face(uB,vUv,uFace.y);
+vec4 a=uFace.x<0.?screen(uA,vUv,uBoxA,uRadius.x,uBezel.x,1.):face(uA,vUv,uFace.x);
+vec4 b=uFace.y<0.?screen(uB,vUv,uBoxB,uRadius.y,uBezel.y,2.):face(uB,vUv,uFace.y);
 vec4 c=mix(mix(a,b,vMix),vec4(vPaint.rgb,1.),vPaint.a);
 if(c.a<.02)discard;
 vec3 n=normalize(vN);

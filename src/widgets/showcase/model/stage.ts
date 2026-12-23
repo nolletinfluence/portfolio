@@ -15,6 +15,7 @@ import {
   type Texture,
 } from "./gl";
 import { paintIcon } from "./icon";
+import { drawPing, PAGE_REACH, pageAt, pingAt } from "./live";
 import { drawMark } from "./mark";
 import { buildRelief, RELIEF_SIZE } from "./relief";
 import { buildPile, type Pile } from "./pile";
@@ -33,6 +34,7 @@ interface Swarm {
   readonly radius: Pair;
   readonly bezel: Pair;
   readonly satellite: boolean;
+  readonly pair: Pair;
   readonly figure: FigureName | undefined;
 }
 
@@ -143,6 +145,8 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   const screens: Texture[] = scenes.map((_, i) => (i === 0 ? face : i === last ? mark : empty));
   let dirty = true;
   const minis: (Texture | null)[] = scenes.map(() => null);
+  const strips: (Texture | null)[] = scenes.map(() => null);
+  const live = { scene: -1, since: 0, value: 0 };
   const relief = buildRelief(photo);
   gl.activeTexture(gl.TEXTURE2);
   createTexture(gl, () =>
@@ -201,6 +205,14 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
       tall || load(mobile, () => loadBitmap(mobile)).then((texture) => (minis[i] = texture), console.error),
     ]);
   };
+  const loadStrip = async (i: number): Promise<void> => {
+    const { scroll, pingFrom = "", pingText = "" } = item(scenes, i).dataset;
+    if (strips[i] || (!scroll && !pingText)) return;
+    const source = scroll ? () => loadBitmap(scroll) : () => drawPing(pingFrom, pingText, item(tones, i));
+    await load(scroll ?? `ping-${i}`, source).then((texture) => {
+      strips[i] = texture;
+    }, console.error);
+  };
   const loadScreens = async (): Promise<void> => {
     const from = Math.max(
       scenes.findIndex((scene) => scene.classList.contains("is-on")),
@@ -208,6 +220,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     );
     const order = scenes.map((_, i) => i).sort((a, b) => Math.abs(a - from) - Math.abs(b - from));
     for (const i of order) await loadScreen(i);
+    for (const i of order) await loadStrip(i);
   };
 
   gl.useProgram(shards.handle);
@@ -216,6 +229,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   gl.uniform1i(shards.at("uRelief"), 2);
   gl.uniform1i(shards.at("uSpots"), 3);
   gl.uniform1i(shards.at("uPaint"), 4);
+  gl.uniform1i(shards.at("uStrip"), 5);
 
   interface Troupe {
     readonly spots: WebGLTexture;
@@ -512,7 +526,19 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     gl.depthMask(true);
     gl.useProgram(shards.handle);
   };
-  const drawSwarm = ({ boxes, turns, textures, lit, depth, grid, radius, bezel, satellite, figure }: Swarm) => {
+  const drawSwarm = ({
+    boxes,
+    turns,
+    textures,
+    lit,
+    depth,
+    grid,
+    radius,
+    bezel,
+    satellite,
+    figure,
+    pair: [a, b],
+  }: Swarm) => {
     gl.uniform1f(shards.at("uKid"), satellite ? 1 : 0);
     gl.uniform1f(shards.at("uPush"), satellite || current < 0.2 || atStack() ? 0 : pointer.push * PUSH);
     gl.uniform4f(shards.at("uBoxA"), ...boxes[0]);
@@ -536,6 +562,15 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
       gl.bindTexture(gl.TEXTURE_2D, paint);
       gl.uniform1f(shards.at("uTile"), tile);
       gl.uniform4f(shards.at("uAct"), ...ACTS[figure]);
+    }
+    const strip = strips[live.scene];
+    const onPhone = satellite || tallScreen.matches;
+    const side = strip && live.value > 0 && onPhone ? [a, b].indexOf(live.scene) + 1 : 0;
+    const pages = Boolean(scenes[live.scene]?.dataset["scroll"]);
+    gl.uniform4f(shards.at("uLive"), side, pages ? 1 : 2, pages ? live.value * PAGE_REACH : live.value, 0);
+    if (side && strip) {
+      gl.activeTexture(gl.TEXTURE5);
+      gl.bindTexture(gl.TEXTURE_2D, strip.handle);
     }
     const wall = satellite ? 0 : textures[0] === screens[stack] ? 1 : textures[1] === screens[stack] ? 2 : 0;
     const list = plates.get(tallScreen.matches);
@@ -678,6 +713,21 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
       }
     }
 
+    const nearest = Math.round(current);
+    const away = Math.abs(current - live.scene);
+    if (away >= 1 || (nearest !== live.scene && live.value === 0)) {
+      live.scene = nearest;
+      live.since = now;
+      live.value = 0;
+    }
+    if (!still && strips[live.scene] && away < 0.1) {
+      if (live.value === 0 && now - activeAt > IDLE_MS) live.since = now;
+      const seconds = (now - live.since) / 1000;
+      const value = scenes[live.scene]?.dataset["scroll"] ? pageAt(seconds) : pingAt(seconds);
+      if (value !== live.value) dirty = true;
+      live.value = value;
+    } else live.since = live.value === 0 ? now : live.since + span;
+
     const quiet =
       gap === 0 &&
       now - born > INTRO_MS &&
@@ -751,6 +801,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
       radius: framed(tallScreen.matches ? 0.078 : 0.04),
       bezel: framed(tallScreen.matches ? PHONE_BEZEL : 0),
       satellite: false,
+      pair: [a, b],
       figure,
     });
 
@@ -777,6 +828,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
         radius: [0.08, 0.08],
         bezel: [MINI_BEZEL, MINI_BEZEL],
         satellite: true,
+        pair: [a, b],
         figure,
       });
     }
