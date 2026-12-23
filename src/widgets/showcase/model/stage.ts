@@ -17,7 +17,8 @@ import {
 import { paintIcon } from "./icon";
 import { drawMark } from "./mark";
 import { buildRelief, RELIEF_SIZE } from "./relief";
-import { drawWall } from "./wall";
+import { buildPile, type Pile } from "./pile";
+import { drawWall, type Plate } from "./wall";
 
 type Pair = [number, number];
 type Box = [x: number, y: number, width: number, height: number];
@@ -87,6 +88,11 @@ const ACTS: Record<FigureName, readonly [x: number, y: number, yaw: number, roll
 const MAIN_GRID: Pair = [132, 78];
 const TALL_GRID: Pair = [64, 104];
 const MINI_GRID: Pair = [34, 72];
+const MAIN_CELL: Pair = [14.4, 17];
+const TALL_CELL: Pair = [15.6, 14];
+const FIRST_TO_FALL = "Kafka";
+const FALL_DELAY_MS = 3200;
+const BLAST_REACH = 0.9;
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const phoneRatio = (screen: number, bezel: number) => screen * (1 - 2 * bezel) + 2 * bezel;
@@ -142,6 +148,9 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   );
   gl.activeTexture(gl.TEXTURE0);
 
+  const plates = new Map<boolean, readonly Plate[]>();
+  let pile: Pile | null = null;
+  let landedAt = 0;
   const loaded = new Map<string, Promise<Texture>>();
   const load = (key: string, source: () => Promise<ImageBitmap | HTMLCanvasElement>) => {
     const known = loaded.get(key);
@@ -172,7 +181,15 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
         title: group.querySelector("dt")?.textContent ?? "",
         items: [...group.querySelectorAll("dd")].map((dd) => dd.textContent ?? ""),
       }));
-      await load(`wall-${tall}`, () => drawWall(groups, tall)).then(show, console.error);
+      const grid = tall ? TALL_GRID : MAIN_GRID;
+      await load(`wall-${tall}`, async () => {
+        const wall = await drawWall(groups, grid, tall ? TALL_CELL : MAIN_CELL);
+        plates.set(tall, wall.plates);
+        return wall.canvas;
+      }).then((texture) => {
+        show(texture);
+        stackAgain();
+      }, console.error);
       return;
     }
     const main = tall ? mobile : desktop;
@@ -226,6 +243,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   tallScreen.addEventListener("change", loadScreens);
 
   let aspect = 1;
+  let plateReset = false;
   let sharpness = MAX_DPR;
   let room: { height: number; y: number }[] = [];
   const resize = () => {
@@ -237,6 +255,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     gl.viewport(0, 0, canvas.width, canvas.height);
     aspect = width / height;
     dirty = true;
+    plateReset = true;
     room = scenes.map((scene, i) => {
       const title = scene.querySelector<HTMLElement>("h1, h2");
       const text = scene.querySelector<HTMLElement>("p");
@@ -274,8 +293,8 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
         const width = Math.min(full, free.height * ratio);
         return [(width - full) / 2, free.y, width, width / ratio];
       }
-      const width = Math.min(aspect * 1.08, 1.62 * ratio);
-      return [aspect * 0.37, 0, width, width / ratio];
+      const width = Math.min(aspect * 1.14, 1.42 * ratio);
+      return [aspect * 0.37, 0.02, width, width / ratio];
     }
     if (tall) {
       const outer = phoneRatio(ratio, PHONE_BEZEL);
@@ -302,6 +321,61 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     ];
   };
 
+  const plateIds = new Map<boolean, WebGLTexture>();
+  const idsOf = (tall: boolean, list: readonly Plate[]): WebGLTexture => {
+    const known = plateIds.get(tall);
+    if (known) return known;
+    const grid = tall ? TALL_GRID : MAIN_GRID;
+    const [columns, rows] = grid;
+    const ids = new Float32Array(columns * rows * 4).fill(-1);
+    list.forEach((plate, id) => {
+      for (let row = Math.round(plate.y * rows); row < Math.round((plate.y + plate.height) * rows); row++)
+        for (
+          let column = Math.round(plate.x * columns);
+          column < Math.round((plate.x + plate.width) * columns);
+          column++
+        )
+          ids[(row * columns + column) * 4] = id;
+    });
+    const texture = dataTexture(gl, 3, grid, ids);
+    plateIds.set(tall, texture);
+    return texture;
+  };
+  function stackAgain(): void {
+    const tall = tallScreen.matches;
+    const list = plates.get(tall);
+    landedAt = 0;
+    pile = null;
+    dirty = true;
+    if (!list || item(screens, stack) === empty) return;
+    const [x, y, width, height] = boxOf(stack);
+    const free = item(room, stack);
+    pile = buildPile(
+      list,
+      width,
+      height,
+      tall
+        ? { left: -aspect * 0.97 - x, right: aspect * 0.97 - x, floor: free.y - free.height / 2 - y }
+        : { left: -aspect * 0.24 - x, right: aspect * 0.98 - x, floor: -0.96 - y },
+    );
+  }
+  const atStack = () => Math.abs(current - stack) < 0.12;
+  const onPile = (x: number, y: number): Pair => {
+    const [left, top] = boxOf(stack);
+    return [x - left, y - top];
+  };
+  const scatter = (x: number, y: number, power: number) => {
+    if (!pile || !atStack()) return;
+    const [px, py] = onPile(x, y);
+    for (const body of pile.plates.values()) {
+      const dx = body.x - px;
+      const dy = body.y - py;
+      const far = Math.max(Math.hypot(dx, dy), 0.05);
+      const force = power * 2.4 * Math.exp(-far / BLAST_REACH);
+      pile.world.kick(body, (dx / far) * force, (dy / far) * force + force * 0.5, (dx > 0 ? -1 : 1) * force * 1.6);
+    }
+  };
+
   const pointer = { x: 0, y: 0, tx: 0, ty: 0, live: false, tilted: false, push: 0 };
   const blast = { x: 0, y: 0, at: -Infinity, power: 1 };
   const hold = { on: false, charge: 0 };
@@ -318,24 +392,51 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     [blast.x, blast.y] = toWorld(event);
     blast.power = power;
     blast.at = performance.now();
+    scatter(blast.x, blast.y, power);
   };
   addEventListener(
     "pointermove",
     (event) => {
       [pointer.tx, pointer.ty] = toWorld(event);
       pointer.live = true;
+      if (!pile || event.pointerType !== "mouse") return;
+      const spot = onPile(pointer.tx, pointer.ty);
+      pile.world.drag(...spot);
+      const over = atStack() && isFree(event) && pile.world.pick(...spot);
+      root.style.cursor = carrying ? "grabbing" : over ? "grab" : "";
     },
     { passive: true },
   );
   addEventListener("pointerdown", (event) => {
-    if (event.pointerType === "mouse" && event.button === 0 && isFree(event)) hold.on = true;
+    if (event.pointerType !== "mouse" || event.button !== 0 || !isFree(event)) return;
+    const spot = onPile(...toWorld(event));
+    const plate = atStack() ? pile?.world.pick(...spot) : undefined;
+    if (!plate) {
+      hold.on = true;
+      return;
+    }
+    carrying = true;
+    root.style.cursor = "grabbing";
+    pile?.world.grab(plate, ...spot);
   });
+  let carrying = false;
+  const letGo = () => {
+    if (!carrying) return;
+    carrying = false;
+    root.style.cursor = "";
+    pile?.world.drop();
+  };
+  addEventListener("pointercancel", letGo);
   addEventListener("pointerup", (event) => {
+    letGo();
     if (!hold.on) return;
     hold.on = false;
     explode(event, 1 + hold.charge * 1.5);
   });
-  addEventListener("blur", () => (hold.on = false));
+  addEventListener("blur", () => {
+    hold.on = false;
+    letGo();
+  });
   addEventListener("click", (event) => {
     if ((event as PointerEvent).pointerType === "touch" && isFree(event)) explode(event, 1.2);
   });
@@ -361,6 +462,10 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     pointer.tx = x * aspect * 0.9;
     pointer.ty = 0.35 - y * 0.6;
     pointer.tilted = true;
+    if (pile) {
+      pile.world.gravity.x = x * 2.4;
+      pile.world.stir();
+    }
     pointer.live = false;
     wake();
   });
@@ -393,7 +498,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   };
   const drawSwarm = ({ boxes, turns, textures, lit, depth, grid, radius, bezel, satellite, figure }: Swarm) => {
     gl.uniform1f(shards.at("uKid"), satellite ? 1 : 0);
-    gl.uniform1f(shards.at("uPush"), satellite || current < 0.2 ? 0 : pointer.push * PUSH);
+    gl.uniform1f(shards.at("uPush"), satellite || current < 0.2 || atStack() ? 0 : pointer.push * PUSH);
     gl.uniform4f(shards.at("uBoxA"), ...boxes[0]);
     gl.uniform4f(shards.at("uBoxB"), ...boxes[1]);
     gl.uniform2f(shards.at("uRotA"), ...turns[0]);
@@ -415,6 +520,16 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
       gl.bindTexture(gl.TEXTURE_2D, paint);
       gl.uniform1f(shards.at("uTile"), tile);
       gl.uniform4f(shards.at("uAct"), ...ACTS[figure]);
+    }
+    const wall = satellite ? 0 : textures[0] === screens[stack] ? 1 : textures[1] === screens[stack] ? 2 : 0;
+    const list = plates.get(tallScreen.matches);
+    const standing = wall && list ? pile : null;
+    gl.uniform1f(shards.at("uWall"), standing ? wall : 0);
+    if (standing && list) {
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D, idsOf(tallScreen.matches, list));
+      gl.uniform4fv(shards.at("uMoves"), standing.moves);
+      gl.uniform2fv(shards.at("uPivots"), standing.pivots);
     }
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, grid[0] * grid[1]);
   };
@@ -531,6 +646,22 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     if (now - activeAt < IDLE_MS) drift += dt;
     movePointer(drift, dt, still);
 
+    if (plateReset || (pile && Math.abs(current - stack) >= 1 && landedAt)) {
+      plateReset = false;
+      stackAgain();
+    }
+    if (pile && atStack()) {
+      landedAt ||= now;
+      const first = [...pile.plates].find(([id]) => plates.get(tallScreen.matches)?.[id]?.text === FIRST_TO_FALL)?.[1];
+      if (first && !first.free && !still && gap === 0 && now - landedAt > FALL_DELAY_MS)
+        pile.world.kick(first, 0.12, 0, -1.4);
+      if (pile.world.active) {
+        pile.world.advance(dt);
+        pile.sync();
+        dirty = true;
+      }
+    }
+
     const quiet =
       gap === 0 &&
       now - born > INTRO_MS &&
@@ -556,7 +687,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     else if (index === 0) flight = Math.max(flight, teased);
 
     const turnOf = (i: number): Pair => {
-      if (i === stack) return [pointer.x * 0.07 - (tallScreen.matches ? 0 : 0.12), -pointer.y * 0.05];
+      if (i === stack) return [0, 0];
       if (i === 0) return [pointer.x * 0.05, -pointer.y * 0.03];
       if (i === last && !tallScreen.matches) return [pointer.x * 0.16 - 0.3, -pointer.y * 0.07];
       if (tallScreen.matches) return [pointer.x * 0.2, -0.05];

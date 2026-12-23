@@ -12,6 +12,9 @@ uniform highp sampler2D uSpots;
 uniform sampler2D uPaint;
 uniform float uForm,uTile;
 uniform vec4 uAct;
+uniform float uWall;
+uniform vec4 uMoves[24];
+uniform vec2 uPivots[24];
 out vec2 vUv;
 out vec3 vPos,vN;
 out float vMix,vFly;
@@ -38,6 +41,19 @@ vUv=mid+lc;
 mat3 RA=turn(uRotA),RB=turn(uRotB);
 vec3 a=RA*vec3((mid-.5)*uBoxA.zw*vec2(1,-1),0)+vec3(uBoxA.xy,uZ.x);
 vec3 b=RB*vec3((mid-.5)*uBoxB.zw*vec2(1,-1),0)+vec3(uBoxB.xy,uZ.y);
+float tip=0.,shown=1.;
+if(uWall>.5){
+int plate=int(texelFetch(uSpots,ivec2(cell),0).x);
+bool first=uWall<1.5;
+if(plate<0)shown=first?e:1.-e;
+else{
+vec4 move=uMoves[plate];
+vec2 pin=uPivots[plate],l=(mid-.5)*(first?uBoxA.zw:uBoxB.zw)*vec2(1,-1)-pin;
+l=pin+move.xy+mat2(cos(move.z),sin(move.z),-sin(move.z),cos(move.z))*l;
+if(first){a=RA*vec3(l,move.w)+vec3(uBoxA.xy,uZ.x);tip=move.z*(1.-e);}
+else{b=RB*vec3(l,move.w)+vec3(uBoxB.xy,uZ.y);tip=move.z*e;}
+}
+}
 vec3 c=mix(a,b,e);
 vPaint=vec4(0);
 vec3 M=vec3(0);
@@ -112,7 +128,9 @@ R=axis(ax,hit*(s3-.5)*9.)*R;
 vec2 size=mix(uBoxA.zw,uBoxB.zw,e)*(1.+.12*fly*burst)*(1.-.45*pull);
 size=mix(size,ms,k);
 mat3 RM=turn(mix(mix(uRotA,uRotB,e),mr,k));
-vec3 P=c+RM*R*vec3(lc*size*vec2(1,-1),0);
+vec2 q=lc*size*vec2(1,-1)*shown;
+q=mat2(cos(tip),sin(tip),-sin(tip),cos(tip))*q;
+vec3 P=c+RM*R*vec3(q,0);
 vN=RM*R*vec3(0,0,1);
 vPos=P;vMix=smoothstep(.38,.62,lt);vFly=max(max(max(fly,near),min(hit*1.6,1.)),min(pull*1.5,1.));
 float D=3.2,w=D-P.z;
