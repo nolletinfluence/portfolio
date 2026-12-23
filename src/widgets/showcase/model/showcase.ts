@@ -1,5 +1,6 @@
 import { clamp, prefersReducedMotion } from "@shared/lib";
 import { paintIcon } from "./icon";
+import { CONTEXT } from "./gl";
 import { runStage } from "./stage";
 
 const SCENE_STYLES = ["opacity", "transform", "--off"];
@@ -60,6 +61,10 @@ export function initShowcase(root: HTMLElement): void {
     if (scene && scene !== target && !scene.classList.contains("is-on")) goTo(scenes.indexOf(scene), "instant");
   });
 
+  if (!root.querySelector<HTMLCanvasElement>("[data-canvas]")?.getContext("webgl2", CONTEXT)) {
+    root.classList.add("is-flat");
+    return;
+  }
   root.classList.add("is-live");
   const start = Math.max(indexOf(location.hash), 0);
   scenes[start]?.classList.add("is-on");

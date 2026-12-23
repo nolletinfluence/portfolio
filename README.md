@@ -70,6 +70,10 @@ Copy lives in `model/scenes.ts`, product colours in `entities/project`, the shad
 
 With `prefers-reduced-motion` every effect resolves to its final frame. Without JavaScript, all content stays visible; if scripts never start, the page falls back to its static state after 4 s.
 
+## Loading
+
+Fonts come from the site itself (Astro fonts, downloaded from Google at build time) with metric-matched fallbacks. The stage reads the portrait from the image already on the page, so it is downloaded once; product screens load one by one, nearest first.
+
 ## Development
 
 Requires Node 22.23.4 or newer.

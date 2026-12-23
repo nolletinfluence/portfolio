@@ -3,7 +3,7 @@ import shadowFragment from "../shaders/shadow.frag.glsl?raw";
 import shadowVertex from "../shaders/shadow.vert.glsl?raw";
 import shardsFragment from "../shaders/shards.frag.glsl?raw";
 import shardsVertex from "../shaders/shards.vert.glsl?raw";
-import { createProgram, createTexture, imageTexture, loadBitmap, type Texture } from "./gl";
+import { CONTEXT, createProgram, createTexture, elementBitmap, imageTexture, loadBitmap, type Texture } from "./gl";
 import { paintIcon } from "./icon";
 import { drawMark } from "./mark";
 import { buildRelief, RELIEF_SIZE } from "./relief";
@@ -62,13 +62,9 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   const canvas = root.querySelector<HTMLCanvasElement>("[data-canvas]");
   const wipe = root.querySelector<HTMLElement>("[data-wipe]");
   const name = root.querySelector<HTMLElement>("h1");
-  const gl = canvas?.getContext("webgl2", {
-    antialias: true,
-    alpha: true,
-    premultipliedAlpha: true,
-    powerPreference: "high-performance",
-  });
-  if (!canvas || !wipe || !name || !gl) throw new Error("showcase: WebGL 2 is not available");
+  const portrait = root.querySelector<HTMLImageElement>("[data-portrait]");
+  const gl = canvas?.getContext("webgl2", CONTEXT);
+  if (!canvas || !wipe || !name || !portrait || !gl) throw new Error("showcase: WebGL 2 is not available");
 
   let stopped = false;
   canvas.addEventListener("webglcontextlost", () => {
@@ -96,7 +92,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
-  const photo = await loadBitmap(item(scenes, 0).dataset["desktop"] ?? "");
+  const photo = await elementBitmap(portrait);
   if (stopped) return;
   const face = imageTexture(gl, photo);
   const blank = document.createElement("canvas");
@@ -125,28 +121,37 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     );
     return texture;
   };
-  const loadScreens = () => {
+  const loadScreen = async (i: number): Promise<void> => {
+    const scene = item(scenes, i);
+    if (i === 0 || i === last) return;
     const tall = tallScreen.matches;
-    scenes.forEach((scene, i) => {
-      if (i === 0 || i === last) return;
-      const { desktop = "", mobile = "" } = scene.dataset;
-      const show = (texture: Texture) => {
-        if (tallScreen.matches === tall) screens[i] = texture;
-      };
-      if (i === stack) {
-        const groups = [...scene.querySelectorAll("[data-group]")].map((group) => ({
-          title: group.querySelector("dt")?.textContent ?? "",
-          items: [...group.querySelectorAll("dd")].map((dd) => dd.textContent ?? ""),
-        }));
-        load(`wall-${tall}`, () => drawWall(groups, tall)).then(show, console.error);
-        return;
-      }
-      const main = tall ? mobile : desktop;
-      load(main, () => loadBitmap(main)).then(show, console.error);
-      if (!tall) load(mobile, () => loadBitmap(mobile)).then((texture) => (minis[i] = texture), console.error);
-    });
+    const { desktop = "", mobile = "" } = scene.dataset;
+    const show = (texture: Texture) => {
+      if (tallScreen.matches === tall) screens[i] = texture;
+    };
+    if (i === stack) {
+      const groups = [...scene.querySelectorAll("[data-group]")].map((group) => ({
+        title: group.querySelector("dt")?.textContent ?? "",
+        items: [...group.querySelectorAll("dd")].map((dd) => dd.textContent ?? ""),
+      }));
+      await load(`wall-${tall}`, () => drawWall(groups, tall)).then(show, console.error);
+      return;
+    }
+    const main = tall ? mobile : desktop;
+    await Promise.all([
+      load(main, () => loadBitmap(main)).then(show, console.error),
+      tall || load(mobile, () => loadBitmap(mobile)).then((texture) => (minis[i] = texture), console.error),
+    ]);
   };
-  loadScreens();
+  const loadScreens = async (): Promise<void> => {
+    const from = Math.max(
+      scenes.findIndex((scene) => scene.classList.contains("is-on")),
+      0,
+    );
+    const order = scenes.map((_, i) => i).sort((a, b) => Math.abs(a - from) - Math.abs(b - from));
+    for (const i of order) await loadScreen(i);
+  };
+  void loadScreens();
   tallScreen.addEventListener("change", loadScreens);
 
   gl.useProgram(shards.handle);
@@ -361,6 +366,8 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
       shownScene = index;
       page.setProperty("--now", item(tones, index).bg);
       page.setProperty("--next", item(tones, index + 1).bg);
+      void loadScreen(index);
+      void loadScreen(index + 1);
     }
     const reach = Math.hypot(aspect, 1) * canvas.clientHeight * 0.95;
     const from = ((target[0] / aspect) * 0.5 + 0.5) * 100;

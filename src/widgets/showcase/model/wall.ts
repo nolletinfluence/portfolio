@@ -1,5 +1,3 @@
-const FACE = '"Golos Text", sans-serif';
-
 export interface WallGroup {
   readonly title: string;
   readonly items: readonly string[];
@@ -9,8 +7,9 @@ export async function drawWall(groups: readonly WallGroup[], phone: boolean): Pr
   const width = phone ? 1000 : 1900;
   const size = phone ? 92 : 148;
   const label = phone ? 34 : 44;
-  const itemFont = `600 ${size}px ${FACE}`;
-  const labelFont = `500 ${label}px ${FACE}`;
+  const face = getComputedStyle(document.body).fontFamily;
+  const itemFont = `600 ${size}px ${face}`;
+  const labelFont = `500 ${label}px ${face}`;
   await Promise.allSettled([
     document.fonts.load(itemFont, "Go"),
     document.fonts.load(labelFont, groups.map((group) => group.title).join("")),

@@ -48,10 +48,31 @@ export function createTexture(gl: WebGL2RenderingContext, upload: () => void): W
 
 const LOAD_TIMEOUT_MS = 12000;
 
-export async function loadBitmap(src: string): Promise<ImageBitmap> {
+export const CONTEXT: WebGLContextAttributes = {
+  antialias: true,
+  alpha: true,
+  premultipliedAlpha: true,
+  powerPreference: "high-performance",
+};
+
+const premultiplied = (source: ImageBitmapSource) => createImageBitmap(source, { premultiplyAlpha: "premultiply" });
+
+async function download(src: string): Promise<Blob> {
   const response = await fetch(src, { signal: AbortSignal.timeout(LOAD_TIMEOUT_MS) });
   if (!response.ok) throw new Error(`showcase: ${src} ${response.status}`);
-  return createImageBitmap(await response.blob(), { premultiplyAlpha: "premultiply" });
+  return response.blob();
+}
+
+export async function loadBitmap(src: string): Promise<ImageBitmap> {
+  return premultiplied(await download(src).catch(() => download(src)));
+}
+
+export async function elementBitmap(image: HTMLImageElement): Promise<ImageBitmap> {
+  const late = new Promise<never>((_, reject) => {
+    setTimeout(() => reject(new Error(`showcase: ${image.src} timed out`)), LOAD_TIMEOUT_MS);
+  });
+  await Promise.race([image.decode(), late]);
+  return premultiplied(image);
 }
 
 export function imageTexture(gl: WebGL2RenderingContext, image: ImageBitmap | HTMLCanvasElement): Texture {
