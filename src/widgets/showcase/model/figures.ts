@@ -134,7 +134,7 @@ export function buildFigure(name: FigureName, columns: number, rows: number, bac
   for (let i = 0; i < total; i++) {
     const spare = i >= points.length;
     const [x, y] = points[spare ? (i * 7919) % points.length : i] ?? [0.5, 0.5];
-    spots.set([x * 2 - 1, 1 - y * 2, back ? -1 : spare ? -0.5 : 1, 0], i * LAYERS);
+    spots.set([x * 2 - 1, 1 - y * 2, 0, 0], i * LAYERS);
     const from = at(x, y);
     const shade = back ? 0.7 : 1;
     for (let c = 0; c < 3; c++) paint[i * LAYERS + c] = (data[from + c] ?? 0) * shade;

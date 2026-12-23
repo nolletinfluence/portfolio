@@ -7,6 +7,7 @@ export interface Bounds {
   readonly left: number;
   readonly right: number;
   readonly floor: number;
+  readonly ceiling: number;
 }
 
 export interface Pile {
@@ -18,7 +19,6 @@ export interface Pile {
 }
 
 const WALL = 2;
-const CEILING = 3;
 const LIFT = 0.004;
 
 export function buildPile(plates: readonly Plate[], width: number, height: number, bounds: Bounds): Pile {
@@ -31,13 +31,14 @@ export function buildPile(plates: readonly Plate[], width: number, height: numbe
     pivots.set([x, y], i * 2);
     if (plate.loose) loose.set(i, makeBody(x, y, (plate.width * width) / 2, (plate.height * height) / 2));
   });
-  const { left, right, floor } = bounds;
+  const { left, right, floor, ceiling } = bounds;
   const middle = (left + right) / 2;
   const world = new World([
     ...loose.values(),
     makeBody(middle, floor - WALL, right - left + WALL, WALL, true),
-    makeBody(left - WALL, floor + CEILING, WALL, CEILING * 2, true),
-    makeBody(right + WALL, floor + CEILING, WALL, CEILING * 2, true),
+    makeBody(middle, ceiling + WALL, right - left + WALL, WALL, true),
+    makeBody(left - WALL, (floor + ceiling) / 2, WALL, ceiling - floor, true),
+    makeBody(right + WALL, (floor + ceiling) / 2, WALL, ceiling - floor, true),
   ]);
   const sync = () => {
     for (const [i, body] of loose)

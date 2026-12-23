@@ -93,6 +93,8 @@ const TALL_CELL: Pair = [15.6, 14];
 const FIRST_TO_FALL = "Kafka";
 const FALL_DELAY_MS = 3200;
 const BLAST_REACH = 0.9;
+const CEILING = 1.06;
+const TILT_PULL = 2.4;
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const phoneRatio = (screen: number, bezel: number) => screen * (1 - 2 * bezel) + 2 * bezel;
@@ -187,8 +189,9 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
         plates.set(tall, wall.plates);
         return wall.canvas;
       }).then((texture) => {
+        const fresh = screens[stack] !== texture;
         show(texture);
-        stackAgain();
+        if (fresh || !pile) stackAgain();
       }, console.error);
       return;
     }
@@ -244,6 +247,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
 
   let aspect = 1;
   let plateReset = false;
+  let measured: Pair = [0, 0];
   let sharpness = MAX_DPR;
   let room: { height: number; y: number }[] = [];
   const resize = () => {
@@ -255,7 +259,8 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     gl.viewport(0, 0, canvas.width, canvas.height);
     aspect = width / height;
     dirty = true;
-    plateReset = true;
+    if (width !== measured[0] || height !== measured[1]) plateReset = true;
+    measured = [width, height];
     room = scenes.map((scene, i) => {
       const title = scene.querySelector<HTMLElement>("h1, h2");
       const text = scene.querySelector<HTMLElement>("p");
@@ -269,7 +274,10 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   };
   new ResizeObserver(resize).observe(canvas);
   resize();
-  void document.fonts.ready.then(resize);
+  void document.fonts.ready.then(() => {
+    plateReset = true;
+    resize();
+  });
 
   const boxOf = (i: number): Box => {
     const { ratio } = item(screens, i);
@@ -347,6 +355,8 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     landedAt = 0;
     pile = null;
     dirty = true;
+    carrying = false;
+    root.style.cursor = "";
     if (!list || item(screens, stack) === empty) return;
     const [x, y, width, height] = boxOf(stack);
     const free = item(room, stack);
@@ -355,9 +365,15 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
       width,
       height,
       tall
-        ? { left: -aspect * 0.97 - x, right: aspect * 0.97 - x, floor: free.y - free.height / 2 - y }
-        : { left: -aspect * 0.24 - x, right: aspect * 0.98 - x, floor: -0.96 - y },
+        ? {
+            left: -aspect * 0.97 - x,
+            right: aspect * 0.97 - x,
+            floor: free.y - free.height / 2 - y,
+            ceiling: CEILING - y,
+          }
+        : { left: -aspect * 0.24 - x, right: aspect * 0.98 - x, floor: -0.96 - y, ceiling: CEILING - y },
     );
+    pile.world.gravity.x = tilt.x * TILT_PULL;
   }
   const atStack = () => Math.abs(current - stack) < 0.12;
   const onPile = (x: number, y: number): Pair => {
@@ -408,7 +424,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     { passive: true },
   );
   addEventListener("pointerdown", (event) => {
-    if (event.pointerType !== "mouse" || event.button !== 0 || !isFree(event)) return;
+    if (event.pointerType !== "mouse" || event.button !== 0 || event.ctrlKey || !isFree(event)) return;
     const spot = onPile(...toWorld(event));
     const plate = atStack() ? pile?.world.pick(...spot) : undefined;
     if (!plate) {
@@ -463,7 +479,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     pointer.ty = 0.35 - y * 0.6;
     pointer.tilted = true;
     if (pile) {
-      pile.world.gravity.x = x * 2.4;
+      pile.world.gravity.x = x * TILT_PULL;
       pile.world.stir();
     }
     pointer.live = false;

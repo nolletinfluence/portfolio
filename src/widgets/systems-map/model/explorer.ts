@@ -232,6 +232,7 @@ export function initExplorer(root: HTMLElement): ((id: NodeId) => void) | undefi
 
   return (id) => {
     stopTour();
+    live?.setAttribute("aria-live", "off");
     select(id);
   };
 }

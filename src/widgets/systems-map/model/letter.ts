@@ -24,6 +24,8 @@ export function initLetter(root: HTMLElement, visit: (id: NodeId) => void): void
 
   const lines = JSON.parse(steps.textContent ?? "[]") as string[];
   const telegram = forward.href;
+  const panel = root.querySelector<HTMLElement>("[data-body-wrap]");
+  let following = true;
   let run = 0;
   let letters: HTMLElement[] = [];
 
@@ -40,6 +42,7 @@ export function initLetter(root: HTMLElement, visit: (id: NodeId) => void): void
     for (const letter of letters) letter.remove();
     letters = [];
     root.classList.remove("is-sending", "is-returning");
+    panel?.setAttribute("aria-live", "polite");
   };
 
   const toRoot = (x: number, y: number): Point => {
@@ -98,6 +101,7 @@ export function initLetter(root: HTMLElement, visit: (id: NodeId) => void): void
     const alive = () => mine === run && root.isConnected;
     clear();
     forward.hidden = true;
+    following = true;
     root.classList.add("is-sending");
     const letter = makeLetter(text);
     letter.style.transform = place(letter, centre("app"));
@@ -115,7 +119,7 @@ export function initLetter(root: HTMLElement, visit: (id: NodeId) => void): void
         await Promise.all(flights);
         if (!alive()) return;
       }
-      visit(stop.at);
+      if (following) visit(stop.at);
       status.textContent = lines[i] ?? "";
       if (i < ROUTE.length - 1) await pause(DWELL_MS);
       if (!alive()) return;
@@ -123,15 +127,23 @@ export function initLetter(root: HTMLElement, visit: (id: NodeId) => void): void
 
     root.classList.remove("is-returning");
     letter.classList.add("is-delivered");
+    panel?.setAttribute("aria-live", "polite");
     forward.href = `${telegram}?text=${encodeURIComponent(text)}`;
     forward.hidden = false;
   };
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    input.blur();
+    if (matchMedia("(pointer: coarse)").matches) input.blur();
     void send(input.value.trim() || input.placeholder);
   });
+  root.addEventListener(
+    "click",
+    ({ target }) => {
+      if (target instanceof Element && target.closest(".node, [data-chip], [data-go], [data-step]")) following = false;
+    },
+    { capture: true },
+  );
   let width = window.innerWidth;
   window.addEventListener("resize", () => {
     if (window.innerWidth === width) return;
