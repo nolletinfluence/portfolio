@@ -46,6 +46,23 @@ export function createTexture(gl: WebGL2RenderingContext, upload: () => void): W
   return handle;
 }
 
+export function dataTexture(
+  gl: WebGL2RenderingContext,
+  unit: number,
+  [width, height]: readonly [number, number],
+  data: Float32Array | Uint8Array,
+): WebGLTexture {
+  const handle = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, handle);
+  if (data instanceof Float32Array)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, width, height, 0, gl.RGBA, gl.FLOAT, data);
+  else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+  for (const side of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, side, gl.NEAREST);
+  for (const side of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, side, gl.CLAMP_TO_EDGE);
+  return handle;
+}
+
 const LOAD_TIMEOUT_MS = 12000;
 
 export const CONTEXT: WebGLContextAttributes = {

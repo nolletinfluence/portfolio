@@ -3,6 +3,7 @@ precision highp float;
 in vec2 vUv;
 in vec3 vPos,vN;
 in float vMix,vFly;
+in vec4 vPaint;
 uniform sampler2D uA,uB,uRelief;
 uniform vec2 uFace;
 uniform float uGloss;
@@ -48,11 +49,12 @@ return vec4(pow(r,vec3(1./2.2)),1)*edge*mix(smoothstep(1.,.78,uv.y),1.,lit);
 void main(){
 vec4 a=uFace.x<0.?screen(uA,vUv,uBoxA,uRadius.x,uBezel.x):face(uA,vUv,uFace.x);
 vec4 b=uFace.y<0.?screen(uB,vUv,uBoxB,uRadius.y,uBezel.y):face(uB,vUv,uFace.y);
-vec4 c=mix(a,b,vMix);
+vec4 c=mix(mix(a,b,vMix),vec4(vPaint.rgb,1.),vPaint.a);
 if(c.a<.02)discard;
 vec3 n=normalize(vN);
 float g=abs(n.z);
 float sh=mix(1.,.45+.65*g,vFly);
-c.rgb=c.rgb*sh+vec3(1.)*pow(abs(dot(n,normalize(vec3(.4,.5,.75)))),26.)*.5*vFly*c.a*uGloss;
+sh=mix(sh,.86+.14*g,vPaint.a);
+c.rgb=c.rgb*sh+vec3(1.)*pow(abs(dot(n,normalize(vec3(.4,.5,.75)))),26.)*.5*vFly*c.a*uGloss*(1.-vPaint.a*.8);
 o=c;
 }

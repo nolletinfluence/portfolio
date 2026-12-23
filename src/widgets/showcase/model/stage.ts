@@ -3,7 +3,17 @@ import shadowFragment from "../shaders/shadow.frag.glsl?raw";
 import shadowVertex from "../shaders/shadow.vert.glsl?raw";
 import shardsFragment from "../shaders/shards.frag.glsl?raw";
 import shardsVertex from "../shaders/shards.vert.glsl?raw";
-import { CONTEXT, createProgram, createTexture, elementBitmap, imageTexture, loadBitmap, type Texture } from "./gl";
+import { buildFigure, type Figure, type FigureName } from "./figures";
+import {
+  CONTEXT,
+  createProgram,
+  createTexture,
+  dataTexture,
+  elementBitmap,
+  imageTexture,
+  loadBitmap,
+  type Texture,
+} from "./gl";
 import { paintIcon } from "./icon";
 import { drawMark } from "./mark";
 import { buildRelief, RELIEF_SIZE } from "./relief";
@@ -22,6 +32,7 @@ interface Swarm {
   readonly radius: Pair;
   readonly bezel: Pair;
   readonly satellite: boolean;
+  readonly figure: FigureName | undefined;
 }
 
 const TALL = "(max-aspect-ratio: 1/1)";
@@ -30,7 +41,6 @@ const SETTLE_MS = 420;
 const INTRO_MS = 2900;
 const LIGHT_MS = 2200;
 const BLAST_MS = 4000;
-const SHAPES = 7;
 const UNLIT = -1;
 const IDLE_MS = 15000;
 const TILT_DEGREES = 22;
@@ -55,6 +65,29 @@ const MINI_LIFT = 0.17;
 const PUSH = 0.45;
 
 const item = <T>(list: readonly T[], index: number): T => list[index] as T;
+const BURST = 0;
+const PLANET = 3;
+const GALAXY = 6;
+const FIGURE = 7;
+const FIGURES: Partial<Record<string, FigureName | "planet">> = {
+  works: "coin",
+  send: "plane",
+  mervey: "planet",
+  bd: "head",
+  carpal: "car",
+  younee: "ticket",
+};
+const ACTS: Record<FigureName, readonly [x: number, y: number, yaw: number, roll: number]> = {
+  coin: [0, 0, Math.PI * 2, 0],
+  plane: [1.9, 0.75, 1.1, 0.35],
+  head: [0, 0, 2.6, 0],
+  car: [2.2, 0, 0.7, 0],
+  ticket: [0, 0, 2, -1.1],
+};
+const MAIN_GRID: Pair = [132, 78];
+const TALL_GRID: Pair = [64, 104];
+const MINI_GRID: Pair = [34, 72];
+
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const phoneRatio = (screen: number, bezel: number) => screen * (1 - 2 * bezel) + 2 * bezel;
 
@@ -129,6 +162,11 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     const show = (texture: Texture) => {
       if (tallScreen.matches === tall) screens[i] = texture;
     };
+    const { name: figure } = flightTo(i);
+    if (figure) {
+      troupeOf(figure, tall ? TALL_GRID : MAIN_GRID, false);
+      if (!tall) troupeOf(figure, MINI_GRID, true);
+    }
     if (i === stack) {
       const groups = [...scene.querySelectorAll("[data-group]")].map((group) => ({
         title: group.querySelector("dt")?.textContent ?? "",
@@ -151,13 +189,41 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     const order = scenes.map((_, i) => i).sort((a, b) => Math.abs(a - from) - Math.abs(b - from));
     for (const i of order) await loadScreen(i);
   };
-  void loadScreens();
-  tallScreen.addEventListener("change", loadScreens);
 
   gl.useProgram(shards.handle);
   gl.uniform1i(shards.at("uA"), 0);
   gl.uniform1i(shards.at("uB"), 1);
   gl.uniform1i(shards.at("uRelief"), 2);
+  gl.uniform1i(shards.at("uSpots"), 3);
+  gl.uniform1i(shards.at("uPaint"), 4);
+
+  interface Troupe {
+    readonly spots: WebGLTexture;
+    readonly paint: WebGLTexture;
+    readonly tile: number;
+  }
+  const troupes = new Map<string, Troupe>();
+  const troupeOf = (name: FigureName, grid: Pair, back: boolean): Troupe => {
+    const key = `${name}-${grid[0]}`;
+    const known = troupes.get(key);
+    if (known) return known;
+    const figure: Figure = buildFigure(name, grid[0], grid[1], back);
+    const made: Troupe = {
+      spots: dataTexture(gl, 3, grid, figure.spots),
+      paint: dataTexture(gl, 4, grid, figure.paint),
+      tile: figure.tile,
+    };
+    troupes.set(key, made);
+    return made;
+  };
+  const flightTo = (i: number): { mode: number; name?: FigureName } => {
+    const name = FIGURES[item(scenes, i).id];
+    if (name === "planet") return { mode: PLANET };
+    if (name) return { mode: FIGURE, name };
+    return { mode: i === stack ? GALAXY : BURST };
+  };
+  void loadScreens();
+  tallScreen.addEventListener("change", loadScreens);
 
   let aspect = 1;
   let sharpness = MAX_DPR;
@@ -325,7 +391,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     gl.depthMask(true);
     gl.useProgram(shards.handle);
   };
-  const drawSwarm = ({ boxes, turns, textures, lit, depth, grid, radius, bezel, satellite }: Swarm) => {
+  const drawSwarm = ({ boxes, turns, textures, lit, depth, grid, radius, bezel, satellite, figure }: Swarm) => {
     gl.uniform1f(shards.at("uKid"), satellite ? 1 : 0);
     gl.uniform1f(shards.at("uPush"), satellite || current < 0.2 ? 0 : pointer.push * PUSH);
     gl.uniform4f(shards.at("uBoxA"), ...boxes[0]);
@@ -341,6 +407,15 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     gl.bindTexture(gl.TEXTURE_2D, textures[0].handle);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, textures[1].handle);
+    if (figure) {
+      const { spots, paint, tile } = troupeOf(figure, grid, satellite);
+      gl.activeTexture(gl.TEXTURE3);
+      gl.bindTexture(gl.TEXTURE_2D, spots);
+      gl.activeTexture(gl.TEXTURE4);
+      gl.bindTexture(gl.TEXTURE_2D, paint);
+      gl.uniform1f(shards.at("uTile"), tile);
+      gl.uniform4f(shards.at("uAct"), ...ACTS[figure]);
+    }
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, grid[0] * grid[1]);
   };
 
@@ -360,7 +435,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   };
 
   const paintPage = (index: number, travel: number, target: Box, still: boolean) => {
-    const spread = clamp((travel - 0.24) / 0.46, 0, 1);
+    const spread = clamp((travel - 0.16) / 0.42, 0, 1);
     const near = index + (still ? Number(travel >= 0.5) : Number(spread > 0.5));
     if (shownScene !== index) {
       shownScene = index;
@@ -508,7 +583,9 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     gl.uniform1f(shards.at("uT"), flight);
     gl.uniform1f(shards.at("uAmp"), still ? 0 : 1);
     gl.uniform1f(shards.at("uTime"), time);
-    gl.uniform1f(shards.at("uMode"), a === b ? 0 : a % SHAPES);
+    const { mode, name: figure } = a === b ? { mode: BURST } : flightTo(b);
+    gl.uniform1f(shards.at("uMode"), mode);
+    gl.uniform1f(shards.at("uForm"), 1 - clamp(teased / TEASE_PEAK, 0, 1));
     gl.uniform1f(shards.at("uHold"), hold.charge < 0.002 ? 0 : hold.charge);
     gl.uniform2f(shards.at("uPointer"), pointer.x, pointer.y);
     gl.uniform4f(shards.at("uHit"), blast.x, blast.y, clamp(age, 0, 9), age < BLAST_MS / 1000 ? blast.power : 0);
@@ -523,10 +600,11 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
       textures: [item(screens, a), item(screens, b)],
       lit: [litOf(a), litOf(b)],
       depth: [0, 0],
-      grid: tallScreen.matches ? [64, 104] : [132, 78],
+      grid: tallScreen.matches ? TALL_GRID : MAIN_GRID,
       radius: framed(tallScreen.matches ? 0.078 : 0.04),
       bezel: framed(tallScreen.matches ? PHONE_BEZEL : 0),
       satellite: false,
+      figure,
     });
 
     const miniA = minis[a] ?? minis[b];
@@ -548,10 +626,11 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
         textures: [miniA, miniB],
         lit: [UNLIT, UNLIT],
         depth,
-        grid: [34, 72],
+        grid: MINI_GRID,
         radius: [0.08, 0.08],
         bezel: [MINI_BEZEL, MINI_BEZEL],
         satellite: true,
+        figure,
       });
     }
 

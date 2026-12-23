@@ -8,9 +8,14 @@ uniform vec4 uHit;
 uniform float uMode,uKid,uHold;
 uniform vec4 uBoxA,uBoxB;
 uniform vec2 uRotA,uRotB,uZ;
+uniform highp sampler2D uSpots;
+uniform sampler2D uPaint;
+uniform float uForm,uTile;
+uniform vec4 uAct;
 out vec2 vUv;
 out vec3 vPos,vN;
 out float vMix,vFly;
+out vec4 vPaint;
 const float PI=3.14159265;
 float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -22,7 +27,8 @@ vec2 cell=vec2(gl_InstanceID%cols,gl_InstanceID/cols);
 vec2 mid=(cell+.5)/uGrid;
 float s1=hash(cell+3.1),s2=hash(cell+71.7),s3=hash(cell+151.3);
 float wave=noise(mid*vec2(5.,4.)+2.)*.55+(uBoxB.x>uBoxA.x?1.-mid.x:mid.x)*.3+s1*.15;
-float stag=uMode<.5?.5:.24;
+bool figure=uMode>6.5;
+float stag=uMode<.5?.5:figure?mix(.5,.14,uForm):.24;
 float lt=clamp((uT-wave*stag)/(1.-stag),0.,1.);
 float e=lt*lt*lt*(lt*(lt*6.-15.)+10.);
 float fly=sin(PI*lt);
@@ -33,46 +39,53 @@ mat3 RA=turn(uRotA),RB=turn(uRotB);
 vec3 a=RA*vec3((mid-.5)*uBoxA.zw*vec2(1,-1),0)+vec3(uBoxA.xy,uZ.x);
 vec3 b=RB*vec3((mid-.5)*uBoxB.zw*vec2(1,-1),0)+vec3(uBoxB.xy,uZ.y);
 vec3 c=mix(a,b,e);
+vPaint=vec4(0);
 vec3 M=vec3(0);
 vec2 mr=mix(uRotA,uRotB,e),ms=vec2(0);
 float S=min(1.,uAspect*1.05),turnT=uT*5.+uTime*.35,solid=0.,k=0.;
 if(uMode>.5){
 k=smoothstep(0.,.8,fly);
 float la=mid.x*PI*2.+turnT,h=.5-mid.y;
-if(uMode<1.5){
-float q=pow(mid.y,1.4),rr=(.92-.78*q)*S+s1*.1;
-la+=mid.y*5.+uT*5.;
-M=vec3(rr*sin(la)+sin(mid.y*4.+turnT)*.12,h*2.3,rr*cos(la)*.9);
-mr=vec2(la,0);ms=vec2(3.4*rr,2.2);
-}else if(uMode<2.5){
-float x=(mid.x-.5)*uAspect*3.2,w=x*1.9/S+turnT*1.3,sl=1.18/S*sin(w);
-M=vec3(x,sin(w)*.27+h*mix(.8,.3,uKid)-uKid*.66,cos(w)*.62);
-mr=vec2(atan(sl),0.);ms=vec2(uAspect*3.3*sqrt(1.+sl*sl),mix(.82,.31,uKid));solid=1.-uKid;
-if(uKid>.5){M.y+=(s1-.5)*.3;M.z+=(s2-.5)*.3;ms=vec2(.6,1.1)*S;}
+if(figure){
+k=smoothstep(.12,.72,fly)*uForm;
+ivec2 id=ivec2(cell);
+vec4 spot=texelFetch(uSpots,id,0);
+float way=uT-.5,yaw=way*uAct.z+sin(uTime*.6)*.1,roll=way*uAct.w,R0=.76*min(1.,uAspect*1.14);
+float loose=step(uAspect<1.?.98:.988,s3)+uKid;
+vec2 flat2=mat2(cos(roll),sin(roll),-sin(roll),cos(roll))*spot.xy*R0;
+M=turn(vec2(yaw,-.08))*vec3(flat2,0.);
+if(loose>.5){float o=s1*PI*2.+uTime*.25*(.4+s2),far=R0*(1.02+s2*s2*.75);M=vec3(cos(o)*far*1.1,sin(o)*far*.92,(s3-.5)*1.1+sin(o*2.)*.2);}
+M.xy+=way*uAct.xy*min(1.,uAspect);
+mr=vec2(yaw,-.08);ms=uTile*R0*uGrid*(loose>.5?.62:1.03);solid=k*(1.-min(loose,1.));
+vPaint=vec4(texelFetch(uPaint,id,0).rgb,k);
 }else if(uMode<3.5){
-if(uKid<.5){float R0=.74*S,ph=h*PI;M=R0*vec3(cos(ph)*sin(la),sin(ph),cos(ph)*cos(la));mr=vec2(la,-ph);ms=vec2(PI*2.*R0*cos(ph),PI*R0)*.96;solid=1.;}
-else{float rr=(1.02+mid.y*.34)*S,l=la*1.4+s1*.3;M=vec3(rr*sin(l),rr*cos(l)*-.3+(s2-.5)*.03,rr*cos(l)*.95);M.xy=mat2(.94,-.34,.34,.94)*M.xy;ms=vec2(.5,1.)*S;}
-}else if(uMode<4.5){
-float z=mod(mid.y*6.+uT*7.+s1*.35,6.)-3.8,l=mid.x*PI*2.+z*.35+uTime*.1;
-M=vec3(cos(l)*max(uAspect*.62,.6),sin(l)*.86,z);ms=vec2(1.7,1.);
-}else if(uMode<5.5){
-M=vec3((s3*2.-1.)*uAspect*1.25,1.5-mod(s1*3.+uT*(2.2+s2*2.4)+uTime*.12,3.),s2*2.2-1.2);
-M.x+=sin(uT*9.+s1*20.)*.09;ms=mix(uBoxA.zw,uBoxB.zw,e)*1.9;
+float ringed=uAspect<1.?step(.84,mid.y):uKid;
+if(ringed<.5){
+float ph=(.5-(uAspect<1.?mid.y/.84:mid.y))*PI,R0=.7*S;
+vec3 dir=vec3(cos(ph)*sin(la),sin(ph),cos(ph)*cos(la));
+M=R0*dir;mr=vec2(la,-ph);ms=vec2(PI*2.*R0*cos(ph),PI*R0*(uAspect<1.?1.19:1.))*.98;solid=1.;
+vec3 g=vec3(cos(ph)*sin(mid.x*PI*2.),sin(ph),cos(ph)*cos(mid.x*PI*2.))*1.9+4.;
+float land=noise(g.xy*1.2+g.z)*.55+noise(g.yz*2.3+g.x*.7)*.3+noise(g.zx*5.+g.y)*.15;
+land=max(smoothstep(.5,.52,land),step(.9,abs(sin(ph))+noise(g.xz*4.)*.06));
+vPaint=vec4(mix(vec3(.07),vec3(1.,.97,.93),land),k);
+}
+else{float rr=(.98+s2*.36)*S,l=la*1.4+s1*.3;vPaint=vec4(mix(vec3(1.),vec3(.06),step(.7,s3)),k);M=vec3(rr*sin(l),rr*cos(l)*-.3+(s2-.5)*.03,rr*cos(l)*.95);M.xy=mat2(.94,-.34,.34,.94)*M.xy;ms=vec2(.5,1.)*S;}
 }else{
 float rr=(.1+1.35*pow(s1,.7))*S,l=-rr*3.4/S+floor(s2*3.)*2.0944+turnT*1.6/(rr/S+.55)+(s3-.5)*.75;
 M=vec3(rr*cos(l),rr*sin(l)*.4+(s3-.5)*.1/(rr+.3),rr*sin(l)*.95);
 M.xy=mat2(.95,.31,-.31,.95)*M.xy;ms=mix(uBoxA.zw,uBoxB.zw,e)*.85;
 }
 }
-float burst=uMode<.5?1.:0.;
+float burst=uMode<.5||figure?1.:0.;
 float ang=noise(mid*3.+uTime*.05)*PI*4.;
 float spin=fly*(.5+s2*.9)*(uBoxB.x>uBoxA.x?-1.:1.);
 vec2 pivot=mix(uBoxA.xy,uBoxB.xy,e);
-if(uMode<.5){
+if(burst>.5){
 c.xy-=pivot;
 c.xy=mat2(cos(spin),sin(spin),-sin(spin),cos(spin))*c.xy*(1.+fly*(.05+s3*.35));
 c.xy+=pivot+vec2(cos(ang),sin(ang))*fly*(.08+.24*s1);
 c.z+=fly*(s2*s2*s2*2.7-.35+s3*.4);
+if(figure)c=mix(c,M,k);
 }else{
 c=mix(c,M,k);
 c+=(vec3(s1,s2,s3)-.5)*fly*(1.-k)*.8;
