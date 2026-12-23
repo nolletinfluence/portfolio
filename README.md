@@ -50,7 +50,8 @@ The home page is one sticky stage driven by scroll (`widgets/showcase`). Every p
 - **Stack.** Technology names are drawn to a 2D canvas (`model/wall.ts`), used as a texture and assembled from shards. The same list is in the HTML for search engines and screen readers.
 - **Touch and mouse.** A tap or a click sends a shock wave through the shards. Holding the mouse pulls them into the pointer, and releasing it throws them back harder.
 - **Fallbacks.** Reduced motion swaps scenes without flights. Without WebGL 2 or JavaScript, or when the browser drops the WebGL context, the page is a plain vertical list with images. A settled scene stops redrawing. `#works`, `#stack` and `#contact` open the matching scene.
-- **Contact.** The closing portrait is printed in ink on the page colour in the shader, so the light on the face is the page itself.
+- **Contact.** The closing portrait (`portrait-print.webp`) is plain ink with transparency, made from the hero photo, so the face is the page colour itself.
+- **Tilt and keys.** On devices that report orientation without a prompt, tilting the phone moves the light. Arrow and page keys step one scene at a time.
 - **Pace.** The stage lowers its resolution on slow devices, rests when nobody touches the page, and hints at the first flight with a few falling shards.
 
 Copy lives in `model/scenes.ts`, product colours in `entities/project`, the shaders in `shaders/`.

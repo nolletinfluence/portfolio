@@ -32,6 +32,8 @@ const BLAST_MS = 4000;
 const SHAPES = 7;
 const UNLIT = -1;
 const IDLE_MS = 15000;
+const TILT_DEGREES = 22;
+const TILT_STEP = 0.05;
 const TEASE_DELAY_MS = 1600;
 const TEASE_MS = 2800;
 const TEASE_EVERY_MS = 7000;
@@ -50,10 +52,6 @@ const PHONE_GAP = 14;
 
 const item = <T>(list: readonly T[], index: number): T => list[index] as T;
 const smooth = (t: number) => t * t * (3 - 2 * t);
-const channels = (hex: string): [number, number, number] => {
-  const value = parseInt(hex.slice(1), 16);
-  return [(value >> 16) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
-};
 const phoneRatio = (screen: number, bezel: number) => screen * (1 - 2 * bezel) + 2 * bezel;
 
 export async function runStage(root: HTMLElement, onLost: () => void): Promise<void> {
@@ -81,7 +79,6 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   const tones = scenes.map((scene) => ({ bg: scene.dataset["bg"] ?? "", ink: scene.dataset["ink"] ?? "" }));
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const tallScreen = matchMedia(TALL);
-  const paper = channels(item(tones, last).bg);
   const isFace = (i: number) => i === 0 || i === last;
   const isBare = (i: number) => isFace(i) || i === stack;
 
@@ -102,7 +99,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   const blank = document.createElement("canvas");
   blank.width = blank.height = 1;
   const empty: Texture = { ...imageTexture(gl, blank), ratio: tallScreen.matches ? 0.46 : 1.86 };
-  const screens: Texture[] = scenes.map((_, i) => (isFace(i) ? face : empty));
+  const screens: Texture[] = scenes.map((_, i) => (i === 0 ? face : empty));
   let dirty = true;
   const minis: (Texture | null)[] = scenes.map(() => null);
   const relief = buildRelief(photo);
@@ -127,7 +124,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   const loadScreens = () => {
     const tall = tallScreen.matches;
     scenes.forEach((scene, i) => {
-      if (isFace(i)) return;
+      if (i === 0) return;
       const { desktop = "", mobile = "" } = scene.dataset;
       const show = (texture: Texture) => {
         if (tallScreen.matches === tall) screens[i] = texture;
@@ -138,6 +135,10 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
           items: [...group.querySelectorAll("dd")].map((dd) => dd.textContent ?? ""),
         }));
         load(`wall-${tall}`, () => drawWall(groups, tall)).then(show, console.error);
+        return;
+      }
+      if (i === last) {
+        load(desktop, () => loadBitmap(desktop)).then(show, console.error);
         return;
       }
       const main = tall ? mobile : desktop;
@@ -223,7 +224,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     ];
   };
 
-  const pointer = { x: 0, y: 0, tx: 0, ty: 0, live: false, push: 0 };
+  const pointer = { x: 0, y: 0, tx: 0, ty: 0, live: false, tilted: false, push: 0 };
   const blast = { x: 0, y: 0, at: -Infinity, power: 1 };
   const hold = { on: false, charge: 0 };
   const toWorld = (event: MouseEvent): Pair => [
@@ -271,6 +272,21 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   const progress = () =>
     clamp((scrollY - root.offsetTop) / Math.max(root.offsetHeight - canvas.clientHeight, 1), 0, 1) * last;
 
+  const tilt = { x: 0, y: 0, beta: NaN, gamma: NaN };
+  addEventListener("deviceorientation", ({ beta, gamma }) => {
+    if (beta === null || gamma === null || calm.matches || !tallScreen.matches) return;
+    if (Number.isNaN(tilt.beta)) [tilt.beta, tilt.gamma] = [beta, gamma];
+    const x = clamp((gamma - tilt.gamma) / TILT_DEGREES, -1, 1);
+    const y = clamp((beta - tilt.beta) / TILT_DEGREES, -1, 1);
+    if (Math.hypot(x - tilt.x, y - tilt.y) < TILT_STEP) return;
+    [tilt.x, tilt.y] = [x, y];
+    pointer.tx = x * aspect * 0.9;
+    pointer.ty = 0.35 - y * 0.6;
+    pointer.tilted = true;
+    pointer.live = false;
+    wake();
+  });
+
   let current = progress();
   let before = performance.now();
   let born = 0;
@@ -316,7 +332,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   };
 
   const movePointer = (time: number, dt: number, still: boolean) => {
-    if (!pointer.live) {
+    if (!pointer.live && !pointer.tilted) {
       pointer.tx = still ? -0.5 : Math.sin(time * 0.7) * aspect * 0.42 + aspect * 0.1;
       pointer.ty = still ? 0.4 : 0.25 + Math.cos(time * 0.9) * 0.35;
     }
@@ -457,7 +473,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     };
     const litOf = (i: number) => {
       if (i === 0) return clamp((current - 0.15) * 2.4, 0, 1) * 0.8;
-      return i === last ? 1 : UNLIT;
+      return UNLIT;
     };
     const boxes: [Box, Box] = [boxOf(a), boxOf(b)];
     const turns: [Pair, Pair] = [turnOf(a), turnOf(b)];
@@ -482,11 +498,10 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     gl.uniform2f(shards.at("uPointer"), pointer.x, pointer.y);
     gl.uniform4f(shards.at("uHit"), blast.x, blast.y, clamp(age, 0, 9), age < BLAST_MS / 1000 ? blast.power : 0);
     gl.uniform3f(shards.at("uLight"), pointer.x, pointer.y, 0.62);
-    gl.uniform2f(shards.at("uPrint"), Number(a === last), Number(b === last));
-    gl.uniform3f(shards.at("uPaper"), ...paper);
+    gl.uniform1f(shards.at("uGloss"), Number(b !== last));
     gl.uniform1f(shards.at("uPower"), still ? 1 : clamp((now - born) / LIGHT_MS, 0, 1));
 
-    const framed = (value: number): Pair => [a === stack ? 0 : value, b === stack ? 0 : value];
+    const framed = (value: number): Pair => [isBare(a) ? 0 : value, isBare(b) ? 0 : value];
     drawSwarm({
       boxes,
       turns,

@@ -1,9 +1,10 @@
-import { prefersReducedMotion } from "@shared/lib";
+import { clamp, prefersReducedMotion } from "@shared/lib";
 import { paintIcon } from "./icon";
 import { runStage } from "./stage";
 
 const SCENE_STYLES = ["opacity", "transform", "--off"];
 const ROOT_STYLES = ["--scene-bg", "--scene-ink"];
+const STEPS: Partial<Record<string, number>> = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 };
 const PAGE_STYLES = ["--now", "--next", "--page"];
 
 export function initShowcase(root: HTMLElement): void {
@@ -43,6 +44,15 @@ export function initShowcase(root: HTMLElement): void {
       goTo(index, prefersReducedMotion() ? "instant" : "smooth");
       scenes[index]?.focus({ preventScroll: true });
     });
+  addEventListener("keydown", (event) => {
+    const step = STEPS[event.key];
+    if (!step || isFlat() || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    if (event.repeat) return;
+    const span = root.offsetHeight - stage.offsetHeight;
+    const at = Math.round(((scrollY - root.offsetTop) / span) * (scenes.length - 1));
+    goTo(clamp(at + step, 0, scenes.length - 1), prefersReducedMotion() ? "instant" : "smooth");
+  });
   addEventListener("hashchange", () => goTo(indexOf(location.hash), "instant"));
   root.addEventListener("focusin", ({ target }) => {
     if (isFlat() || !(target instanceof HTMLElement) || !target.matches(":focus-visible")) return;
