@@ -50,6 +50,10 @@ const PHONE_GAP = 14;
 
 const item = <T>(list: readonly T[], index: number): T => list[index] as T;
 const smooth = (t: number) => t * t * (3 - 2 * t);
+const channels = (hex: string): [number, number, number] => {
+  const value = parseInt(hex.slice(1), 16);
+  return [(value >> 16) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
+};
 const phoneRatio = (screen: number, bezel: number) => screen * (1 - 2 * bezel) + 2 * bezel;
 
 export async function runStage(root: HTMLElement, onLost: () => void): Promise<void> {
@@ -77,6 +81,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   const tones = scenes.map((scene) => ({ bg: scene.dataset["bg"] ?? "", ink: scene.dataset["ink"] ?? "" }));
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const tallScreen = matchMedia(TALL);
+  const paper = channels(item(tones, last).bg);
   const isFace = (i: number) => i === 0 || i === last;
   const isBare = (i: number) => isFace(i) || i === stack;
 
@@ -477,6 +482,8 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     gl.uniform2f(shards.at("uPointer"), pointer.x, pointer.y);
     gl.uniform4f(shards.at("uHit"), blast.x, blast.y, clamp(age, 0, 9), age < BLAST_MS / 1000 ? blast.power : 0);
     gl.uniform3f(shards.at("uLight"), pointer.x, pointer.y, 0.62);
+    gl.uniform2f(shards.at("uPrint"), Number(a === last), Number(b === last));
+    gl.uniform3f(shards.at("uPaper"), ...paper);
     gl.uniform1f(shards.at("uPower"), still ? 1 : clamp((now - born) / LIGHT_MS, 0, 1));
 
     const framed = (value: number): Pair => [a === stack ? 0 : value, b === stack ? 0 : value];

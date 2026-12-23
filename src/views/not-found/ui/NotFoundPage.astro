@@ -1,60 +1,101 @@
 ---
-import { Button } from "@shared/ui";
+import { GlassBar } from "@shared/ui";
 ---
 
-<main class="lost">
-  <div class="wrap inner">
-    <a class="mark" href="/">
-      Nollet
+<div class="lost">
+  <GlassBar home="/" label="Разделы" class="lost-bar">
+    <a href="/details/">Подробнее</a>
+    <a href="/en/" hreflang="en" lang="en">
+      EN
     </a>
-    <h1 class="code mono">404</h1>
-    <p>Такой страницы нет. Всё, что я делаю, на главной.</p>
-    <p lang="en">This page doesn't exist. Everything I build is on the home page.</p>
+    <a class="cta" href="/#contact">
+      Написать
+    </a>
+  </GlassBar>
+  <main class="inner">
+    <h1>404</h1>
+    <p>Такой страницы нет. Всё, что я делаю, на главной</p>
+    <p lang="en">This page doesn't exist. Everything I build is on the home page</p>
     <div class="actions">
-      <Button href="/">На главную</Button>
-      <Button href="/en/" variant="ghost" lang="en">
+      <a class="go" href="/">
+        На главную
+      </a>
+      <a class="link" href="/en/" lang="en">
         Home in English
-      </Button>
+      </a>
     </div>
-  </div>
-</main>
+  </main>
+</div>
 
 <style>
+  :global(body:has(.lost)) {
+    background: var(--accent);
+  }
+
   .lost {
-    min-height: 100svh;
+    --scene-bg: var(--accent);
+    --scene-ink: var(--ink);
     display: grid;
-    place-items: center;
+    grid-template-rows: auto 1fr;
+    min-height: 100svh;
+    color: var(--ink);
+  }
+
+  .lost :global(.lost-bar) {
+    margin: 10px max(10px, 4vw - 20px) 0;
   }
 
   .inner {
     display: grid;
-    gap: 20px;
+    align-content: end;
     justify-items: start;
-    max-width: 720px;
+    gap: 12px;
+    padding: 48px clamp(20px, 4vw, 56px) clamp(28px, 5vh, 56px);
   }
 
-  .mark {
-    font-size: 21px;
+  h1 {
+    margin: 0 0 12px -0.03em;
+    font-size: clamp(180px, 46vw, 72svh);
     font-weight: 600;
-    letter-spacing: -0.03em;
-    color: var(--text);
-  }
-
-  .code {
-    font-size: clamp(96px, 20vw, 200px);
-    line-height: 1;
-    font-weight: 500;
-    color: var(--accent);
+    line-height: 0.76;
+    letter-spacing: -0.07em;
   }
 
   p {
-    color: var(--text2);
+    font-size: clamp(18px, 1.65vw, 26px);
+    line-height: 1.3;
+    text-wrap: balance;
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 8px;
+    align-items: center;
+    gap: 8px 28px;
+    margin-top: 12px;
+    font-size: 18px;
+    font-weight: 500;
+  }
+
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 56px;
+  }
+
+  .go {
+    padding: 0 26px;
+    border-radius: 28px;
+    background: var(--ink);
+    color: var(--accent);
+  }
+
+  .link {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .lost :focus-visible {
+    outline-color: var(--ink);
   }
 </style>

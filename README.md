@@ -50,18 +50,19 @@ The home page is one sticky stage driven by scroll (`widgets/showcase`). Every p
 - **Stack.** Technology names are drawn to a 2D canvas (`model/wall.ts`), used as a texture and assembled from shards. The same list is in the HTML for search engines and screen readers.
 - **Touch and mouse.** A tap or a click sends a shock wave through the shards. Holding the mouse pulls them into the pointer, and releasing it throws them back harder.
 - **Fallbacks.** Reduced motion swaps scenes without flights. Without WebGL 2 or JavaScript, or when the browser drops the WebGL context, the page is a plain vertical list with images. A settled scene stops redrawing. `#works`, `#stack` and `#contact` open the matching scene.
+- **Contact.** The closing portrait is printed in ink on the page colour in the shader, so the light on the face is the page itself.
+- **Pace.** The stage lowers its resolution on slow devices, rests when nobody touches the page, and hints at the first flight with a few falling shards.
 
-Scene colours and copy live in `model/scenes.ts`, the shaders in `shaders/`.
+Copy lives in `model/scenes.ts`, product colours in `entities/project`, the shaders in `shaders/`.
 
 ## Motion on the details page
 
-- **Phone rails.** On phones ≤820 px the projects, experience and stack groups are horizontal swipe rails with scroll snap, so the page stays short.
+- **Phone rails.** On phones ≤820 px the smaller projects, experience and stack groups are horizontal swipe rails with scroll snap, so the page stays short.
 - **Reveal.** Section headings, project cards and timeline entries fade in and rise 16 px as they come into view. Anything already above the viewport when the page opens at an anchor is shown at once.
-- **Project mockups.** Real desktop screens sit on a MacBook drawn in CSS (lid, notch, base), with the phone screen beside it; the phone lifts on hover.
+- **Project mockups.** Each project sits on its own colour with the site and the phone in slight perspective; both turn towards the viewer on hover. English pages use English screens where the product has them.
 - **Systems map.** Edges draw column by column, then packets run along them. Selecting or hovering a node lights its whole request path and dims the rest, with light pulses running along that path; Kafka shows a scrolling event log; the panel lists the node's neighbours as links and has previous/next controls; while untouched, the map tours the services on its own and pauses on hover or focus. On phones the map becomes a vertical list of layers (clients, edge, services, bus, storage) with a chip per node; tapping a chip lights its path and fills the same panel, so nothing has to be panned.
 - **Expand cards.** Smaller project cards open their details, store links and stack in place; without JavaScript everything is shown.
 - **Stack sheet.** Each tool has a line on what it is used for and the products it shipped in, derived from project tags.
-- **Magnetic buttons.** Buttons lean toward the cursor as it approaches, with the label moving further than the body; only the nearest one reacts.
 - **Roll links.** Navigation, store and footer links roll their letters up on hover.
 - **Page transition.** Moving between pages (RU ⇄ EN, the 404 page) uses native cross-document View Transitions: the old page drifts up and dims while the new one rises from the bottom; the fixed header stays put. Browsers without support, and reduced motion, get a normal page load.
 

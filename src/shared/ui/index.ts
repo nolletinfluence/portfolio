@@ -1,4 +1,3 @@
-export { default as Button } from "./Button.astro";
 export { default as Tags } from "./Tags.astro";
 export { default as GlassBar } from "./GlassBar.astro";
 export { default as SectionHead } from "./SectionHead.astro";
