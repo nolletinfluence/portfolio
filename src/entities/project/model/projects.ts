@@ -4,7 +4,7 @@ export const PROJECTS: readonly Project[] = [
   {
     id: "p2p",
     name: "P2PChat",
-    url: "https://p2pchat.io/",
+    url: { ru: "https://p2pchat.io/", en: "https://p2pchat.io/" },
     domain: "p2pchat.io",
     roles: "Fullstack / Extension",
     tier: "major",
@@ -42,7 +42,7 @@ export const PROJECTS: readonly Project[] = [
   {
     id: "send",
     name: "Send",
-    url: "https://send.mervey.io/",
+    url: { ru: "https://send.mervey.io/", en: "https://send.mervey.io/?lang=en" },
     domain: "send.mervey.io",
     roles: "Fullstack / Mobile",
     tier: "major",
@@ -74,7 +74,7 @@ export const PROJECTS: readonly Project[] = [
   {
     id: "mervey",
     name: "Mervey",
-    url: "https://mervey.io/ru",
+    url: { ru: "https://mervey.io/ru", en: "https://mervey.io/en" },
     domain: "mervey.io",
     roles: "Fullstack",
     tier: "major",
@@ -95,7 +95,7 @@ export const PROJECTS: readonly Project[] = [
   {
     id: "bd",
     name: "BestDevs",
-    url: "https://best-devs.com/",
+    url: { ru: "https://best-devs.com/", en: "https://best-devs.com/" },
     domain: "best-devs.com",
     roles: "Fullstack",
     tier: "minor",
@@ -116,7 +116,7 @@ export const PROJECTS: readonly Project[] = [
   {
     id: "carpal",
     name: "Carpal",
-    url: "https://carpal.kg/",
+    url: { ru: "https://carpal.kg/", en: "https://carpal.kg/en" },
     domain: "carpal.kg",
     roles: "Fullstack",
     tier: "minor",
@@ -134,7 +134,7 @@ export const PROJECTS: readonly Project[] = [
   {
     id: "younee",
     name: "Younee",
-    url: "https://younee.io/",
+    url: { ru: "https://younee.io/", en: "https://younee.io/" },
     domain: "younee.io",
     roles: "Frontend",
     tier: "minor",

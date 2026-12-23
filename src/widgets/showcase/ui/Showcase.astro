@@ -1,5 +1,5 @@
 ---
-import { PROJECTS, PROJECT_TONES, SHOTS } from "@entities/project";
+import { PROJECTS, PROJECT_TONES, shotsOf } from "@entities/project";
 import { CONTACT_COPY } from "@shared/config/contact";
 import { SITE } from "@shared/config/site";
 import { LOCALES, LOCALE_LABEL, localePath, pick, type Locale } from "@shared/i18n";
@@ -46,7 +46,7 @@ const other = LOCALES.find((l) => l !== locale) ?? locale;
 const details = localePath(locale, "details");
 const products = PRODUCT_SCENES.flatMap((scene) => {
   const project = PROJECTS.find((p) => p.id === scene.id);
-  return project ? [{ ...scene, ...PROJECT_TONES[scene.id], project, shots: SHOTS[scene.id] }] : [];
+  return project ? [{ ...scene, ...PROJECT_TONES[scene.id], project, shots: shotsOf(scene.id, locale) }] : [];
 });
 const count = products.length + 3;
 ---
@@ -120,7 +120,7 @@ const count = products.length + 3;
           <p class="note">{pick(did, locale)}</p>
           <a
             class="go"
-            href={project.url}
+            href={pick(project.url, locale)}
             target="_blank"
             rel="noopener"
             aria-label={`${pick(COPY.open, locale)} ${project.name}`}
@@ -418,6 +418,7 @@ const count = products.length + 3;
     pointer-events: auto;
   }
 
+  .is-live .flat-shot,
   :global(.js) .show:not(.is-flat) .flat-shot {
     display: none;
   }

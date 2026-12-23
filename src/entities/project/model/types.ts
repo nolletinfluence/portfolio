@@ -10,7 +10,7 @@ export interface ProjectLink {
 export interface Project {
   readonly id: ProjectId;
   readonly name: string;
-  readonly url: string;
+  readonly url: Localized;
   readonly domain: string;
   readonly roles: string;
   readonly tier: "major" | "minor";

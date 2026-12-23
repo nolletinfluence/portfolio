@@ -1,6 +1,6 @@
 ---
 import { ProjectMockup, type Project } from "@entities/project";
-import type { Locale } from "@shared/i18n";
+import { pick, type Locale } from "@shared/i18n";
 import { ArrowUpRight } from "@shared/ui";
 
 interface Props {
@@ -12,7 +12,7 @@ interface Props {
 const { project, locale, size } = Astro.props;
 ---
 
-<a class="shot" href={project.url} target="_blank" rel="noopener" data-reveal="up">
+<a class="shot" href={pick(project.url, locale)} target="_blank" rel="noopener" data-reveal="up">
   <ProjectMockup project={project} locale={locale} size={size}>
     {project.domain}
     <ArrowUpRight />

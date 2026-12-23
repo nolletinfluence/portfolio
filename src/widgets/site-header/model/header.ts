@@ -15,6 +15,7 @@ export function initHeader(header: HTMLElement): void {
     const el = document.getElementById(link.hash.slice(1));
     return el ? [{ link, el, fill: 0 }] : [];
   });
+  const anchor = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || header.offsetHeight;
   let lastY = scrollY;
   let y = scrollY;
   let current = -1;
@@ -22,7 +23,7 @@ export function initHeader(header: HTMLElement): void {
   onScrollFrame({
     read: () => {
       y = scrollY;
-      const line = header.offsetHeight;
+      const line = anchor + 1;
       current = -1;
       sections.forEach((section, i) => {
         const box = section.el.getBoundingClientRect();

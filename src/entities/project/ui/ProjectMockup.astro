@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import type { Locale } from "@shared/i18n";
-import { SHOTS } from "../lib/shots";
+import { shotsOf } from "../lib/shots";
 import { PROJECT_TONES } from "../model/tones";
 import type { Project } from "../model/types";
 
@@ -12,7 +12,7 @@ interface Props {
 }
 
 const { project, locale, size } = Astro.props;
-const shots = SHOTS[project.id];
+const shots = shotsOf(project.id, locale);
 const tone = PROJECT_TONES[project.id];
 const alt = {
   desktop: locale === "ru" ? `Главная страница ${project.domain}` : `${project.domain} home page`,
