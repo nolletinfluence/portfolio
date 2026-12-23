@@ -1,4 +1,4 @@
-import { TOUR } from "@entities/system-node";
+import { TOUR, type NodeId } from "@entities/system-node";
 import { forceReflow, observeHold, onceInView, prefersReducedMotion } from "@shared/lib";
 
 interface NodeInfo {
@@ -11,13 +11,13 @@ interface NodeInfo {
 
 const TOUR_MS = 5200;
 
-export function initExplorer(root: HTMLElement): void {
+export function initExplorer(root: HTMLElement): ((id: NodeId) => void) | undefined {
   const svg = root.querySelector<SVGSVGElement>("svg");
   const map = root.querySelector<HTMLElement>(".map");
   const data = root.querySelector<HTMLScriptElement>("script[data-nodes]");
   const panel = root.querySelector<HTMLElement>("[data-panel]");
   const live = root.querySelector<HTMLElement>("[data-body-wrap]");
-  if (!svg || !map || !data || !panel) return;
+  if (!svg || !map || !data || !panel) return undefined;
 
   const info = JSON.parse(data.textContent ?? "{}") as Record<string, NodeInfo>;
   const nodes = [...svg.querySelectorAll<SVGGElement>(".node")];
@@ -229,4 +229,9 @@ export function initExplorer(root: HTMLElement): void {
       0.4,
     );
   }
+
+  return (id) => {
+    stopTour();
+    select(id);
+  };
 }
