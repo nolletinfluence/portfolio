@@ -6,7 +6,6 @@ import { LOCALES, LOCALE_LABEL, localePath, pick, type Locale } from "@shared/i1
 import { PERSON } from "@shared/seo";
 import { GlassBar } from "@shared/ui";
 import portrait from "../assets/portrait.webp";
-import print from "../assets/portrait-print.webp";
 import { CONTACT_TONE, FACE_TONE, PRODUCT_SCENES, STACK_GROUPS, STACK_TONE } from "../model/scenes";
 import ShardText from "./ShardText.astro";
 
@@ -163,8 +162,7 @@ const count = products.length + 3;
         class="scene last"
         id="contact"
         tabindex="-1"
-        data-scene="face"
-        data-desktop={print.src}
+        data-scene="mark"
         data-bg={CONTACT_TONE.bg}
         data-ink={CONTACT_TONE.ink}
       >
@@ -494,14 +492,11 @@ const count = products.length + 3;
       max-width: none;
       gap: 4px;
       justify-items: center;
-      color: var(--scene-bg);
     }
 
     .is-live .ways .go {
       justify-content: center;
       width: 100%;
-      background: var(--scene-bg);
-      color: var(--scene-ink);
     }
   }
 

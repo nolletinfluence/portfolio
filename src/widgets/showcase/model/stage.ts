@@ -5,6 +5,7 @@ import shardsFragment from "../shaders/shards.frag.glsl?raw";
 import shardsVertex from "../shaders/shards.vert.glsl?raw";
 import { createProgram, createTexture, imageTexture, loadBitmap, type Texture } from "./gl";
 import { paintIcon } from "./icon";
+import { drawMark } from "./mark";
 import { buildRelief, RELIEF_SIZE } from "./relief";
 import { drawWall } from "./wall";
 
@@ -49,6 +50,9 @@ const PHONE_BEZEL = 0.014;
 const MINI_BEZEL = 0.016;
 const BAR_BOTTOM = 66;
 const PHONE_GAP = 14;
+const MARK_GAP = 32;
+const MINI_LIFT = 0.17;
+const PUSH = 0.45;
 
 const item = <T>(list: readonly T[], index: number): T => list[index] as T;
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -79,8 +83,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   const tones = scenes.map((scene) => ({ bg: scene.dataset["bg"] ?? "", ink: scene.dataset["ink"] ?? "" }));
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const tallScreen = matchMedia(TALL);
-  const isFace = (i: number) => i === 0 || i === last;
-  const isBare = (i: number) => isFace(i) || i === stack;
+  const isBare = (i: number) => i === 0 || i === stack || i === last;
 
   const shards = createProgram(gl, shardsVertex, shardsFragment);
   const shadow = createProgram(gl, shadowVertex, shadowFragment);
@@ -99,7 +102,8 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   const blank = document.createElement("canvas");
   blank.width = blank.height = 1;
   const empty: Texture = { ...imageTexture(gl, blank), ratio: tallScreen.matches ? 0.46 : 1.86 };
-  const screens: Texture[] = scenes.map((_, i) => (i === 0 ? face : empty));
+  const mark = imageTexture(gl, drawMark(item(tones, last).ink));
+  const screens: Texture[] = scenes.map((_, i) => (i === 0 ? face : i === last ? mark : empty));
   let dirty = true;
   const minis: (Texture | null)[] = scenes.map(() => null);
   const relief = buildRelief(photo);
@@ -124,7 +128,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   const loadScreens = () => {
     const tall = tallScreen.matches;
     scenes.forEach((scene, i) => {
-      if (i === 0) return;
+      if (i === 0 || i === last) return;
       const { desktop = "", mobile = "" } = scene.dataset;
       const show = (texture: Texture) => {
         if (tallScreen.matches === tall) screens[i] = texture;
@@ -135,10 +139,6 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
           items: [...group.querySelectorAll("dd")].map((dd) => dd.textContent ?? ""),
         }));
         load(`wall-${tall}`, () => drawWall(groups, tall)).then(show, console.error);
-        return;
-      }
-      if (i === last) {
-        load(desktop, () => loadBitmap(desktop)).then(show, console.error);
         return;
       }
       const main = tall ? mobile : desktop;
@@ -166,12 +166,15 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     gl.viewport(0, 0, canvas.width, canvas.height);
     aspect = width / height;
     dirty = true;
-    room = scenes.map((scene) => {
-      const top = scene.querySelector<HTMLElement>("h1, h2")?.offsetTop ?? height / 2;
-      return {
-        height: Math.max(((top - BAR_BOTTOM - 2 * PHONE_GAP) / height) * 2, 0.2),
-        y: 1 - (top + BAR_BOTTOM) / height,
-      };
+    room = scenes.map((scene, i) => {
+      const title = scene.querySelector<HTMLElement>("h1, h2");
+      const text = scene.querySelector<HTMLElement>("p");
+      const ways = scene.querySelector<HTMLElement>(".ways");
+      const free = title?.offsetTop ?? height / 2;
+      const from = i === last && text ? text.offsetTop + text.offsetHeight : BAR_BOTTOM;
+      const to = i === last && ways ? ways.offsetTop : free;
+      const gap = i === last ? MARK_GAP : PHONE_GAP;
+      return { height: Math.max(((to - from - 2 * gap) / height) * 2, 0.2), y: 1 - (from + to) / height };
     });
   };
   new ResizeObserver(resize).observe(canvas);
@@ -182,13 +185,17 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     const { ratio } = item(screens, i);
     const free = item(room, i);
     const tall = tallScreen.matches;
-    if (isFace(i)) {
+    if (i === 0) {
       if (tall) {
-        const size = Math.min((i ? 2.7 : 3.1) * aspect, i ? 1.75 : 1.9);
-        return [0, i ? -1.02 + size / 2 : 0.745 - size * 0.33, size, size];
+        const size = Math.min(3.1 * aspect, 1.9);
+        return [0, 0.745 - size * 0.33, size, size];
       }
       const size = Math.min(2.25, aspect * 1.95);
-      return [aspect * (i ? 0.5 : 0.1), -1.03 + size / 2, size, size];
+      return [aspect * 0.1, -1.03 + size / 2, size, size];
+    }
+    if (i === last) {
+      const size = tall ? Math.min(free.height, aspect * 1.6) : Math.min(1.36, aspect * 0.8);
+      return tall ? [0, free.y, size, size] : [aspect * 0.5, -0.04, size, size];
     }
     if (i === stack) {
       if (tall) {
@@ -315,6 +322,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   };
   const drawSwarm = ({ boxes, turns, textures, lit, depth, grid, radius, bezel, satellite }: Swarm) => {
     gl.uniform1f(shards.at("uKid"), satellite ? 1 : 0);
+    gl.uniform1f(shards.at("uPush"), satellite || current < 0.2 ? 0 : pointer.push * PUSH);
     gl.uniform4f(shards.at("uBoxA"), ...boxes[0]);
     gl.uniform4f(shards.at("uBoxB"), ...boxes[1]);
     gl.uniform2f(shards.at("uRotA"), ...turns[0]);
@@ -467,7 +475,8 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
 
     const turnOf = (i: number): Pair => {
       if (i === stack) return [pointer.x * 0.07 - (tallScreen.matches ? 0 : 0.12), -pointer.y * 0.05];
-      if (isFace(i)) return [pointer.x * 0.05, -pointer.y * 0.03];
+      if (i === 0) return [pointer.x * 0.05, -pointer.y * 0.03];
+      if (i === last && !tallScreen.matches) return [pointer.x * 0.16 - 0.3, -pointer.y * 0.07];
       if (tallScreen.matches) return [pointer.x * 0.2, -0.05];
       return [(i % 2 ? -0.3 : 0.3) + pointer.x * 0.09, -pointer.y * 0.07 + 0.03];
     };
@@ -493,7 +502,6 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     gl.uniform1f(shards.at("uAmp"), still ? 0 : 1);
     gl.uniform1f(shards.at("uTime"), time);
     gl.uniform1f(shards.at("uMode"), a === b ? 0 : a % SHAPES);
-    gl.uniform1f(shards.at("uPush"), current < 0.2 ? 0 : pointer.push);
     gl.uniform1f(shards.at("uHold"), hold.charge < 0.002 ? 0 : hold.charge);
     gl.uniform2f(shards.at("uPointer"), pointer.x, pointer.y);
     gl.uniform4f(shards.at("uHit"), blast.x, blast.y, clamp(age, 0, 9), age < BLAST_MS / 1000 ? blast.power : 0);
@@ -519,16 +527,20 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     const ready = (isBare(a) || minis[a]) && (isBare(b) || minis[b]);
     if (!tallScreen.matches && a !== b && ready && miniA && miniB) {
       const small: [Box, Box] = [miniOf(a, b), miniOf(b, a)];
+      const liftOf = (i: number, side: 0 | 1): number =>
+        isBare(i) ? -0.1 : MINI_LIFT - Math.sin(turns[side][0]) * (small[side][0] - boxes[side][0]);
+      const depth: Pair = [liftOf(a, 0), liftOf(b, 1)];
+      if (flight === 0 || flight === 1) gl.clear(gl.DEPTH_BUFFER_BIT);
       withShadows(() => {
-        if (!isBare(a)) drawShadow(small[0], turns[0], 0.16, 0.3 * leaving);
-        if (!isBare(b)) drawShadow(small[1], turns[1], 0.16, 0.3 * landing);
+        if (!isBare(a)) drawShadow(small[0], turns[0], depth[0] - 0.12, 0.3 * leaving);
+        if (!isBare(b)) drawShadow(small[1], turns[1], depth[1] - 0.12, 0.3 * landing);
       });
       drawSwarm({
         boxes: small,
         turns,
         textures: [miniA, miniB],
         lit: [UNLIT, UNLIT],
-        depth: [isBare(a) ? -0.1 : 0.3, isBare(b) ? -0.1 : 0.3],
+        depth,
         grid: [34, 72],
         radius: [0.08, 0.08],
         bezel: [MINI_BEZEL, MINI_BEZEL],
