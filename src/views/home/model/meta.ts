@@ -1,13 +1,14 @@
+import { workRefs } from "@entities/project";
 import { pick, type Locale } from "@shared/i18n";
 
 const META = {
   title: {
-    ru: "Азим Боркоев — fullstack-разработчик: Go, веб и мобильные приложения",
-    en: "Azim Borkoev — full-stack developer: Go, web and mobile apps",
+    ru: "Азим Боркоев — fullstack-разработчик в Бишкеке: Go, Next.js, Flutter",
+    en: "Azim Borkoev — full-stack developer in Bishkek: Go, Next.js, Flutter",
   },
   description: {
-    ru: "Азим Боркоев (nollet), fullstack-разработчик из Бишкека. Веду продукты от идеи до последнего деплоя: архитектура, бэкенд на Go, веб и мобильные приложения, серверы. P2PChat, Send, Mervey.",
-    en: "Azim Borkoev (nollet), a full-stack developer from Bishkek. I take products from idea to the last deploy: architecture, Go backends, web and mobile apps, servers. P2PChat, Send, Mervey.",
+    ru: "Люди пишут, звонят и платят через мой код. Проекты: P2PChat, Send, Mervey. Открыт к работе в штате и по контракту, удалённо или с релокацией.",
+    en: "People chat, call and pay through my code. Projects: P2PChat, Send, Mervey. Open to full-time and contract work, remote or with relocation.",
   },
   ogAlt: {
     ru: "Портрет Азима Боркоева. Fullstack-разработчик",
@@ -22,6 +23,7 @@ export function homeMeta(locale: Locale) {
     title: pick(META.title, locale),
     description: pick(META.description, locale),
     ogAlt: pick(META.ogAlt, locale),
+    works: workRefs(locale),
     skipLabel: pick(META.skip, locale),
   };
 }

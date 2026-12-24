@@ -3,7 +3,7 @@ import { Font } from "astro:assets";
 import "../styles/tokens.css";
 import "../styles/base.css";
 import "../styles/motion.css";
-import { Seo } from "@shared/seo";
+import { Seo, type WorkRef } from "@shared/seo";
 import type { Locale } from "@shared/i18n";
 
 interface Props {
@@ -14,9 +14,11 @@ interface Props {
   page?: string;
   skipLabel?: string;
   noindex?: boolean;
+  works?: readonly WorkRef[];
+  crumb?: string;
 }
 
-const { locale, title, description, ogAlt, page, skipLabel, noindex = false } = Astro.props;
+const { locale, title, description, ogAlt, page, skipLabel, noindex = false, works = [], crumb } = Astro.props;
 const BOOT_TIMEOUT_MS = 4000;
 const subsets = locale === "ru" ? ["latin", "cyrillic"] : ["latin"];
 ---
@@ -40,6 +42,8 @@ const subsets = locale === "ru" ? ["latin", "cyrillic"] : ["latin"];
       ogAlt={ogAlt}
       {...(page && { page })}
       noindex={noindex}
+      works={works}
+      {...(crumb && { crumb })}
     />
     <meta name="theme-color" content="#000000" />
     <meta name="color-scheme" content="dark" />

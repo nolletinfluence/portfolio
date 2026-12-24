@@ -80,7 +80,7 @@ const count = products.length + 3;
           src={portrait.src}
           width={portrait.width}
           height={portrait.height}
-          alt=""
+          alt={pick(PERSON.name, locale)}
           fetchpriority="high"
         />
         <p class="role">{pick(COPY.role, locale)}</p>
@@ -108,7 +108,7 @@ const count = products.length + 3;
           <Image
             class="flat-shot"
             src={shots.desktop}
-            alt=""
+            alt={pick({ ru: `Скриншот ${project.name}`, en: `${project.name} screenshot` }, locale)}
             widths={[480, 720, 960, 1600]}
             sizes="(max-width: 980px) 92vw, 900px"
             loading="lazy"

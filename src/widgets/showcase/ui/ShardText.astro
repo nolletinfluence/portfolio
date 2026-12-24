@@ -23,9 +23,7 @@ const words = text.split(" ").map((word) =>
       {i > 0 && " "}
       <span class="word">
         {word.map(({ char, style }) => (
-          <span class="shard" style={style}>
-            {char}
-          </span>
+          <span class="shard" data-char={char} style={style} />
         ))}
       </span>
     </>
@@ -42,5 +40,9 @@ const words = text.split(" ").map((word) =>
     display: inline-block;
     transform: translate(calc(var(--off, 0) * var(--x)), calc(var(--off, 0) * var(--y)))
       rotate(calc(var(--off, 0) * var(--r)));
+  }
+
+  .shard::before {
+    content: attr(data-char);
   }
 </style>

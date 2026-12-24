@@ -11,9 +11,7 @@ const chars = [...text].map((c) => (c === " " ? "\u00a0" : c));
   <span class="visually-hidden">{text}</span>
   <span class="roll-row" aria-hidden="true">
     {chars.map((char, i) => (
-      <span class="roll-c" data-c={char} style={`--i:${i}`}>
-        {char}
-      </span>
+      <span class="roll-c" data-c={char} style={`--i:${i}`} />
     ))}
   </span>
 </span>
@@ -33,8 +31,12 @@ const chars = [...text].map((c) => (c === " " ? "\u00a0" : c));
     transition-delay: calc(var(--i) * 14ms);
   }
 
+  .roll-c::before,
   .roll-c::after {
     content: attr(data-c);
+  }
+
+  .roll-c::after {
     position: absolute;
     top: 100%;
     left: 0;
