@@ -10,8 +10,8 @@ const META = {
     en: "Azim Borkoev (nollet), a full-stack developer from Bishkek. I take products from idea to the last deploy: architecture, Go backends, web and mobile apps, servers. P2PChat, Send, Mervey.",
   },
   ogAlt: {
-    ru: "Портрет Азима Боркоева рассыпается на осколки. Fullstack-разработчик",
-    en: "Azim Borkoev's portrait breaking into shards. Full-stack developer",
+    ru: "Портрет Азима Боркоева. Fullstack-разработчик",
+    en: "Portrait of Azim Borkoev. Full-stack developer",
   },
   skip: { ru: "К работам", en: "Skip to work" },
 } as const;

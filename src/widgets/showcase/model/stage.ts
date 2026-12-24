@@ -105,10 +105,9 @@ const phoneRatio = (screen: number, bezel: number) => screen * (1 - 2 * bezel) +
 export async function runStage(root: HTMLElement, onLost: () => void): Promise<void> {
   const canvas = root.querySelector<HTMLCanvasElement>("[data-canvas]");
   const wipe = root.querySelector<HTMLElement>("[data-wipe]");
-  const name = root.querySelector<HTMLElement>("h1");
   const portrait = root.querySelector<HTMLImageElement>("[data-portrait]");
   const gl = canvas?.getContext("webgl2", CONTEXT);
-  if (!canvas || !wipe || !name || !portrait || !gl) throw new Error("showcase: WebGL 2 is not available");
+  if (!canvas || !wipe || !portrait || !gl) throw new Error("showcase: WebGL 2 is not available");
 
   let stopped = false;
   canvas.addEventListener("webglcontextlost", () => {
@@ -635,11 +634,6 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
       scene.style.transform = still || shown === 0 ? "none" : `translateY(${-offset * 120}px)`;
       if (i && !still && shown > 0) scene.style.setProperty("--off", String((1 - shown) ** 1.5));
     });
-    if (current < 0.3) {
-      const box = name.getBoundingClientRect();
-      name.style.setProperty("--lx", `${((pointer.x / aspect) * 0.5 + 0.5) * canvas.clientWidth - box.left}px`);
-      name.style.setProperty("--ly", `${(0.5 - pointer.y * 0.5) * canvas.clientHeight - box.top}px`);
-    }
   };
 
   const teaseAt = (now: number): number => {
@@ -790,7 +784,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     gl.uniform1f(shards.at("uHold"), hold.charge < 0.002 ? 0 : hold.charge);
     gl.uniform2f(shards.at("uPointer"), pointer.x, pointer.y);
     gl.uniform4f(shards.at("uHit"), blast.x, blast.y, clamp(age, 0, 9), age < BLAST_MS / 1000 ? blast.power : 0);
-    gl.uniform3f(shards.at("uLight"), pointer.x, pointer.y, 0.62);
+    gl.uniform3f(shards.at("uLight"), pointer.x, pointer.y, 1.1);
     gl.uniform1f(shards.at("uGloss"), Number(b !== last));
     gl.uniform1f(shards.at("uPower"), still ? 1 : clamp((now - born) / LIGHT_MS, 0, 1));
 

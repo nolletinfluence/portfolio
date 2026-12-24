@@ -12,8 +12,8 @@ const META = {
     en: "What Azim Borkoev built in P2PChat, Send, Mervey and other products, how his Go and Kafka systems are put together, where he worked and with which technologies.",
   },
   ogAlt: {
-    ru: "Портрет Азима Боркоева рассыпается на осколки. Fullstack-разработчик",
-    en: "Azim Borkoev's portrait breaking into shards. Full-stack developer",
+    ru: "Портрет Азима Боркоева. Fullstack-разработчик",
+    en: "Portrait of Azim Borkoev. Full-stack developer",
   },
   skip: { ru: "К работам", en: "Skip to work" },
 } as const;
