@@ -1,4 +1,4 @@
-<a href="https://nollet.dev"><img src="public/og-en.png" alt="NOLLET. Azim Borkoev, full-stack developer" width="100%"></a>
+<a href="https://nollet.dev"><img src="src/shared/seo/assets/og-en.png" alt="Portrait of Azim Borkoev, full-stack developer" width="100%"></a>
 
 <p align="center">
   <a href="https://nollet.dev"><b>nollet.dev</b></a> ·

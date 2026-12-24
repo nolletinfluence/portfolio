@@ -3,6 +3,8 @@ import { SITE } from "../config/site";
 import { DEFAULT_LOCALE, LOCALES, OG_LOCALE, localePath, pick, type Locale } from "../i18n";
 import { PERSON } from "./person";
 import { profileJsonLd } from "./json-ld";
+import shareEn from "./assets/og-en.png";
+import shareRu from "./assets/og-ru.png";
 
 interface Props {
   locale: Locale;
@@ -15,7 +17,8 @@ interface Props {
 
 const { locale, title, description, ogAlt, page = "", noindex = false } = Astro.props;
 const url = new URL(localePath(locale, page), SITE.origin).href;
-const image = `${SITE.origin}/og-${locale}.png`;
+const share = pick({ ru: shareRu, en: shareEn }, locale);
+const image = new URL(share.src, SITE.origin).href;
 const alternates = LOCALES.filter((l) => l !== locale);
 ---
 
@@ -45,8 +48,8 @@ const alternates = LOCALES.filter((l) => l !== locale);
 ))}
 <meta property="og:image" content={image} />
 <meta property="og:image:type" content="image/png" />
-<meta property="og:image:width" content="1200" />
-<meta property="og:image:height" content="630" />
+<meta property="og:image:width" content={String(share.width)} />
+<meta property="og:image:height" content={String(share.height)} />
 <meta property="og:image:alt" content={ogAlt} />
 {!noindex && (
   <>
