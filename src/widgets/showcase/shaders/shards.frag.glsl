@@ -49,12 +49,13 @@ vec3 p=vec3(vPos.xy,n.z*.12);
 vec3 L=uLight-p;
 float d2=dot(L,L);
 L/=sqrt(d2);
-float dif=max((dot(n,L)+.38)/1.38,0.);dif*=dif*.35+.65;
-float att=uPower/(.75+d2*.3);
-vec3 dark=al*(.05+.09*uPower+1.02*dif*att);
+float dif=max((dot(n,L)+.7)/1.7,0.);
+float att=1./(.86+d2*.12);
+float m=mix(.5,1.,min(dif*dif*att*1.2,1.))*uPower;
+vec3 dark=al*m*pow(vec3(1.,.84,.7),vec3(1.-m));
 vec3 day=al*(.62+.6*dif);
+day/=1.+day*.18;
 vec3 r=mix(dark,day,lit);
-r=r/(1.+r*.18);
 return vec4(pow(r,vec3(1./2.2)),1)*edge*mix(smoothstep(1.,.78,uv.y),1.,lit);
 }
 void main(){

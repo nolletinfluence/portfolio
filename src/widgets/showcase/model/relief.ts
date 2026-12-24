@@ -66,7 +66,7 @@ export function buildRelief(photo: CanvasImageSource): Uint8Array {
   for (let i = 0; i < S * S; i++) {
     const y = Math.floor(i / S) / S;
     const chin = 1 - clamp((y - 0.5) * 14, 0, 1);
-    base[i] = (base[i] ?? 0) + ((softLum[i] ?? 0) - 0.7) * (softSkin[i] ?? 0) * 0.036 * chin;
+    base[i] = (base[i] ?? 0) + ((softLum[i] ?? 0) - 0.7) * (softSkin[i] ?? 0) * 0.012 * chin;
   }
   const surface = blur(base, 2);
 
