@@ -16,9 +16,21 @@ interface Props {
   noindex?: boolean;
   works?: readonly WorkRef[];
   crumb?: string;
+  shareTitle?: string;
 }
 
-const { locale, title, description, ogAlt, page, skipLabel, noindex = false, works = [], crumb } = Astro.props;
+const {
+  locale,
+  title,
+  description,
+  ogAlt,
+  page,
+  skipLabel,
+  noindex = false,
+  works = [],
+  crumb,
+  shareTitle = title,
+} = Astro.props;
 const BOOT_TIMEOUT_MS = 4000;
 const subsets = locale === "ru" ? ["latin", "cyrillic"] : ["latin"];
 ---
@@ -38,6 +50,7 @@ const subsets = locale === "ru" ? ["latin", "cyrillic"] : ["latin"];
     <Seo
       locale={locale}
       title={title}
+      shareTitle={shareTitle}
       description={description}
       ogAlt={ogAlt}
       {...(page && { page })}

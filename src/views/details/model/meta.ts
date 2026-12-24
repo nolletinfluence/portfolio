@@ -5,8 +5,8 @@ export const DETAILS_PAGE = "details";
 
 const META = {
   title: {
-    ru: "Опыт и проекты: Go, Kafka, Next.js, Flutter — Азим Боркоев",
-    en: "Experience and projects: Go, Kafka, Next.js, Flutter — Azim Borkoev",
+    ru: "Азим Боркоев, опыт и проекты. Go, Kafka, Next.js, Flutter",
+    en: "Azim Borkoev, experience and projects. Go, Kafka, Next.js, Flutter",
   },
   description: {
     ru: "Что именно сделал Азим Боркоев в P2PChat, Send, Mervey и других продуктах, как устроены его системы на Go и Kafka, где работал и с какими технологиями.",

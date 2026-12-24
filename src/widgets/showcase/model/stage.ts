@@ -327,7 +327,7 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
       return [0, free.y, width, width / outer];
     }
     const width = Math.min(aspect * 1.02, 1.45 * ratio);
-    return [(i % 2 ? 1 : -1) * aspect * 0.36, 0.05, width, width / ratio];
+    return [(i % 2 ? 1 : -1) * aspect * 0.31, 0.05, width, width / ratio];
   };
 
   const miniOf = (i: number, other: number): Box => {

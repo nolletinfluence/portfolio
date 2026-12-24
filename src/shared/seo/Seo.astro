@@ -17,9 +17,20 @@ interface Props {
   noindex?: boolean;
   works?: readonly WorkRef[];
   crumb?: string;
+  shareTitle?: string;
 }
 
-const { locale, title, description, ogAlt, page = "", noindex = false, works = [], crumb } = Astro.props;
+const {
+  locale,
+  title,
+  description,
+  ogAlt,
+  page = "",
+  noindex = false,
+  works = [],
+  crumb,
+  shareTitle = title,
+} = Astro.props;
 const url = new URL(localePath(locale, page), SITE.origin).href;
 const share = pick({ ru: shareRu, en: shareEn }, locale);
 const image = new URL(share.src, SITE.origin).href;
@@ -49,7 +60,7 @@ const alternates = LOCALES.filter((l) => l !== locale);
 <meta name="author" content={pick(PERSON.name, locale)} />
 <meta property="og:type" content={noindex ? "website" : "profile"} />
 <meta property="og:site_name" content={SITE.handle} />
-<meta property="og:title" content={title} />
+<meta property="og:title" content={shareTitle} />
 <meta property="og:description" content={description} />
 {!noindex && <meta property="og:url" content={url} />}
 <meta property="og:locale" content={pick(OG_LOCALE, locale)} />
@@ -69,7 +80,7 @@ const alternates = LOCALES.filter((l) => l !== locale);
   </>
 )}
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content={title} />
+<meta name="twitter:title" content={shareTitle} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={image} />
 <meta name="twitter:image:alt" content={ogAlt} />

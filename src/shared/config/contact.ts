@@ -1,7 +1,7 @@
 export const CONTACT_COPY = {
   title: { ru: "Напишите мне", en: "Get in touch" },
   hire: {
-    ru: "Живу в Бишкеке. Открыт к работе в штате и по контракту, удалённо или с релокацией",
-    en: "Based in Bishkek. Open to full-time and contract work, remote or with relocation",
+    ru: "Я в Бишкеке. Готов работать удалённо или переехать, в штат или на контракт",
+    en: "I'm in Bishkek. Open to remote work or relocation, full-time or contract",
   },
 } as const;
