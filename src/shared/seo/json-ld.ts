@@ -48,7 +48,7 @@ export function profileJsonLd({ locale, url, title, description, image, portrait
       name: title,
       description,
       inLanguage: locale,
-      dateModified: SITE.modified,
+      dateModified: `${SITE.modified}T00:00:00+06:00`,
       isPartOf: { "@id": `${SITE.origin}/#website` },
       primaryImageOfPage: picture(image),
       mainEntity: person,
