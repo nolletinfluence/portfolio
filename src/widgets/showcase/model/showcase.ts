@@ -4,7 +4,7 @@ import { CONTEXT } from "./gl";
 import { runStage } from "./stage";
 
 const SCENE_STYLES = ["opacity", "transform", "--off"];
-const ROOT_STYLES = ["--scene-bg", "--scene-ink"];
+const ROOT_STYLES = ["--scene-bg", "--scene-ink", "--sink"];
 const STEPS: Partial<Record<string, number>> = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 };
 const PAGE_STYLES = ["--now", "--next", "--page"];
 

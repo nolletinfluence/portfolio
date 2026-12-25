@@ -64,6 +64,7 @@ const MINI_BEZEL = 0.016;
 const BAR_BOTTOM = 66;
 const PHONE_GAP = 14;
 const MARK_GAP = 32;
+const SINK_SPEED = 9;
 const NARROW = 0.7;
 const MINI_LIFT = 0.17;
 const PUSH = 0.45;
@@ -265,17 +266,12 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
   let measured: Pair = [0, 0];
   let sharpness = MAX_DPR;
   let room: { height: number; y: number }[] = [];
-  const resize = () => {
-    const dpr = Math.min(devicePixelRatio || 1, sharpness);
-    const width = canvas.clientWidth;
+  const probe = root.querySelector<HTMLElement>("[data-sink]");
+  let sink = probe?.offsetHeight ?? 0;
+  let sinkTo = sink;
+  root.style.setProperty("--sink", `${sink}px`);
+  const measure = () => {
     const height = canvas.clientHeight;
-    canvas.width = width * dpr;
-    canvas.height = height * dpr;
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    aspect = width / height;
-    dirty = true;
-    if (width !== measured[0] || height !== measured[1]) plateReset = true;
-    measured = [width, height];
     roleTop = 1 - ((root.querySelector<HTMLElement>(".role")?.offsetTop ?? height) / height) * 2;
     room = scenes.map((scene, i) => {
       const title = scene.querySelector<HTMLElement>("h1, h2");
@@ -288,7 +284,21 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
       return { height: Math.max(((to - from - 2 * gap) / height) * 2, 0.2), y: 1 - (from + to) / height };
     });
   };
+  const resize = () => {
+    const dpr = Math.min(devicePixelRatio || 1, sharpness);
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    aspect = width / height;
+    dirty = true;
+    if (width !== measured[0] || height !== measured[1]) plateReset = true;
+    measured = [width, height];
+    measure();
+  };
   new ResizeObserver(resize).observe(canvas);
+  if (probe) new ResizeObserver(() => (sinkTo = probe.offsetHeight)).observe(probe);
   resize();
   void document.fonts.ready.then(() => {
     plateReset = true;
@@ -694,6 +704,15 @@ export async function runStage(root: HTMLElement, onLost: () => void): Promise<v
     const { x, y } = pointer;
     if (now - activeAt < IDLE_MS) drift += dt;
     movePointer(drift, dt, still);
+
+    if (sink !== sinkTo) {
+      const step = (sinkTo - sink) * (still ? 1 : 1 - Math.exp(-dt * SINK_SPEED));
+      sink = Math.abs(sinkTo - sink - step) < 0.5 ? sinkTo : sink + step;
+      root.style.setProperty("--sink", `${sink}px`);
+      measure();
+      dirty = true;
+      plateReset ||= sink === sinkTo;
+    }
 
     if (plateReset || (pile && Math.abs(current - stack) >= 1 && landedAt)) {
       plateReset = false;
